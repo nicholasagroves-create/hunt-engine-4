@@ -48,6 +48,7 @@ export function mountShell(root,{game,content,store}){
  const scrolls={...(save.navigation.archiveScroll||{})};
  let screenScroll=0;
  const wrapper=el("div","app-shell");
+ if(game.id==="lost-observatory"){const link=document.createElement("link");link.rel="stylesheet";link.href="./games/lost-observatory/skin.css";document.head.append(link);}
  root.replaceChildren(wrapper);
  const persist=mutator=>{try{store.transact(mutator);return true;}catch(e){window.alert(e.message);return false;}};
  const remember=()=>{
@@ -217,6 +218,7 @@ export function mountShell(root,{game,content,store}){
    pane.append(btn("← Back to "+t.label,()=>{detail=null;render();},"back-button"));
    pane.append(el("h2","",detail.title));
    if(t.layout==="characters"){
+    const character=content.characters.find(c=>c.id===detail.id);if(character){pane.append(el("p","",character.biography));if(store.read().characters.completed.includes(character.id))for(const section of character.biographySections||[])for(const block of section.contentBlocks||[])if(block.type==="text")pane.append(el("p","",block.text));}
     const assigned=store.read().characters.tiles.filter(tile=>tile.characterId===detail.id);
     const shelf=el("section","character-shelf");shelf.append(el("h3","","Completed puzzles"));
     if(!assigned.length)shelf.append(el("p","muted","No completed puzzle tiles on this shelf yet."));
@@ -232,7 +234,10 @@ export function mountShell(root,{game,content,store}){
   }else if(t.layout==="characters"){
    const revealed=new Set(store.read().characters.revealed);
    const items=(content.characters||[]).filter(c=>revealed.has(c.id)).map(c=>({id:c.id,title:c.name||c.title||c.id}));
-   pane.append(listPanel("Your characters","Characters and their puzzle tiles appear here as the story unfolds.",items,openItem));
+   if(game.id==="lost-observatory"){
+    const portraits=el("div","observatory-portraits");
+    for(const character of content.characters){const known=revealed.has(character.id),done=store.read().characters.completed.includes(character.id);const card=btn("",()=>{if(known)openItem({id:character.id,title:character.name});},"observatory-portrait");card.disabled=!known;const img=el("img");img.src=done?character.completedPortrait:known?character.portrait:character.unknownPortrait;img.alt=known?character.name:"Unknown character";card.append(img,el("span","",img.alt));portraits.append(card);}pane.append(portraits);
+   }else pane.append(listPanel("Your characters","Characters and their puzzle tiles appear here as the story unfolds.",items,openItem));
   }else if(t.layout==="journal"){
    const unlocked=new Set(store.read().journals.unlocked);
    const items=(content.journals||[]).filter(j=>unlocked.has(j.id)).map(j=>({id:j.id,title:j.title||j.id,contentBlocks:j.contentBlocks}));
@@ -273,7 +278,7 @@ export function mountShell(root,{game,content,store}){
    stage.append(btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0)endingStage=1;else{endingStage=-1;screen="archive";tab="journal";detail=null;remember();}render();},"primary-button"));
    wrapper.append(stage);return;
   }
-  wrapper.className="app-shell transition-"+(transition==="none"?"none":"fade");
+  wrapper.className="app-shell "+(game.id==="lost-observatory"?"observatory-skin ":"")+"transition-"+(transition==="none"?"none":"fade");
   if(puzzle){
    const full=el("main","puzzle-screen");
    const top=el("header","puzzle-header");
