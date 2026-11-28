@@ -1,0 +1,12 @@
+.observatory-skin{background:radial-gradient(ellipse at top,#29433e,#101c20 75%);color:#e8d9b6;font-family:Georgia,serif}
+.observatory-skin button{font-family:inherit;color:#e8d9b6;background:linear-gradient(#29433e,#172b2a);border:1px solid #a88a55;border-radius:5px;min-height:44px}
+.observatory-skin .app-topbar,.observatory-skin .bottom-nav{background:#142422;border-color:#a88a55;color:#e8d9b6}
+.observatory-skin .muted{color:#b6ad95}
+.observatory-skin .active{color:#ffda8a;background:#30453b}
+.observatory-skin .character-shelf{background:repeating-linear-gradient(95deg,#39271d 0px,#493124 3px,#3b291e 8px,#422d21 15px);padding:17px 13px;border:3px ridge #92734b;box-shadow:inset 0 0 22px #0009}
+.observatory-skin .puzzle-tile{background:linear-gradient(145deg,#263a35,#101b1b);border:3px ridge #ac8b53}
+.observatory-portraits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.observatory-skin .observatory-portrait{padding:4px;background:#182724;border:2px ridge #a88a55;min-width:0}
+.observatory-portrait img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.observatory-portrait span{display:block;font-size:12px;padding:7px 0;overflow-wrap:anywhere}
+.observatory-skin button:focus-visible{outline:3px solid #f4d48c;outline-offset:3px}
