@@ -41,5 +41,8 @@
   "03_seven_INVENTORY_PACKET_FINAL.json": "inventory",
   "02_north_INVENTORY_PACKET_FINAL.json": "inventory",
   "01_light_INVENTORY_PACKET_FINAL.json": "inventory",
-  "00_clara_letter_JOURNAL_001_FINAL.html": "journals"
+  "00_clara_letter_JOURNAL_001_FINAL.html": "journals",
+  "00_PROLOGUE_DOOR_USER_LOCK_SOUND_CANDIDATE.html": "puzzles",
+  "lost_observatory_ARCHIVE_SKIN_REVIEW_V1.html": "skins",
+  "HUNT_ENGINE_SKIN_PACKET_SPECIFICATION_V1.md": "skins"
 }
