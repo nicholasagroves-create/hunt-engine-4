@@ -24,7 +24,7 @@ jobs:
           import os,json,hashlib,pathlib
           from google.oauth2.service_account import Credentials
           from google.auth.transport.requests import AuthorizedSession
-          creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS']),scopes=['https://www.googleapis.com/auth/drive.readonly'])
+          creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
           folder='1bDQDkGmMBW9IB2b7jhxwPiF-9Kk-YAyg'
           root=pathlib.Path('games/lost-observatory/packets')
