@@ -73,7 +73,7 @@ export function mountShell(root,{game,content,store}){
  function advanceOpening(step,skipped=false){
   if(step.type==="tutorial-puzzle")return;
   if(!replayOpening&&step.grants){if(!persist(s=>{for(const id of step.grants.journals||[])if(!s.journals.unlocked.includes(id))s.journals.unlocked.push(id);for(const id of step.grants.inventory||[])if(!s.inventory.collected.includes(id))s.inventory.collected.push(id);for(const id of step.grants.achievements||[])if(!s.achievements.includes(id))s.achievements.push(id);}))return;}
-  if(!replayOpening&&step.id==="dev-narrative"&&!store.read().story.completedChains.length){try{openCurrentChain(store,content.storyChains||[]);}catch(e){window.alert(e.message);return;}}
+  if(!replayOpening&&step.type==="narrative"&&!store.read().story.completedChains.length){try{openCurrentChain(store,content.storyChains||[]);}catch(e){window.alert(e.message);return;}}
   if(step.type==="access"){
    const input=wrapper.querySelector("#player-access-name");
    const name=input?.value.trim();
@@ -120,6 +120,11 @@ export function mountShell(root,{game,content,store}){
    else if(block.type==="image"){const img=el("img","opening-media");img.src=block.src;img.alt=block.alt||"";stage.append(img);}
    else if(block.type==="audio"||block.type==="video"){const media=el(block.type,"opening-media");media.controls=true;media.src=block.src;stage.append(media);if(block.transcript)stage.append(el("p","muted",block.transcript));}
    else if(block.type==="document")stage.append(el("p","muted",block.caption||"Document available in the adventure."));
+  }
+  if(step.presentation?.packetSrc){
+   stage.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0;max-width:none";
+   stage.replaceChildren();
+   mountHtmlPacket(stage,{src:step.presentation.packetSrc});
   }
   if(step.type==="access"&&!replayOpening){
    const input=el("input","opening-name");input.id="player-access-name";input.type="text";input.maxLength=100;input.autocomplete="name";input.placeholder="Your name";input.value=store.read().player.name||"";input.setAttribute("aria-label","Player name");stage.append(input);
