@@ -1,3 +1,5 @@
+import {mountHtmlPacket} from "./html-packet.js";
+import {completeWithStory} from "../core/story-controller.js";
 import {mountCompass} from "./compass.js";
 import {openCurrentChain,currentChain} from "../core/story-controller.js";
 import {createPuzzleController} from "../core/puzzle-controller.js";
@@ -269,6 +271,14 @@ export function mountShell(root,{game,content,store}){
     if(!puzzleReplay&&store.read().puzzles.completed.includes(activePuzzle?.id))inner.append(btn("Replay puzzle",()=>{puzzleReplay=true;puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:true});render();},"primary-button"));
     if(tutorialStep){inner.append(btn("Continue",()=>{if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;if(tutorialPreview){tutorialPreview=false;if(replayOpening){replayIndex++;}else{screen="archive";tab="characters";detail=null;}}render();},"primary-button"));}
     if(activePuzzle?.advancesStory&&!puzzleReplay)inner.append(el("p","muted","Check Archive → Journal for story updates."));
+   }else if(activePuzzle?.mechanic==="html-packet"){
+    inner.replaceChildren();inner.style.cssText="display:flex;flex-direction:column;flex:1;min-height:0;padding:0;max-width:none;width:100%";
+    full.style.cssText="display:flex;flex-direction:column;height:100dvh";
+    const target=activePuzzle;
+    mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
+     if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
+     top.append(btn("Continue",()=>{puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
+    }});
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
     mountCompass(inner,{puzzle:activePuzzle,onSubmit:()=>{const result=puzzleController.submit();if(result.status==="completed"){ensureTutorialShelf();render();}}});
