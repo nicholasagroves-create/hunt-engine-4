@@ -1,5 +1,17 @@
 [
   {
+    "id": "observatory-entrance",
+    "title": "Observatory Entrance",
+    "entryMethod": "app",
+    "mechanic": "html-packet",
+    "advancesStory": true,
+    "rewards": [],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/00_PROLOGUE_DOOR_USER_LOCK_SOUND_CANDIDATE.html",
+      "requiredJournalId": "journal-001"
+    }
+  },
+  {
     "id": "records-room",
     "title": "Records Room",
     "entryMethod": "qr",
