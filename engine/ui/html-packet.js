@@ -20,7 +20,12 @@ export function mountHtmlPacket(host,{src,puzzleId,inventory=()=>[],onComplete=(
   onEvent(data);
  }
  window.addEventListener("message",receive);
- frame.addEventListener("load",sendInventory);
+ frame.addEventListener("load",()=>{
+  sendInventory();
+  if(puzzleId==="observatory-entrance"){
+   frame.contentWindow.addEventListener("lost-observatory:tutorial-complete",()=>{if(!completed&&frame.isConnected){onComplete({puzzleId});completed=true;}});
+  }
+ });
  const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",receive);observer.disconnect();}});
  host.append(frame);observer.observe(document.body,{childList:true,subtree:true});frame.src=url.href;
  return frame;
