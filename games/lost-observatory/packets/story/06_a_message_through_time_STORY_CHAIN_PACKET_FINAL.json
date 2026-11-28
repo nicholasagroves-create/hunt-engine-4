@@ -1,0 +1,16 @@
+{
+  "id": "story-chain-06",
+  "sequence": 6,
+  "openingEntries": [
+    "journal-013",
+    "journal-014"
+  ],
+  "closingEntries": [
+    "journal-015"
+  ],
+  "archiveAssignment": "character-clara",
+  "characterReveals": [],
+  "characterCompletion": [],
+  "rewards": [],
+  "unlocks": []
+}

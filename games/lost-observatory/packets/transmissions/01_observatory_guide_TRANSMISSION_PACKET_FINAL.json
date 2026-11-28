@@ -1,0 +1,61 @@
+{
+  "id": "transmission-observatory-guide",
+  "targetPuzzleId": null,
+  "sender": "character-bell",
+  "title": "A Guide to the Observatory",
+  "contentBlocks": [
+    {
+      "type": "text",
+      "text": "I've taken the liberty of preparing a floorplan of the observatory.\n\nSelect any room on the map to examine it more closely. You'll find a reference code in each room.\n\nEnter that code using your scanner to investigate further.\n\nThere's no particular order in which you need to visit the rooms. Explore wherever your curiosity takes you.\n\nEverything you need is here.\n\nGood luck."
+    },
+    {
+      "type": "interactive",
+      "mechanic": "virtual-floorplan",
+      "rooms": [
+        {
+          "id": "records-room",
+          "name": "Records Room",
+          "code": "19371",
+          "puzzleRef": "records-room"
+        },
+        {
+          "id": "observation-dome",
+          "name": "Observation Dome",
+          "code": "19372",
+          "puzzleRef": "observation-dome"
+        },
+        {
+          "id": "private-laboratory",
+          "name": "Private Laboratory",
+          "code": "19373",
+          "puzzleRef": "private-laboratory"
+        },
+        {
+          "id": "radio-room",
+          "name": "Radio Room",
+          "code": "19374",
+          "puzzleRef": "radio-room"
+        },
+        {
+          "id": "circuit-chamber",
+          "name": "Circuit Chamber",
+          "code": "19375",
+          "puzzleRef": "circuit-chamber"
+        }
+      ]
+    }
+  ],
+  "prerequisites": {
+    "tutorialComplete": true,
+    "archiveIntroductionComplete": true
+  },
+  "priority": 1,
+  "presentation": {
+    "persistent": true,
+    "dismissible": false,
+    "senderVisibility": "follow-character-state",
+    "revealStage": "transmission-introduction",
+    "packetFile": "01_observatory_guide_TRANSMISSION_PACKET_FINAL.html",
+    "artworkRevision": "V4"
+  }
+}

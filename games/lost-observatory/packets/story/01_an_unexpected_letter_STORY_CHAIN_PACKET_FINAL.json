@@ -1,0 +1,15 @@
+{
+  "id": "story-chain-01",
+  "sequence": 1,
+  "openingEntries": [
+    "journal-001"
+  ],
+  "closingEntries": [],
+  "archiveAssignment": "character-clara",
+  "characterReveals": [
+    "character-clara"
+  ],
+  "characterCompletion": [],
+  "rewards": [],
+  "unlocks": []
+}

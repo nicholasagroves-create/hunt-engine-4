@@ -1,0 +1,18 @@
+{
+  "id": "story-chain-03",
+  "sequence": 3,
+  "openingEntries": [
+    "journal-004",
+    "journal-005"
+  ],
+  "closingEntries": [
+    "journal-006"
+  ],
+  "archiveAssignment": "character-bell",
+  "characterReveals": [
+    "character-bell"
+  ],
+  "characterCompletion": [],
+  "rewards": [],
+  "unlocks": []
+}

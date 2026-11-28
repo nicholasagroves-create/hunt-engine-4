@@ -1,0 +1,41 @@
+{
+  "id": "inventory-dawn",
+  "name": "DAWN",
+  "category": "word-plate",
+  "icon": {
+    "type": "word-plate",
+    "text": "DAWN"
+  },
+  "description": "A recovered metal plate engraved with the word DAWN.",
+  "contentBlocks": [
+    {
+      "type": "text",
+      "text": "A recovered metal plate engraved with the word DAWN."
+    }
+  ],
+  "interactions": [
+    {
+      "type": "possession"
+    },
+    {
+      "type": "inspection"
+    },
+    {
+      "type": "application",
+      "target": "dawn-protocol",
+      "retainAfterUse": true
+    }
+  ],
+  "presentation": {
+    "template": "word-plate",
+    "text": "DAWN",
+    "background": "linear-gradient(145deg,#303b37,#101c20)",
+    "border": "2px ridge #bd985d",
+    "color": "#f4d48c",
+    "fontFamily": "Georgia, serif",
+    "fontWeight": "bold",
+    "letterSpacing": ".14em",
+    "borderRadius": "4px",
+    "boxShadow": "inset 0 0 0 2px #161b19,0 2px 4px #0008"
+  }
+}
