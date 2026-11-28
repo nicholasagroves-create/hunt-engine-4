@@ -1,0 +1,45 @@
+{
+  "storyChains": [
+    "packets/story/01_an_unexpected_letter_STORY_CHAIN_PACKET_FINAL.json",
+    "packets/story/02_a_discovery_among_the_stars_STORY_CHAIN_PACKET_FINAL.json",
+    "packets/story/03_the_impossible_machine_STORY_CHAIN_PACKET_FINAL.json",
+    "packets/story/04_a_dangerous_obsession_STORY_CHAIN_PACKET_FINAL.json",
+    "packets/story/05_the_disappearance_STORY_CHAIN_PACKET_FINAL.json",
+    "packets/story/06_a_message_through_time_STORY_CHAIN_PACKET_FINAL.json",
+    "packets/story/07_the_dawn_protocol_STORY_CHAIN_PACKET_FINAL.json"
+  ],
+  "characters": [
+    "packets/characters/01_vale_CHARACTER_PACKET_FINAL.json",
+    "packets/characters/02_clara_CHARACTER_PACKET_FINAL.json",
+    "packets/characters/03_bell_CHARACTER_PACKET_FINAL.json"
+  ],
+  "inventory": [
+    "packets/inventory/01_light_INVENTORY_PACKET_FINAL.json",
+    "packets/inventory/02_north_INVENTORY_PACKET_FINAL.json",
+    "packets/inventory/03_seven_INVENTORY_PACKET_FINAL.json",
+    "packets/inventory/04_echo_INVENTORY_PACKET_FINAL.json",
+    "packets/inventory/05_dawn_INVENTORY_PACKET_FINAL.json"
+  ],
+  "journals": [
+    "packets/journals/002_an_unusual_signal_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/003_something_extraordinary_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/004_an_extraordinary_proposal_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/005_the_professor_s_machine_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/006_first_transmission_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/007_beyond_the_signal_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/008_a_growing_concern_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/009_emergency_safeguards_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/00_clara_letter_JOURNAL_001_FINAL.html",
+    "packets/journals/010_the_final_experiment_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/011_please_don_t_go_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/012_he_is_gone_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/013_a_second_chance_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/014_preparing_the_way_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/015_to_the_grandchild_i_may_never_know_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/016_vale_s_riddle_JOURNAL_PACKET_FINAL.html",
+    "packets/journals/017_a_lifetime_of_thanks_JOURNAL_PACKET_FINAL.html"
+  ],
+  "transmissions": [
+    "packets/transmissions/01_observatory_guide_TRANSMISSION_PACKET_FINAL.json"
+  ]
+}
