@@ -49,11 +49,31 @@ export async function loadAdventure(gameId) {
   if(game.id!==gameId)errors.push("game.id does not match selected adventure");
   if(errors.length)throw Error("Adventure validation failed: "+errors.join("; "));
   const content={};
+  const packetIndex=gameId==="lost-observatory"?await json(new URL("packet-index.json",base)):null;
+  async function packetRecords(kind){
+   const paths=packetIndex?.[kind];if(!paths)return null;
+   return Promise.all(paths.map(async path=>{
+    const url=new URL(path,base);
+    if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw Error("Invalid packet path");
+    if(kind==="journals"){
+     const name=path.split("/").pop();
+     const num=name.includes("JOURNAL_001")?"001":name.slice(0,3);
+     const title=num==="001"?"An Unexpected Letter":name.slice(4).replace("_JOURNAL_PACKET_FINAL.html","").replaceAll("_"," ").replace(/^./,x=>x.toUpperCase());
+     return {id:"journal-"+num,title,contentBlocks:[{type:"document",src:url.href}],presentation:{packetSrc:url.href}};
+    }
+    const record=await json(url);
+    if(kind==="characters"){delete record.background;record.biographySections=(record.biographySections||[]).map(s=>({id:s.id,contentBlocks:s.contentBlocks||[{type:"text",text:s.content||""}]}));}
+    if(kind==="inventory"){if(typeof record.icon==="object")record.icon=record.icon.text||record.name;record.interactions=(record.interactions||[]).map(x=>typeof x==="string"?x:x.type);}
+    if(kind==="storyChains"){record.characterReveals=(record.characterReveals||[]).map(x=>typeof x==="string"?{id:x}:x);}
+    if(kind==="transmissions"){if(!record.targetPuzzleId)delete record.targetPuzzleId;if(typeof record.sender==="string")record.sender={characterId:record.sender};if(!Array.isArray(record.prerequisites))record.prerequisites=[];record.contentBlocks=record.contentBlocks.filter(x=>x.type!=="interactive");record.presentation={...record.presentation,packetSrc:new URL(record.presentation.packetFile,url).href};}
+    return record;
+   }));
+  }
   for(const [kind,definition] of Object.entries(definitions)) {
     const path=game.content[kind];
     const url=new URL(path,base);
     if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw Error("Content path escapes adventure: "+kind);
-    const records=await json(url);
+    const records=await packetRecords(kind)??await json(url);
     if(!Array.isArray(records)){errors.push(kind+": expected an array");continue;}
     content[kind]=records;
     const seen=new Set();
