@@ -220,8 +220,8 @@ export function mountShell(root,{game,content,store}){
     }
     pane.append(shelf);
    }else if(t.layout==="journal"){
-    for(const block of detail.contentBlocks||[])if(block.type==="text")pane.append(el("p","journal-entry",block.text));
-   }else pane.append(el("p","muted","Content view placeholder · "+t.label));
+    for(const block of detail.contentBlocks||[]){if(block.type==="text")pane.append(el("p","journal-entry",block.text));else if(block.type==="document"){const frame=mountHtmlPacket(pane,{src:block.src});frame.style.minHeight="70dvh";}}
+   }else if(t.layout==="inventory"){const item=content.inventory.find(i=>i.id===detail.id);pane.append(el("p","",item?.description||""));}else pane.append(el("p","muted",t.label));
   }else if(t.layout==="characters"){
    const revealed=new Set(store.read().characters.revealed);
    const items=(content.characters||[]).filter(c=>revealed.has(c.id)).map(c=>({id:c.id,title:c.name||c.title||c.id}));
@@ -248,9 +248,11 @@ export function mountShell(root,{game,content,store}){
   body.lastChild.append(el("h1","",heading));
   const panel=el("section","feature-panel");
   if(screen==="transmissions"){
-   panel.append(el("div","feature-icon","✉"),el("h2","","Transmissions"),el("p","muted","Clues and messages will appear here when the adventure sends them."));
+   for(const t of content.transmissions||[]){panel.append(el("h2","",t.title));if(t.presentation?.packetSrc){const frame=mountHtmlPacket(panel,{src:t.presentation.packetSrc});frame.style.minHeight="70dvh";}else for(const b of t.contentBlocks||[])if(b.type==="text")panel.append(el("p","",b.text));}
   }else if(screen==="finale"){
-   panel.append(el("div","feature-icon","✦"),el("h2","","Final mechanism"),el("p","muted","Your adventure's final challenge will be available when its conditions are met."));
+   const target=content.puzzles.find(p=>p.id==="dawn-protocol");
+   if(target){panel.append(el("h2","",target.title),el("p","muted",store.read().inventory.collected.length+" of 5 plates recovered"));panel.append(btn("Open Dawn Protocol",()=>{activePuzzle=target;puzzleReplay=store.read().finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains,replay:puzzleReplay});puzzle=true;render();},"primary-button"));}
+   else panel.append(el("p","muted","Final challenge unavailable."));
   }else{
    panel.append(el("h2","",heading),el("p","muted","This adventure destination is ready for its content."));
   }
