@@ -37,7 +37,8 @@
   },
   "openingSequence": {
     "screenIds": [
-      "observatory-opening"
+      "observatory-opening",
+      "observatory-letter"
     ],
     "allowNarrativeReplay": true
   },
