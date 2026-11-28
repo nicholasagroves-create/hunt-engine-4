@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>The Observation Dome — 88 Constellations</title><style>
+*{box-sizing:border-box}body{margin:0;background:#07101c;color:#e9edf5;font:14px system-ui,sans-serif}.wrap{max-width:650px;margin:auto;padding:16px}.head{text-align:center}.eyebrow{color:#e5c38b;font-size:11px;letter-spacing:2px}.head h1{font:30px Georgia,serif;margin:8px 0}.sub{font-size:11px;color:#a9bbd0}.panel{background:#1d2e43;border:1px solid #50627a;border-radius:10px;padding:13px;line-height:1.6;margin:15px 0}.sky{aspect-ratio:1;border:7px solid #8a7654;border-radius:50%;overflow:hidden;touch-action:none;background:#061222;box-shadow:inset 0 0 35px #000a}svg{width:100%;height:100%;display:block;touch-action:none}.info{display:flex;justify-content:space-between;gap:10px;margin:12px 0;font-size:11px;color:#bdc8d5}.buttons{display:flex;gap:10px}button{background:#d6b475;color:#152333;border:0;border-radius:9px;padding:13px;font-weight:750;cursor:pointer}button.secondary{background:#293c51;color:#e6edf5;border:1px solid #60718a}.feedback{min-height:48px;text-align:center;color:#e8cb95;margin-top:14px}.small{font-size:11px;color:#9fb0c7;text-align:center;margin-top:8px}
+
+html,body{height:100%;overflow:hidden}body{background:#0b141b}.wrap{height:100vh;height:100dvh;max-width:600px;display:flex;flex-direction:column;gap:clamp(4px,1dvh,10px);padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px);background:radial-gradient(ellipse at top,#263b49,#0c151d 75%)}.head{flex:none}.head h1{font-size:clamp(22px,3.6dvh,30px);margin:3px 0}.panel{display:none}.sky{flex:1 1 auto;min-height:0;aspect-ratio:auto;width:min(100%,calc(100dvh - 240px),500px);height:auto;max-height:100%;align-self:center;border:7px ridge #ad915f;box-shadow:0 8px 35px #0008,inset 0 0 35px #000a}.info{flex:none;margin:0;font-size:clamp(9px,1.5dvh,11px)}.buttons{flex:none}.buttons button{min-height:43px}.feedback{flex:none;min-height:2.5em;margin:0;font-size:clamp(11px,1.7dvh,14px)}.small{flex:none;margin:0;font-size:clamp(9px,1.3dvh,11px)}.stage-cover{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 20%,#344b58,#0b141b 75%);display:flex;align-items:center;justify-content:center;padding:18px}.stage-cover[hidden]{display:none}.stage-card{width:min(100%,430px);border:3px ridge #b99b60;border-radius:12px;background:linear-gradient(140deg,#2b3c49,#111d26);padding:clamp(20px,5vw,32px);text-align:center;box-shadow:0 14px 50px #000b}.stage-card h2{font:normal 32px Georgia,serif;color:#f1d59b}.stage-card p{text-align:left;font-size:16px;line-height:1.5}.stage-card button{width:100%;margin-top:16px;min-height:48px}.reward-cover{display:none}.reward-cover.show{display:flex}.reward-word{font:normal 52px Georgia,serif;color:#ffda8d;letter-spacing:.12em;margin:14px 0}.stage-card small{color:#c6ad75;letter-spacing:.14em}.stage-card .hint{color:#c9b88f;font-size:13px}.sky svg{width:100%;height:100%}@media(max-height:630px){.wrap{gap:3px}.head .sub{display:none}.sky{width:min(100%,calc(100dvh - 185px),500px)}.small{display:none}.buttons button{min-height:36px;padding:8px}.feedback{min-height:2em}}
+</style></head><body><div id="instructionStage" class="stage-cover"><section class="stage-card"><small>BLACKWOOD OBSERVATORY · 1937</small><h2>THE OBSERVATION DOME</h2><p>Vale's final observation log describes a legendary hunter standing beneath the winter stars, his belt marked by three brilliant lights.</p><p>Drag the celestial globe until you find the constellation. Center it in the telescope reticle, then confirm your alignment.</p><p class="hint">The globe can turn in any direction. A locked alignment does not necessarily mean you have found the right constellation.</p><button id="beginPuzzle" type="button">ENTER OBSERVATION DOME</button></section></div><div id="rewardStage" class="stage-cover reward-cover"><section class="stage-card"><small>TELESCOPE ALIGNED</small><h2>CONSTELLATION CONFIRMED</h2><p>Vale's notes point to Orion, the hunter of the winter sky.</p><small>Recovered fragment</small><div class="reward-word">NORTH</div><p>A Dawn Protocol component has been recovered.</p><button id="claimReward" type="button">CONTINUE</button></section></div><main class="wrap"><header class="head"><div class="eyebrow">THE LOST OBSERVATORY · 1937</div><h1>The Observation Dome</h1><div class="sub">CELESTIAL GLOBE · 88 CONSTELLATIONS</div></header><div class="sky"><svg id="sky" viewBox="0 0 500 500" aria-label="Drag the star map to align constellations"><defs><clipPath id="clip"><circle cx="250" cy="250" r="245"/></clipPath></defs><g clip-path="url(#clip)"><rect width="500" height="500" fill="#071628"/><g id="world"></g></g><g pointer-events="none"><circle cx="250" cy="250" r="59" fill="none" stroke="#e3c586" stroke-width="1.5" stroke-dasharray="7 7"/><circle cx="250" cy="250" r="12" fill="none" stroke="#f1d7a0" stroke-width="1.5"/><path d="M250 170V228 M250 272V330 M170 250H228 M272 250H330" stroke="#f1d7a0" stroke-width="1.5"/><circle cx="250" cy="250" r="2.5" fill="#ffe5aa"/><path d="M250 9V30 M250 470V491 M9 250H30 M470 250H491" stroke="#a68d60" stroke-width="4"/><g font-size="12" fill="#e7d1a4" text-anchor="middle"><text x="250" y="23">N</text><text x="250" y="488">S</text><text x="19" y="254">W</text><text x="481" y="254">E</text></g></g></svg></div><div class="info"><span>DRAG TO ROTATE THE GLOBE</span><span id="status">ALIGNMENT: UNCONFIRMED</span></div><div class="buttons"><button id="reset" class="secondary">Reset View</button><button id="confirm" style="flex:1">Confirm Alignment</button></div><div class="feedback" id="feedback" aria-live="polite">Locate the hunter among the constellations.</div><div class="small">Rotate in any direction without reaching an edge. Any constellation can lock; a lock does not confirm the answer.</div></main><script>
+(()=>{'use strict';
+const names=`Andromeda|Antlia|Apus|Aquarius|Aquila|Ara|Aries|Auriga|Boötes|Caelum|Camelopardalis|Cancer|Canes Venatici|Canis Major|Canis Minor|Capricornus|Carina|Cassiopeia|Centaurus|Cepheus|Cetus|Chamaeleon|Circinus|Columba|Coma Berenices|Corona Australis|Corona Borealis|Corvus|Crater|Crux|Cygnus|Delphinus|Dorado|Draco|Equuleus|Eridanus|Fornax|Gemini|Grus|Hercules|Horologium|Hydra|Hydrus|Indus|Lacerta|Leo|Leo Minor|Lepus|Libra|Lupus|Lynx|Lyra|Mensa|Microscopium|Monoceros|Musca|Norma|Octans|Ophiuchus|Orion|Pavo|Pegasus|Perseus|Phoenix|Pictor|Pisces|Piscis Austrinus|Puppis|Pyxis|Reticulum|Sagitta|Sagittarius|Scorpius|Sculptor|Scutum|Serpens|Sextans|Taurus|Telescopium|Triangulum|Triangulum Australe|Tucana|Ursa Major|Ursa Minor|Vela|Virgo|Volans|Vulpecula`.split('|');
+const svg=document.getElementById('sky'),world=document.getElementById('world'),status=document.getElementById('status'),feedback=document.getElementById('feedback'),NS='http://www.w3.org/2000/svg';
+let seed=1937;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const make=(tag,attrs,parent)=>{let e=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e};
+const PI=Math.PI,TAU=2*PI,rad=PI/180;
+const shapes={
+'Orion':[[-40,-77],[42,-67],[-18,-15],[0,-9],[19,-3],[-45,62],[47,70],[-4,43]],
+'Cassiopeia':[[-65,-20],[-32,20],[0,-14],[35,19],[68,-26]],
+'Cygnus':[[0,-65],[0,-23],[0,25],[0,70],[-67,5],[67,5]],
+'Gemini':[[-35,-44],[37,-42],[-28,4],[30,0],[-45,61],[43,60]],
+'Ursa Major':[[-73,-20],[-42,-39],[-9,-13],[22,-26],[47,4],[22,34],[-9,14]],
+'Lyra':[[-15,-40],[26,-20],[-24,17],[21,25],[-3,5]],
+'Leo':[[-62,-23],[-34,-52],[0,-42],[28,-10],[55,-14],[36,38],[-16,37]],
+'Pegasus':[[-46,-43],[47,-43],[49,45],[-45,45],[-80,70],[77,72]],
+'Taurus':[[-64,-30],[-20,-5],[12,-14],[43,-49],[30,22],[70,50]],
+'Scorpius':[[-43,-65],[-10,-47],[21,-27],[28,5],[4,36],[-30,53],[-52,35]],
+'Crux':[[-3,-60],[0,65],[-44,3],[44,3]],
+'Triangulum':[[-46,35],[0,-50],[50,35]],
+'Corona Borealis':[[-64,23],[-42,-7],[-10,-27],[21,-30],[49,-8],[65,24]],
+'Canis Major':[[-36,-53],[0,-28],[37,-40],[13,8],[47,49],[-33,49]],
+'Aquila':[[0,-65],[0,-20],[0,31],[0,70],[-62,0],[62,0]]};
+// Uniformly spread constellation centers across a sphere; deterministic jitter removes rows.
+const shuffled=names.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+const atlas=shuffled.map((name,i)=>{
+ const z=1-2*(i+.5)/88,lat=Math.asin(z)+(rand()-.5)*.055,lon=(i*2.399963229728653+(rand()-.5)*.17)%TAU;
+ let p=shapes[name];if(!p){let n=4+Math.floor(rand()*5),phase=rand()*TAU;p=Array.from({length:n},(_,j)=>{let angle=phase+j*TAU/n,r=28+rand()*38;return [Math.cos(angle)*r,Math.sin(angle)*r]})}
+ let edges=name==='Orion'?[[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,7],[7,6]]:name==='Cassiopeia'?[[0,1],[1,2],[2,3],[3,4]]:(name==='Cygnus'||name==='Aquila')?[[0,1],[1,2],[2,3],[4,2],[2,5]]:name==='Gemini'?[[0,2],[1,3],[2,4],[3,5],[2,3]]:name==='Ursa Major'?[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]:name==='Pegasus'?[[0,1],[1,2],[2,3],[3,0],[3,4],[2,5]]:p.slice(1).map((_,j)=>[j,j+1]);
+ // Shape points are offsets on a local tangent plane, angular size ~ 9 degrees.
+ const pts=p.map(([x,y])=>{const dx=x*.00165,dy=-y*.00165;let L=lon+dx/Math.max(.2,Math.cos(lat)),B=Math.max(-PI/2+.001,Math.min(PI/2-.001,lat+dy));return [L,B]});
+ const g=make('g',{},world),lines=edges.map(()=>make('line',{'stroke':'#7d9dc7','stroke-width':1.45,'stroke-dasharray':'3 5',opacity:.7},g));
+ const dots=pts.map((_,j)=>{const halo=make('circle',{r:8,fill:'#9ad0ff',opacity:.09},g);const star=make('circle',{r:j<2?4.3:3.4,fill:'#e9f5ff'},g);return [halo,star]});
+ return {name,lon,lat,pts,edges,lines,dots};
+});
+const background=make('g',{},world),bg=[];for(let i=0;i<2200;i++){
+ const lon=rand()*TAU,lat=Math.asin(rand()*2-1),r=.4+rand()*1.2,opacity=.18+rand()*.65;
+ bg.push({lon,lat,node:make('circle',{r,fill:'#eaf4ff',opacity},background)});
+}
+// V2: true virtual trackball. A unit quaternion rotates the globe around
+// all three screen axes, including roll during curved/diagonal gestures.
+const initialYaw=1.05,initialPitch=.16;
+let orientation=[1,0,0,0],drag=null,solved=false;
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function mulQuat(a,b){return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]}
+function normalizeQuat(q){const n=Math.hypot(...q);return q.map(v=>v/n)}
+function arcPoint(e){
+ const r=svg.getBoundingClientRect(),radius=Math.min(r.width,r.height)*.48;
+ let x=(e.clientX-(r.left+r.width/2))/radius;
+ let y=((r.top+r.height/2)-e.clientY)/radius;
+ const d=x*x+y*y;
+ if(d>1){const n=Math.sqrt(d);x/=n;y/=n;return [x,y,0]}
+ return [x,y,Math.sqrt(1-d)];
+}
+function arcRotation(from,to){
+ const axis=cross3(from,to),d=Math.max(-1,Math.min(1,dot3(from,to)));
+ if(d<-.999999){const perpendicular=Math.abs(from[0])<.9?[1,0,0]:[0,1,0];const ax=cross3(from,perpendicular);const n=Math.hypot(...ax);return [0,...ax.map(v=>v/n)]}
+ return normalizeQuat([1+d,...axis]);
+}
+function rotate3(v,q){const u=[q[1],q[2],q[3]],t=cross3(u,v).map(x=>2*x),uxt=cross3(u,t);return v.map((x,i)=>x+q[0]*t[i]+uxt[i])}
+function project(lon,lat){
+ // Preserve V1's initial orientation, then rotate its screen-space sphere.
+ const d=lon-initialYaw,c=Math.cos(lat),si=Math.sin(lat),cp=Math.cos(initialPitch),sp=Math.sin(initialPitch);
+ const v=[c*Math.sin(d),si*cp-c*Math.cos(d)*sp,si*sp+c*Math.cos(d)*cp];
+ const [x,y,depth]=rotate3(v,orientation);
+ return {x:250+241*x,y:250-241*y,depth};
+}
+function current(){let best=null,dist=Infinity;for(const c of atlas){const q=project(c.lon,c.lat);if(q.depth<=0)continue;const d=Math.hypot(q.x-250,q.y-250);if(d<dist){dist=d;best=c}}return dist<36?best:null}
+function update(){
+ for(const s of bg){const q=project(s.lon,s.lat);s.node.setAttribute('cx',q.x);s.node.setAttribute('cy',q.y);s.node.style.display=q.depth>0?'':'none'}
+ for(const c of atlas){const q=c.pts.map(p=>project(p[0],p[1]));for(let j=0;j<c.edges.length;j++){
+ const [a,b]=c.edges[j],line=c.lines[j],v=q[a],w=q[b];line.style.display=v.depth>.015&&w.depth>.015?'':'none';line.setAttribute('x1',v.x);line.setAttribute('y1',v.y);line.setAttribute('x2',w.x);line.setAttribute('y2',w.y)}
+ q.forEach((p,j)=>{for(const node of c.dots[j]){node.style.display=p.depth>.015?'':'none';node.setAttribute('cx',p.x);node.setAttribute('cy',p.y)}})
+ }
+ const selected=current();status.textContent=selected?'ALIGNMENT: LOCKED':'ALIGNMENT: UNCONFIRMED';status.style.color=selected?'#98e7b2':'';
+}
+svg.addEventListener('pointerdown',e=>{if(solved)return;e.preventDefault();svg.setPointerCapture(e.pointerId);drag={pointerId:e.pointerId,point:arcPoint(e),orientation:orientation.slice()}});
+svg.addEventListener('pointermove',e=>{if(!drag||solved||e.pointerId!==drag.pointerId)return;e.preventDefault();orientation=normalizeQuat(mulQuat(arcRotation(drag.point,arcPoint(e)),drag.orientation));update()});
+svg.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pointerId)drag=null});
+svg.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pointerId)drag=null});
+document.getElementById('reset').addEventListener('click',()=>{if(solved)return;orientation=[1,0,0,0];update();feedback.textContent='Locate the hunter among the constellations.'});
+document.getElementById('confirm').addEventListener('click',()=>{if(solved)return;const s=current();if(!s){feedback.textContent='Center a constellation until the alignment indicator locks.';return}if(s.name==='Orion'){solved=true;status.textContent='TELESCOPE ALIGNED';feedback.textContent='CONSTELLATION CONFIRMED';document.getElementById('confirm').disabled=true;document.getElementById('rewardStage').classList.add('show')}else feedback.textContent='The telescope is aligned, but this is not the figure described in Vale’s notes.'});
+document.getElementById('beginPuzzle').addEventListener('click',()=>{document.getElementById('instructionStage').hidden=true;update()});
+document.getElementById('claimReward').addEventListener('click',()=>{const detail={puzzleId:'observation-dome',rewardIds:['inventory-north'],solution:'ORION'};window.dispatchEvent(new CustomEvent('hunt:puzzle-completed',{detail}));if(window.parent!==window)window.parent.postMessage({type:'hunt:puzzle-completed',...detail},'*');const b=document.getElementById('claimReward');b.textContent='REWARD READY · RETURN TO HUNT';b.disabled=true});
+update();
+})();
+</script></body></html>
