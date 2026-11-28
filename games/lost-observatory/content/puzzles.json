@@ -1,0 +1,83 @@
+[
+  {
+    "id": "records-room",
+    "title": "Records Room",
+    "entryMethod": "qr",
+    "mechanic": "html-packet",
+    "discoveryCode": "19371",
+    "advancesStory": true,
+    "rewards": [
+      "inventory-light"
+    ],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/01_records_room_PUZZLE_PACKET_FINAL.html"
+    }
+  },
+  {
+    "id": "observation-dome",
+    "title": "Observation Dome",
+    "entryMethod": "qr",
+    "mechanic": "html-packet",
+    "discoveryCode": "19372",
+    "advancesStory": true,
+    "rewards": [
+      "inventory-north"
+    ],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/02_observation_dome_PUZZLE_PACKET_FINAL.html"
+    }
+  },
+  {
+    "id": "private-laboratory",
+    "title": "Private Laboratory",
+    "entryMethod": "qr",
+    "mechanic": "html-packet",
+    "discoveryCode": "19373",
+    "advancesStory": true,
+    "rewards": [
+      "inventory-seven"
+    ],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/03_private_laboratory_PUZZLE_PACKET_FINAL.html"
+    }
+  },
+  {
+    "id": "radio-room",
+    "title": "Radio Room",
+    "entryMethod": "qr",
+    "mechanic": "html-packet",
+    "discoveryCode": "19374",
+    "advancesStory": true,
+    "rewards": [
+      "inventory-echo"
+    ],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/04_radio_room_PUZZLE_PACKET_FINAL.html"
+    }
+  },
+  {
+    "id": "circuit-chamber",
+    "title": "Circuit Chamber",
+    "entryMethod": "qr",
+    "mechanic": "html-packet",
+    "discoveryCode": "19375",
+    "advancesStory": true,
+    "rewards": [
+      "inventory-dawn"
+    ],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/05_circuit_chamber_PUZZLE_PACKET_FINAL.html"
+    }
+  },
+  {
+    "id": "dawn-protocol",
+    "title": "The Dawn Protocol",
+    "entryMethod": "app",
+    "mechanic": "html-packet",
+    "advancesStory": true,
+    "rewards": [],
+    "mechanicConfig": {
+      "src": "./games/lost-observatory/packets/puzzles/06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html"
+    }
+  }
+]
