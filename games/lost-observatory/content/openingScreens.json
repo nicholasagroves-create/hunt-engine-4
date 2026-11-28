@@ -1,0 +1,26 @@
+[
+  {
+    "id": "observatory-opening",
+    "type": "narrative",
+    "skippable": true,
+    "advance": "manual",
+    "presentation": {
+      "heading": "The Lost Observatory",
+      "packetSrc": "./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html"
+    },
+    "grants": {
+      "journals": [
+        "journal-001"
+      ]
+    }
+  },
+  {
+    "id": "observatory-letter",
+    "type": "instruction",
+    "advance": "manual",
+    "presentation": {
+      "heading": "An Unexpected Letter",
+      "packetSrc": "./games/lost-observatory/packets/journals/00_clara_letter_JOURNAL_001_FINAL.html"
+    }
+  }
+]
