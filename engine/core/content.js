@@ -64,7 +64,7 @@ export async function loadAdventure(gameId) {
     const record=await json(url);
     if(kind==="characters"){delete record.background;record.biographySections=(record.biographySections||[]).map(s=>({id:s.id,contentBlocks:s.contentBlocks||[{type:"text",text:s.content||""}]}));}
     if(kind==="inventory"){if(typeof record.icon==="object")record.icon=record.icon.text||record.name;record.interactions=(record.interactions||[]).map(x=>typeof x==="string"?x:x.type);}
-    if(kind==="storyChains"){record.characterReveals=(record.characterReveals||[]).map(x=>typeof x==="string"?{id:x}:x);}
+    if(kind==="storyChains"){if(record.archiveAssignment===null)delete record.archiveAssignment;record.characterReveals=(record.characterReveals||[]).map(x=>typeof x==="string"?{id:x}:x);}
     if(kind==="transmissions"){if(!record.targetPuzzleId)delete record.targetPuzzleId;if(typeof record.sender==="string")record.sender={characterId:record.sender};if(!Array.isArray(record.prerequisites))record.prerequisites=[];record.contentBlocks=record.contentBlocks.filter(x=>x.type!=="interactive");record.presentation={...record.presentation,packetSrc:new URL(record.presentation.packetFile,url).href};}
     return record;
    }));
