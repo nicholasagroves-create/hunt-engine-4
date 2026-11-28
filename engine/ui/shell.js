@@ -143,6 +143,8 @@ export function mountShell(root,{game,content,store}){
   wrapper.append(stage);
  }
  let replayIndex=0;
+ let endingStage=-1;
+ const endingPackets=["06_dawn_protocol_TRANSITION_FINAL.html","07_closing_cinematic_CINEMATIC_PACKET_FINAL.html"];
  async function startScanner(){
   if(onboarding||puzzle||screen!=="scan")return;
   stopScanner();manual=false;scanMessage="";scanning=true;render();
@@ -265,6 +267,12 @@ export function mountShell(root,{game,content,store}){
  }
  function render(){
   wrapper.replaceChildren();
+  if(endingStage>=0){
+   const stage=el("main","opening-stage");stage.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0;max-width:none";
+   mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[endingStage]});
+   stage.append(btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0)endingStage=1;else{endingStage=-1;screen="archive";tab="journal";detail=null;remember();}render();},"primary-button"));
+   wrapper.append(stage);return;
+  }
   wrapper.className="app-shell transition-"+(transition==="none"?"none":"fade");
   if(puzzle){
    const full=el("main","puzzle-screen");
@@ -284,7 +292,7 @@ export function mountShell(root,{game,content,store}){
     const target=activePuzzle;
     mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
      if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);ensureTutorialShelf();if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
-     top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
+     top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}if(target.id==="dawn-protocol"&&!puzzleReplay)endingStage=0;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
     }});
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
