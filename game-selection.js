@@ -1,1 +1,1 @@
-export const activeGame = "home-edition";
+export const activeGame="lost-observatory";
