@@ -16,7 +16,14 @@
     "enabled": true
   },
   "tutorial": {
-    "enabled": false
+    "enabled": true,
+    "steps": [
+      {
+        "type": "puzzle",
+        "id": "observatory-entrance"
+      }
+    ],
+    "allowReplay": true
   },
   "transmissionSettings": {
     "maxActive": 2
@@ -37,8 +44,7 @@
   },
   "openingSequence": {
     "screenIds": [
-      "observatory-opening",
-      "observatory-letter"
+      "observatory-opening"
     ],
     "allowNarrativeReplay": true
   },
