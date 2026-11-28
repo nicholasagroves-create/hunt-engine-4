@@ -133,7 +133,7 @@ export function mountShell(root,{game,content,store}){
    const target=(content.puzzles||[]).find(p=>p.id===step.puzzleId);
    if(!target){stage.append(el("p","muted","Tutorial puzzle missing."));}
    else if(!store.read().journals.unlocked.includes(target.mechanicConfig?.requiredJournalId)&&!replayOpening){stage.append(el("p","muted","Journal 1 must be unlocked before the tutorial."));}
-   else stage.append(btn("Begin compass puzzle",()=>{activePuzzle=target;tutorialStep=step;tutorialPreview=replayOpening;puzzleReplay=tutorialPreview;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:tutorialPreview,tutorialShelfCharacterId:store.read().story.completedChains.length?(content.storyChains||[])[0]?.archiveAssignment:null});puzzle=true;render();},"primary-button"));
+   else stage.append(btn("Begin "+target.title,()=>{activePuzzle=target;tutorialStep=step;tutorialPreview=replayOpening;puzzleReplay=tutorialPreview;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:tutorialPreview,tutorialShelfCharacterId:store.read().story.completedChains.length?(content.storyChains||[])[0]?.archiveAssignment:null});puzzle=true;render();},"primary-button"));
   }else{
    stage.append(btn(step.type==="launch"?"Enter adventure":step.type==="access"?"Continue":"Continue",()=>{if(replayOpening){if(replayIndex<opening.length-1){replayIndex++;render();}else{replayOpening=false;render();}}else advanceOpening(step);},"primary-button"));
    if(!replayOpening&&canSkipOpeningStep(step))stage.append(btn("Skip this screen",()=>advanceOpening(step,true),"opening-skip"));
@@ -283,8 +283,8 @@ export function mountShell(root,{game,content,store}){
     full.style.cssText="display:flex;flex-direction:column;height:100dvh";
     const target=activePuzzle;
     mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
-     if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
-     top.append(btn("Continue",()=>{puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
+     if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);ensureTutorialShelf();if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
+     top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
     }});
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
