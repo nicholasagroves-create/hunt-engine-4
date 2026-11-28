@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#141b1d"><title>Records Room · Project Dawn</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1013;color:#e9dfc5;font-family:Georgia,'Times New Roman',serif}body{overscroll-behavior:none}.app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:clamp(5px,1dvh,11px);padding:calc(env(safe-area-inset-top) + 9px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 9px) calc(env(safe-area-inset-left) + 12px);max-width:600px;margin:auto;background:radial-gradient(ellipse at 50% 0%,#30352f,#131b1d 65%);border-inline:1px solid #4c4433}header{text-align:center;flex:none}small,.eyebrow{font-family:Arial,sans-serif;letter-spacing:.2em;font-size:clamp(9px,1.25dvh,12px);color:#c6ad75;text-transform:uppercase}h1{font-size:clamp(20px,3.6dvh,32px);font-weight:normal;letter-spacing:.055em;margin:2px 0}header p{margin:2px 0;font-size:clamp(11px,1.75dvh,15px);color:#c4c3b5}.machine{min-height:0;flex:1;display:flex;flex-direction:column;gap:clamp(6px,1dvh,11px);border:3px solid #8a7041;border-radius:15px;padding:clamp(9px,1.6dvh,16px);box-shadow:inset 0 0 0 2px #372c1b,0 8px 30px #0008;background:linear-gradient(125deg,#3d3c33,#242c2b 35%,#202628 75%,#36352c)}.plate{text-align:center;font-family:Arial,sans-serif;letter-spacing:.15em;color:#d2b87e;font-size:clamp(10px,1.5dvh,13px)}.lampBox{flex:1;min-height:85px;max-height:28dvh;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle,#101919,#080d10);border:2px solid #4d554d;position:relative;overflow:hidden}.lamp{width:min(28vw,17dvh,132px);height:min(28vw,17dvh,132px);min-width:62px;min-height:62px;border-radius:50%;border:clamp(8px,1.5dvh,13px) solid #7e6940;box-shadow:0 0 0 3px #27231c,inset 0 0 15px #000;background:radial-gradient(circle,#51482c,#2b2c24 65%,#111);transition:background .06s,box-shadow .06s}.lamp.on{background:radial-gradient(circle,#fff9c9 0%,#ffda6d 35%,#a76d28 85%);box-shadow:0 0 0 3px #27231c,0 0 36px 14px #f2bc5288,inset 0 0 20px #fff4b8}.lampBox .corner{position:absolute;bottom:8px;font:10px Arial,sans-serif;letter-spacing:.1em;color:#8e9b8c}.status{text-align:center;min-height:1.4em;font:clamp(11px,1.65dvh,14px) Arial,sans-serif;color:#ded3b5}.controls{display:flex;gap:7px}.controls button,.action{border:1px solid #b69a60;border-radius:7px;background:linear-gradient(#7d663d,#51402b);color:#fff2cf;font:bold clamp(11px,1.7dvh,14px) Arial,sans-serif;letter-spacing:.07em;padding:clamp(8px,1.4dvh,12px) 7px;min-height:38px;cursor:pointer}.controls button{flex:1}.controls button:disabled{opacity:.45}.chart{flex:none;border:1px solid #8c805e;background:#ded0ab;color:#2c2b26;border-radius:5px;padding:clamp(6px,1dvh,10px)}.chartTitle{text-align:center;font:700 clamp(10px,1.45dvh,13px) Arial,sans-serif;letter-spacing:.16em;margin-bottom:5px}.chartGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(2px,.55dvh,6px)}.chartCell{text-align:center;font:clamp(10px,1.45dvh,13px) Arial,sans-serif;white-space:nowrap}.chartCell b{display:block;font-size:clamp(11px,1.65dvh,14px)}.answer{flex:none;display:flex;gap:7px;align-items:stretch}.answer input{min-width:0;flex:1;background:#e5d8b8;border:2px solid #b99b5d;border-radius:7px;color:#262823;font:700 16px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px;outline:none}.answer button{flex:none}.footer{flex:none;text-align:center;font:clamp(10px,1.4dvh,12px) Arial,sans-serif;color:#b6aa90;min-height:1.2em}.success{display:none;position:absolute;inset:0;background:#0c1413ed;z-index:5;align-items:center;justify-content:center;text-align:center;padding:20px}.success.show{display:flex}.reward{border:2px solid #b79b5c;background:linear-gradient(#2d3936,#171e1d);padding:24px 20px;border-radius:15px;max-width:360px;width:100%;box-shadow:0 10px 50px #000}.reward strong{display:block;font-size:clamp(38px,8dvh,62px);color:#ffda8d;letter-spacing:.2em;margin:12px 0}.reward p{line-height:1.45}.reward button{width:100%;margin-top:12px}@media(max-height:680px){.app{gap:4px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}.machine{padding:7px;gap:4px}.lampBox{min-height:65px}.chart{padding:5px}.chartGrid{gap:1px}.chartTitle{margin-bottom:2px}.controls button,.action{min-height:34px;padding:5px}.answer input{padding:5px 8px}header p{display:none}}@media(max-height:540px){.chartGrid{grid-template-columns:repeat(9,1fr)}.lampBox{min-height:50px}.lamp{width:58px;height:58px;min-width:58px;min-height:58px}.machine{border-width:2px}}
+</style><style>
+/* Project Dawn laboratory-grade signal instrument */
+.machine{background:linear-gradient(145deg,#4c4436 0%,#222e30 18%,#101b20 55%,#3c362c 100%);border:4px ridge #b89859;box-shadow:inset 0 0 0 2px #0c1314,inset 0 0 0 5px #6c5837,0 10px 30px #000a}
+.plate{border:1px solid #9f834b;background:linear-gradient(90deg,#342d20,#8b7548 28%,#5c4a2d 60%,#29261d);padding:6px 3px;color:#fff0c4;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px #d7bd7a}
+.lampBox{max-height:none;min-height:110px;flex:1;border:5px ridge #957a4a;border-radius:9px;background:repeating-linear-gradient(90deg,#152127,#152127 14px,#18252b 15px,#111b20 16px);box-shadow:inset 0 0 0 2px #060b0e,inset 0 0 35px #000;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(4px,1dvh,10px);isolation:isolate}
+.lampBox:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#45606344,transparent 70%);pointer-events:none}
+.instrument-top,.instrument-bottom{z-index:1;font:700 clamp(8px,1.15dvh,11px) Arial,sans-serif;letter-spacing:.12em;text-align:center;color:#c7ac6d;text-shadow:0 1px #000}.instrument-top span,.instrument-bottom span{color:#6eae8f}
+.instrument-stage{z-index:1;display:flex;align-items:center;justify-content:space-around;flex:1;min-height:0;gap:3px}
+.lampAssembly{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.lampRing{width:clamp(75px,min(30vw,18dvh),160px);height:clamp(75px,min(30vw,18dvh),160px);border-radius:50%;padding:7%;background:repeating-conic-gradient(from 0deg,#c2a36a 0deg 8deg,#685132 8deg 12deg,#9b7b49 12deg 20deg);box-shadow:0 0 0 3px #34281c,0 0 0 6px #917044,0 9px 18px #000b}
+.lampInner{width:100%;height:100%;border-radius:50%;padding:9%;background:radial-gradient(circle,#131d1d,#050809);border:2px solid #36291c}
+.lamp{width:100%;height:100%;min-width:0;min-height:0;border:2px solid #6b6d50;background:radial-gradient(circle,#625c3c,#262b27 60%,#080e11);box-shadow:inset 0 0 18px #000}
+.lamp.on{background:radial-gradient(circle,#fffde6 0%,#ffe5a1 28%,#ffb53f 55%,#794620 100%);box-shadow:0 0 25px 10px #f8c25caa,0 0 55px #f5b44c66,inset 0 0 12px #fff5cc}
+.lampPedestal{margin-top:7px;padding:3px 10px;border:1px solid #a28b56;background:linear-gradient(#6d5935,#2d291f);font:700 9px Arial,sans-serif;letter-spacing:.15em;color:#ebd3a0}
+.side-gauge{width:clamp(45px,13vw,75px);height:clamp(70px,12dvh,108px);border:3px ridge #8d7245;border-radius:6px;background:linear-gradient(#1e2929,#0b1317);display:flex;flex-direction:column;align-items:center;justify-content:space-around;color:#c5b184;font:700 clamp(7px,1dvh,10px) Arial,sans-serif;letter-spacing:.08em;box-shadow:inset 0 0 12px #000}
+.side-gauge i{display:block;width:55%;height:4px;background:#6bb89b;box-shadow:0 0 6px #72d4b5}.side-gauge em{font-style:normal;color:#8ba7a2}.needle{width:65%;aspect-ratio:1;border-radius:50%;border:3px solid #937b4b;background:conic-gradient(from 210deg,#294c40,#88b49b,#263a38 240deg,#0c1719 240deg);position:relative}.needle:after{content:"";position:absolute;top:15%;left:48%;width:2px;height:42%;background:#e8c178;transform:rotate(24deg);transform-origin:bottom}
+.rivet{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e7ce8e,#5e4827);z-index:2}.tl{top:5px;left:5px}.tr{top:5px;right:5px}.bl{bottom:5px;left:5px}.br{bottom:5px;right:5px}
+.controls button,.action{border:2px outset #b79a63;background:linear-gradient(#887044,#3c3324);box-shadow:inset 0 1px #e3c991,0 3px 5px #0008}
+.chart{border:3px ridge #a48b5d;background:linear-gradient(120deg,#eee2bf,#c7b68d);box-shadow:inset 0 0 0 1px #f7e9c6}
+@media(max-height:650px){.instrument-top,.instrument-bottom{font-size:8px}.lampBox{min-height:85px;padding:3px}.lampRing{width:clamp(60px,min(23vw,14dvh),110px);height:clamp(60px,min(23vw,14dvh),110px)}.side-gauge{height:60px}.lampPedestal{margin-top:2px;padding:1px 6px}}
+@media(max-height:540px){.lampBox{min-height:65px}.instrument-bottom{display:none}.lampRing{width:58px;height:58px}.side-gauge{height:45px}.side-gauge i:nth-of-type(3){display:none}}
+</style><style>
+/* Always-on mechanical Morse selector, no text input or browser keyboard */
+.machine{gap:clamp(3px,.7dvh,7px);padding:clamp(5px,1dvh,10px)}
+.lampBox{flex:1 1 auto;min-height:66px;max-height:none}
+.status{min-height:1em;font-size:clamp(9px,1.35dvh,12px);letter-spacing:.1em}
+.dial-head{flex:none;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;border:3px ridge #a68a54;border-radius:5px;padding:clamp(3px,.6dvh,7px) 8px;background:linear-gradient(#263635,#101b1c);box-shadow:inset 0 0 12px #000}
+.dial-head>span{font:700 clamp(8px,1.1dvh,11px) Arial,sans-serif;letter-spacing:.14em;color:#d4bd86;grid-column:1/3;text-align:center}
+.dial-display{font:700 clamp(18px,3.1dvh,29px) 'Courier New',monospace;letter-spacing:.06em;color:#b6e6c7;text-align:center;text-shadow:0 0 9px #3bba77;white-space:nowrap;min-width:0}
+.dial-display.error{color:#f7a89a;text-shadow:0 0 8px #e54747}
+#erase{background:linear-gradient(#78643e,#403222);border:2px ridge #ad925f;color:#fff0c5;border-radius:4px;min-width:42px;height:clamp(29px,4.2dvh,40px);font-size:22px;cursor:pointer}
+.keypad-label{text-align:center;flex:none;font:700 clamp(8px,1.2dvh,11px) Arial,sans-serif;letter-spacing:.11em;color:#d2b97c}
+.keypad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(2px,.55dvh,5px);flex:0 1 auto;min-height:0;height:clamp(180px,37dvh,310px)}
+.dialkey{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1px,.35dvh,4px);border:2px outset #ac8d56;border-radius:5px;background:linear-gradient(145deg,#8c7850 0%,#51452f 45%,#2c2b25 100%);color:#f8e8c0;box-shadow:inset 0 1px #e1c990,0 2px 4px #0009;touch-action:manipulation;cursor:pointer;padding:0}
+.dialkey strong{font:700 clamp(15px,2.7dvh,25px) Georgia,serif;text-shadow:0 2px 2px #000}
+.dialkey span{font:700 clamp(10px,1.65dvh,15px) Arial,sans-serif;letter-spacing:-.02em;color:#f0d28d;white-space:nowrap}
+.dialkey:active{background:linear-gradient(#282c28,#6a5d3e);border-style:inset;transform:translateY(1px)}
+.footer{font-size:clamp(8px,1.2dvh,11px);min-height:1.2em}
+@media(max-height:730px){header p{display:none}.app{gap:3px}.machine{gap:3px}.lampRing{width:clamp(55px, min(23vw,13dvh),110px);height:clamp(55px,min(23vw,13dvh),110px)}.lampBox{min-height:58px}.side-gauge{height:clamp(45px,9dvh,75px)}.keypad{height:clamp(145px,35dvh,260px)}.dialkey strong{font-size:clamp(13px,2.4dvh,21px)}.dialkey span{font-size:clamp(9px,1.4dvh,13px)}}
+@media(max-height:570px){h1{font-size:18px}.eyebrow{font-size:8px}.instrument-bottom{display:none}.lampBox{min-height:42px}.lampRing{width:48px;height:48px}.side-gauge{height:40px}.side-gauge i:nth-of-type(3){display:none}.keypad{height:clamp(126px,32dvh,190px)}.dialkey strong{font-size:13px}.dialkey span{font-size:9px}.dial-head{padding:2px 5px}.dial-display{font-size:17px}}
+@media(max-width:340px){.app{padding-left:6px;padding-right:6px}.machine{padding:5px}.keypad{gap:2px}.dialkey{border-width:1px}.dialkey strong{font-size:14px}.dialkey span{font-size:9px;letter-spacing:-.06em}}
+</style><style>
+.stage-cover{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 20%,#34413b,#0b1215 75%);display:flex;align-items:center;justify-content:center;padding:18px;color:#e9dfc5}
+.stage-cover[hidden]{display:none!important}.stage-card{width:min(100%,430px);border:3px ridge #b99b60;border-radius:12px;background:linear-gradient(140deg,#303b37,#141d1e);box-shadow:0 14px 50px #000b;padding:clamp(20px,5vw,32px);text-align:center}
+.stage-card .eyebrow{font-size:11px}.stage-card h2{font-size:clamp(26px,6vw,35px);font-weight:normal;color:#f1d59b;margin:14px 0}.stage-card p{font-size:16px;line-height:1.55;text-align:left}.stage-card .action{width:100%;margin-top:16px;min-height:48px}.stage-card .hint{color:#c9b88f;font-size:14px}.reward .action{min-height:46px}.success{position:fixed}.success .reward{max-width:400px}
+</style><style>.status{display:none!important}</style><style>.lamp{transition:none!important}</style></head><body><div class="stage-cover" id="instructionStage"><section class="stage-card"><div class="eyebrow">BLACKWOOD OBSERVATORY · RECORDS ROOM</div><h2>THE RECORDS ROOM</h2><p>A strange transmission is repeating through Vale's optical telegraph.</p><p>Decode the <strong>six-letter message</strong> and enter it using the selector. The transmission repeats automatically, so take your time.</p><p class="hint">The receiver begins operating as soon as you enter.</p><button class="action" id="beginPuzzle" type="button">ENTER RECORDS ROOM</button></section></div><main class="app"><header><div class="eyebrow">Blackwood Observatory · 1937</div><h1>RECORDS ROOM</h1><p>Archive terminal 01 · An unidentified transmission</p></header><section class="machine"><div class="plate">PROJECT DAWN · SIGNAL RECEIVER</div><div class="lampBox">
+<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>
+<div class="instrument-top"><span>✦</span> ELECTRO-OPTICAL TELEGRAPH <span>✦</span></div>
+<div class="instrument-stage"><div class="side-gauge"><span>POWER</span><i></i><i></i><i></i><em>110 V</em></div>
+<div class="lampAssembly"><div class="lampRing"><div class="lampInner"><div id="lamp" class="lamp" role="img" aria-label="Signal lamp"></div></div></div><div class="lampPedestal">LAMP Nº 01</div></div>
+<div class="side-gauge"><span>RECEIVE</span><div class="needle"></div><em>RECV</em></div></div>
+<div class="instrument-bottom"><span>◉</span> BLACKWOOD OPTICAL SIGNAL RECEIVER <span>◉</span></div>
+</div><div id="status" class="status" aria-hidden="true"></div>
+<div class="dial-head"><span>DECODED TRANSMISSION</span><div id="dialDisplay" class="dial-display" aria-live="polite">_ _ _ _ _ _</div><button id="erase" type="button" aria-label="Erase last dialed letter">⌫</button></div>
+<div class="keypad-label">MORSE SELECTOR · PRESS THE LETTER YOU DECODE</div><div id="keypad" class="keypad" aria-label="Morse alphabet dialing keys"></div>
+<div class="footer" id="feedback">SHORT FLASH · DOT &nbsp; | &nbsp; LONG FLASH · DASH</div></section></main><div class="success" id="success"><div class="reward"><div class="eyebrow">TRANSMISSION DECODED</div><h1>MESSAGE RECOVERED</h1><p>Vale's notebooks describe signals arriving from a time that has not yet happened.</p><small>Recovered fragment</small><strong>LIGHT</strong><p>A Dawn Protocol component has been recovered.</p><button class="action" id="claimReward" type="button">CONTINUE</button></div></div><script>
+// Single clock-driven optical telegraph. Each flash and each gap is exactly one timeline event.
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const codes=['.-','-...','-.-.','-..','.','..-.','--.','....','..','.---','-.-','.-..','--','-.','---','.--.','--.-','.-.','...','-','..-','...-','.--','-..-','-.--','--..'];
+const signal='SIGNAL';
+const sequence=signal.split('').map(l=>codes[letters.indexOf(l)]);
+const lamp=document.getElementById('lamp');
+const feedback=document.getElementById('feedback');
+const display=document.getElementById('dialDisplay');
+const keypad=document.getElementById('keypad');
+let playing=false,completed=false,entered='',timer=null,runId=0;
+const DOT=185,DASH=555,SYMBOL_GAP=185,LETTER_GAP=950,REPEAT_GAP=1500;
+keypad.innerHTML=letters.map((l,i)=>`<button type="button" class="dialkey" data-letter="${l}" aria-label="Dial ${l}, Morse ${codes[i].replaceAll('.','dot ').replaceAll('-','dash ')}"><strong>${l}</strong><span>${codes[i].replaceAll('.','·').replaceAll('-','−')}</span></button>`).join('');
+// A finite, auditable schedule: ON duration then one OFF gap, never additive gaps.
+const events=[];
+for(let i=0;i<sequence.length;i++){
+  const code=sequence[i];
+  for(let j=0;j<code.length;j++){
+    events.push({on:true,ms:code[j]==='.'?DOT:DASH,letter:signal[i],symbol:code[j]});
+    const lastSymbol=j===code.length-1, lastLetter=i===sequence.length-1;
+    events.push({on:false,ms:!lastSymbol?SYMBOL_GAP:lastLetter?REPEAT_GAP:LETTER_GAP});
+  }
+}
+function stop(){playing=false;runId++;clearTimeout(timer);timer=null;lamp.classList.remove('on')}
+function start(){
+  if(playing||completed)return;
+  playing=true;const thisRun=++runId;
+  let index=0;let due=performance.now();
+  function advance(){
+    if(!playing||thisRun!==runId)return;
+    const event=events[index];
+    lamp.classList.toggle('on',event.on);
+    due+=event.ms;
+    index=(index+1)%events.length;
+    timer=setTimeout(advance,Math.max(0,due-performance.now()));
+  }
+  advance();
+}
+function render(){display.textContent=Array.from({length:6},(_,i)=>entered[i]||'_').join(' ')}
+function dial(l){
+  if(completed)return;
+  if(entered.length===6)entered='';
+  entered+=l;render();feedback.textContent='DIALING · '+entered.length+' / 6';
+  if(entered.length===6){
+    if(entered===signal){completed=true;stop();feedback.textContent='ARCHIVE UNLOCKED';setTimeout(()=>document.getElementById('success').classList.add('show'),350)}
+    else{feedback.textContent='MESSAGE NOT RECOGNIZED · USE ⌫ TO CORRECT OR DIAL AGAIN';display.classList.add('error');setTimeout(()=>display.classList.remove('error'),550)}
+  }
+}
+keypad.addEventListener('click',e=>{const k=e.target.closest('[data-letter]');if(k)dial(k.dataset.letter)});
+document.getElementById('erase').addEventListener('click',()=>{if(completed)return;entered=entered.slice(0,-1);render();feedback.textContent='LAST CHARACTER CLEARED'});
+window.addEventListener('pagehide',stop);
+window.addEventListener('pageshow',()=>{if(!completed&&document.getElementById('instructionStage').hidden)start()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(!completed&&document.getElementById('instructionStage').hidden)start()});
+document.getElementById('beginPuzzle').addEventListener('click',()=>{document.getElementById('instructionStage').hidden=true;start()});
+document.getElementById('claimReward').addEventListener('click',()=>{
+  const detail={puzzleId:'records-room',rewardIds:['inventory-light'],solution:'SIGNAL'};
+  window.dispatchEvent(new CustomEvent('hunt:puzzle-completed',{detail}));
+  if(window.parent!==window)window.parent.postMessage({type:'hunt:puzzle-completed',...detail},'*');
+  document.getElementById('claimReward').textContent='REWARD READY · RETURN TO HUNT';
+  document.getElementById('claimReward').disabled=true;
+});
+render();
+</script></body></html>
