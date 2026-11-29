@@ -399,12 +399,21 @@ export function mountShell(root,{game,content,store}){
     const wrap=d.querySelector(".wrap"),nav=d.querySelector(".nav");
     if(!wrap||!nav||typeof w.renderInventory!=="function"){frame.style.visibility="visible";return;}
     d.querySelector(".controls")?.remove();
-    wrap.style.width="min(100vw,50dvh)";wrap.style.height="100dvh";
+    d.body.style.cssText="margin:0;background:#30180e;display:block;min-height:100dvh";
+    wrap.style.cssText="position:relative;width:min(100vw,50dvh);height:min(200vw,100dvh);margin:auto;overflow:hidden;background:#30180e";
+    const sharedRoot=new URL("./games/lost-observatory/packets/skins/archive-v1/",location.href);
+    const sharedBackdrop=new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",sharedRoot).href;
+    const sharedNav=new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",sharedRoot).href;
+    const frameArt=(clip)=>{const img=d.createElement("img");img.alt="";img.src=sharedBackdrop;img.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;clip-path:"+clip;wrap.append(img);};
+    frameArt("inset(0 0 85% 0)");
+    frameArt("inset(84.3% 0 0 0)");
+    nav.style.cssText="position:absolute;left:2.593%;top:87.204%;width:94.701%;height:8.286%;background:url("+sharedNav+") center/100% 100% no-repeat;z-index:2";
+
     const earned=new Set(store.read().inventory.collected);
     w.renderInventory((content.inventory||[]).filter(item=>earned.has(item.id)).map(item=>item.name||item.title||item.id));
     nav.style.display="flex";
     ["archive","journal","scan","inventory","transmissions"].forEach(id=>{
-     const b=d.createElement("button");b.type="button";b.setAttribute("aria-label",id==="transmissions"?"Messages":id);b.style.cssText="flex:1;min-width:0;background:transparent;border:0;padding:0;cursor:pointer";b.onclick=()=>switchScreen(id);nav.append(b);
+     const b=d.createElement("button");b.type="button";b.setAttribute("aria-label",id==="transmissions"?"Messages":id);b.style.cssText="flex:1;min-width:0;background:transparent;border:0;padding:0;cursor:pointer";if(id==="inventory"){b.style.outline="2px solid #ffdc77";b.style.boxShadow="0 0 12px 4px #eab43e";b.style.borderRadius="5%";b.setAttribute("aria-current","page");}b.onclick=()=>switchScreen(id);nav.append(b);
     });
     revealSkin(frame);
    });return;
