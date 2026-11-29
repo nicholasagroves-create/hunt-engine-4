@@ -1,0 +1,477 @@
+{
+  "folderId": "1vdNKODmIT6Yyccpn1H5Dj9nVLsDZOkOA",
+  "verification": "Filename inventory only; byte equivalence and dependencies pending",
+  "entries": [
+    {
+      "name": "00_clara_letter_JOURNAL_001_FINAL.html",
+      "driveId": "1U_I2ZuXVuyPufpqSzMhfLhp1d0LUPCm4",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/00_clara_letter_JOURNAL_001_FINAL.html"
+      ]
+    },
+    {
+      "name": "03_private_laboratory_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1CClzE_7XBvOGXB7tYeFliwX0oj3b2htd",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/03_private_laboratory_PUZZLE_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "01_records_room_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1lOh23k71TrOw6Ol0TF-iZcfhNIj6hWdQ",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/01_records_room_PUZZLE_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "02_observation_dome_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1Fzi8EdxV5Q273y4wEG_BB-VCnFZvNDn7",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/02_observation_dome_PUZZLE_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "04_radio_room_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1JoO9FegAAShjmuvRPkF0_kjAQTmKMN72",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/04_radio_room_PUZZLE_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "05_circuit_chamber_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1S_9IXwaM1O1s4mwUSQlfqaBxL6w4cW0b",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/05_circuit_chamber_PUZZLE_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1_-vk7yCGHyuxrPakODzmLxuIbYWRvx78",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "01_light_INVENTORY_PACKET_FINAL.json",
+      "driveId": "14DMJ-yzMMYbEhzTEIe25ZZco1z6V7d0u",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/01_light_INVENTORY_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "02_north_INVENTORY_PACKET_FINAL.json",
+      "driveId": "1EoqsW9ky7R5_xmhOa7DT8dWY2XcLjR79",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/02_north_INVENTORY_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "03_seven_INVENTORY_PACKET_FINAL.json",
+      "driveId": "1DZD5eVBMRtUfTMORqXecK62rBLfYMEoI",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/03_seven_INVENTORY_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "04_echo_INVENTORY_PACKET_FINAL.json",
+      "driveId": "1IRKgknb8CIZH7b6K0gdRRBVpyYPWTBlQ",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/04_echo_INVENTORY_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "05_dawn_INVENTORY_PACKET_FINAL.json",
+      "driveId": "1G_9ksVXyeQ-SfsqMMBTuL3rQuxgN8vy9",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/05_dawn_INVENTORY_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "01_vale_CHARACTER_PACKET_FINAL.json",
+      "driveId": "1usifr3fWD-h5Q2_5BDIT_czjMeQW_5DE",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/characters/01_vale_CHARACTER_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "02_clara_CHARACTER_PACKET_FINAL.json",
+      "driveId": "1dyg-HfqkHIUwRf6HADmA6pQGoo1hJLKb",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/characters/02_clara_CHARACTER_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "03_bell_CHARACTER_PACKET_FINAL.json",
+      "driveId": "1_MN86S0G9AmutXj830eSZnCzSCv3Adv1",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/characters/03_bell_CHARACTER_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "002_an_unusual_signal_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1sWI8_41ftkb0l8aeTTsy86gtVGd-dcC9",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/002_an_unusual_signal_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "003_something_extraordinary_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1LYdujyt9g6kwIst3cIzy_D6ppZm1FjoD",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/003_something_extraordinary_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "004_an_extraordinary_proposal_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1mZu89Fc1o56mQXgASwq5wa-NjQwy92kw",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/004_an_extraordinary_proposal_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "005_the_professor_s_machine_JOURNAL_PACKET_FINAL.html",
+      "driveId": "185E5ngjsA0DSoJ2SuN5P86OtGLuOdnaB",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/005_the_professor_s_machine_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "006_first_transmission_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1r3-ee7tHo2X4Unz-cR-iCfBrwOH9oWNn",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/006_first_transmission_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "007_beyond_the_signal_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1x9xtpVbrEj2BV_MCIufRAxeWyVU19VY9",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/007_beyond_the_signal_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "008_a_growing_concern_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1BghVypTIWL00mMeFbbf0qNprO2AZfNty",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/008_a_growing_concern_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "009_emergency_safeguards_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1ScivjzuC01C73YeNpKObBb3aJjx_a-Yr",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/009_emergency_safeguards_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "010_the_final_experiment_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1rzG_eGmCtDkNz0y2zjePFMAgAjDBXAJj",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/010_the_final_experiment_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "011_please_don_t_go_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1EAXbuf0HW35Pdxc8YD78h6bkd5WhXHy-",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/011_please_don_t_go_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "012_he_is_gone_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1VTNhRT5Aj7Uu0f-M9C_14OJDdCux9NMF",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/012_he_is_gone_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "013_a_second_chance_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1i70qvbCAa8A8Yqot6MleGRoxvxafGxy-",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/013_a_second_chance_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "014_preparing_the_way_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1WZCdNM6DyF2uildklddAtZFBRHu602iB",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/014_preparing_the_way_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "015_to_the_grandchild_i_may_never_know_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1g9u_R4k7fdMYyf0XzU88FWvRkIcM6FXO",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/015_to_the_grandchild_i_may_never_know_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "016_vale_s_riddle_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1SU1AYpwFXKM3oln1ScfpsUCslDqG4dgx",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/016_vale_s_riddle_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "017_a_lifetime_of_thanks_JOURNAL_PACKET_FINAL.html",
+      "driveId": "1IadYjVhXRQKgtPSuTPHLWtyK55mCkUfu",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/journals/017_a_lifetime_of_thanks_JOURNAL_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "01_an_unexpected_letter_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "1SEqng-9FDShS57RM_MWntmik_Rx_HGO7",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/01_an_unexpected_letter_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "02_a_discovery_among_the_stars_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "1g2NYPyJrzZYmL7hH7XXVteBmVclcFAiX",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/02_a_discovery_among_the_stars_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "03_the_impossible_machine_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "1rcID2nHshQTM7lbrAXKTBLy_LNQIdSTY",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/03_the_impossible_machine_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "04_a_dangerous_obsession_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "1Qw0jqH3QwF2hxkKRlgLDG_utwVaGFwcC",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/04_a_dangerous_obsession_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "05_the_disappearance_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "13zCHdfFZugEsJodjlHFqHG3vejn_yNgx",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/05_the_disappearance_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "06_a_message_through_time_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "1_OKiZTECHO2pimlUSqHdXQnQywmFA6rm",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/06_a_message_through_time_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "07_the_dawn_protocol_STORY_CHAIN_PACKET_FINAL.json",
+      "driveId": "1Uc403Kvig2B7C3Pr4ssS-NwLwZyBzvnG",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/story/07_the_dawn_protocol_STORY_CHAIN_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "01_observatory_guide_TRANSMISSION_PACKET_FINAL.html",
+      "driveId": "1GEOrKRJTbBDNzYIrWSb2ElTazuX1kuzL",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/transmissions/01_observatory_guide_TRANSMISSION_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "01_observatory_guide_TRANSMISSION_PACKET_FINAL.json",
+      "driveId": "18w3dqKgeLXBvU1_It2jv6ytrESLV325j",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/transmissions/01_observatory_guide_TRANSMISSION_PACKET_FINAL.json"
+      ]
+    },
+    {
+      "name": "00_opening_cinematic_CINEMATIC_PACKET_FINAL.html",
+      "driveId": "1T0oREMAjrnOgXFyQKuhrqpf0cMdip80T",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "07_closing_cinematic_CINEMATIC_PACKET_FINAL.html",
+      "driveId": "1IaK5qA3LKVYMhhiLemU1HZxrXRR0riH-",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/cinematics/07_closing_cinematic_CINEMATIC_PACKET_FINAL.html"
+      ]
+    },
+    {
+      "name": "01_observatory_guide_TRANSMISSION_ART_FINAL.png",
+      "driveId": "1OUDAs7gTBtkt6NEts6VshREoxoNnFpwj",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/transmissions/01_observatory_guide_TRANSMISSION_ART_FINAL.png"
+      ]
+    },
+    {
+      "name": "01_observatory_floorplan_TRANSMISSION_ART_FINAL.png",
+      "driveId": "1xMR4FMAVef0zmzZR6R2AmEFf7CnUFCMZ",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/transmissions/01_observatory_floorplan_TRANSMISSION_ART_FINAL.png"
+      ]
+    },
+    {
+      "name": "06_dawn_protocol_TRANSITION_FINAL.html",
+      "driveId": "1M2q6mXLZMrx8fWB9M2Tq7H4_D6ttuFlZ",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/cinematics/06_dawn_protocol_TRANSITION_FINAL.html"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_SKIN_FINAL.html",
+      "driveId": "19L1DDaZ2vh6d_Z8dFkD42LH03JaxbTmg",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_SKIN_FINAL.html"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_RETURN_BUTTON_FINAL.png",
+      "driveId": "18u1Yj3V24NBWB832Yonslp3KPH94PdsD",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_RETURN_BUTTON_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_PARCHMENT_TOP_FINAL.png",
+      "driveId": "1cAJt88NU2vp4Z2YUX27Czn38-Aao_oZN",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_PARCHMENT_TOP_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_PARCHMENT_MIDDLE_FINAL.png",
+      "driveId": "1zQRGnzByzZ9kuyOO13yb-lKLKyi_aRe5",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_PARCHMENT_MIDDLE_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_PARCHMENT_BOTTOM_FINAL.png",
+      "driveId": "1Usmj21C4Pxh_BavysxpWf3F9wecoiGra",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_PARCHMENT_BOTTOM_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_LOGO_FINAL.png",
+      "driveId": "1mx_hwgoZDkib3kxqQMZXr8PY9Ulzl6ST",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_LOGO_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_DIVIDER_FINAL.png",
+      "driveId": "1x-9IPpzOqXRVZZXEuz0ODx3EcTZigbck",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_DIVIDER_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_BUTTON_SPRITES_FINAL.png",
+      "driveId": "1OHAEXmb9lIAZYCC4g3sy6VxrhtP-UsPV",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_BUTTON_SPRITES_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_BACKGROUND_FINAL.png",
+      "driveId": "1zqDn8gV81ZyHKl2mq8NxrL7mkCjMQtu4",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_BACKGROUND_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_READER_AUTHOR_SPRITES_FINAL.png",
+      "driveId": "1xz3DNsg16XmHUd75bQrytU0fv8if10N1",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_AUTHOR_SPRITES_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_SKIN_FINAL.html",
+      "driveId": "1noFUeQ1y53CHgIE6HVJN15C5-ra6UQy4",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_SKIN_FINAL.html",
+        "games/lost-observatory/packets/skins/lost_observatory_JOURNAL_SKIN_FINAL.html"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_PREVIEW_SPRITES_FINAL.png",
+      "driveId": "1Q1bB6uHu-XdO-0U8fgrW1XKKQMykoCPT",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_PREVIEW_SPRITES_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_ENTRY_SPRITES_FINAL.png",
+      "driveId": "1tCY4ohY0X8F1kK1Bz_wgCTUvv2ddJ_Zn",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_ENTRY_SPRITES_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_JOURNAL_BACKGROUND_FINAL.png",
+      "driveId": "1oKu6S1Kzin54xVnHASucPCKYsen9m5K4",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_BACKGROUND_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_ARCHIVE_SKIN_FINAL.html",
+      "driveId": "1Rwy0_6PJb8T3xSqW53rXoOttciyY0437",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_ARCHIVE_SKIN_FINAL.html",
+        "games/lost-observatory/packets/skins/lost_observatory_ARCHIVE_SKIN_FINAL.html"
+      ]
+    },
+    {
+      "name": "lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png",
+      "driveId": "1XKHLQlp--q9mD7iCeMu6g2hO8lifvCyU",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_BIOGRAPHY_POPUPS_FINAL.png",
+      "driveId": "1RC7BjiVssjHiwIAF7UelJJV1qonWw6MN",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_BIOGRAPHY_POPUPS_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_PUZZLE_BADGES_FINAL.png",
+      "driveId": "1gHP62tZJPiZ8b0L2zDi8IMGzRU3ComlH",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_PUZZLE_BADGES_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_DISCOVERED_PORTRAITS_FINAL.png",
+      "driveId": "1t5BDNGyp23Eas0yLV_JPn8673VncDmw3",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_DISCOVERED_PORTRAITS_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_UNDISCOVERED_PORTRAITS_FINAL.png",
+      "driveId": "1HrF5kbKOwiqHiQHQVvLLBSvMDCmQ5rNW",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_UNDISCOVERED_PORTRAITS_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",
+      "driveId": "1s8_gjmalanLjXGUwy_PFLwMUcs6ud7HO",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_BOTTOM_NAV_SKIN_FINAL.png"
+      ]
+    },
+    {
+      "name": "lost_observatory_ARCHIVE_BACKGROUND_FINAL.png",
+      "driveId": "11sLd2rgw8AksmJOSflatb-lTTAYfIc18",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/archive-v1/lost_observatory_ARCHIVE_BACKGROUND_FINAL.png"
+      ]
+    }
+  ]
+}
