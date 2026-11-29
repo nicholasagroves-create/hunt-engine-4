@@ -6,7 +6,7 @@ import {mountShell} from "./ui/shell.js";
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
- const review=new URLSearchParams(location.search).get("review")==="completed";
+ const review=true; // Temporary DEV post-credits acceptance preset; player storage untouched.
  const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
  const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment})).filter(t=>t.characterId&&t.puzzleId!=="dawn-protocol");
  const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id);
