@@ -27,7 +27,7 @@ jobs:
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
           root=pathlib.Path('games/lost-observatory/packets/skins/archive-v1')
-          assets={'11sLd2rgw8AksmJOSflatb-lTTAYfIc18':'lost_observatory_ARCHIVE_BACKGROUND_FINAL.png','1s8_gjmalanLjXGUwy_PFLwMUcs6ud7HO':'lost_observatory_BOTTOM_NAV_SKIN_FINAL.png','1HrF5kbKOwiqHiQHQVvLLBSvMDCmQ5rNW':'lost_observatory_UNDISCOVERED_PORTRAITS_FINAL.png','1t5BDNGyp23Eas0yLV_JPn8673VncDmw3':'lost_observatory_DISCOVERED_PORTRAITS_FINAL.png','1gHP62tZJPiZ8b0L2zDi8IMGzRU3ComlH':'lost_observatory_PUZZLE_BADGES_FINAL.png','1RC7BjiVssjHiwIAF7UelJJV1qonWw6MN':'lost_observatory_BIOGRAPHY_POPUPS_FINAL.png','1Rwy0_6PJb8T3xSqW53rXoOttciyY0437':'lost_observatory_ARCHIVE_SKIN_FINAL.html'}
+          assets={'11sLd2rgw8AksmJOSflatb-lTTAYfIc18':'lost_observatory_ARCHIVE_BACKGROUND_FINAL.png','1s8_gjmalanLjXGUwy_PFLwMUcs6ud7HO':'lost_observatory_BOTTOM_NAV_SKIN_FINAL.png','1HrF5kbKOwiqHiQHQVvLLBSvMDCmQ5rNW':'lost_observatory_UNDISCOVERED_PORTRAITS_FINAL.png','1t5BDNGyp23Eas0yLV_JPn8673VncDmw3':'lost_observatory_DISCOVERED_PORTRAITS_FINAL.png','1gHP62tZJPiZ8b0L2zDi8IMGzRU3ComlH':'lost_observatory_PUZZLE_BADGES_FINAL.png','1RC7BjiVssjHiwIAF7UelJJV1qonWw6MN':'lost_observatory_BIOGRAPHY_POPUPS_FINAL.png','1Rwy0_6PJb8T3xSqW53rXoOttciyY0437':'lost_observatory_ARCHIVE_SKIN_FINAL.html','1XKHLQlp--q9mD7iCeMu6g2hO8lifvCyU':'lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png'}
           root.mkdir(parents=True,exist_ok=True)
           for id,name in assets.items():
               url='https://www.googleapis.com/drive/v3/files/'+id
