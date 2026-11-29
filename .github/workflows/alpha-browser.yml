@@ -39,6 +39,39 @@ jobs:
             await page.locator('.puzzle-screen iframe').waitFor();
             console.log('Scanner opened replay');
             await page.locator('.puzzle-screen .bottom-nav button').first().click().catch(()=>{});
+            await page.goto('http://localhost:8000/?review=completed');
+            await frame.locator('#cabinet').waitFor();
+            const seen=new Set();
+            for(let i=0;i<3;i++){
+              await frame.locator('#portraits button').nth(i).click();
+              const tiles=await frame.locator('#shelf button .label').allTextContents();
+              for(const title of tiles){
+                if(seen.has(title))continue;
+                seen.add(title);
+                await frame.locator('#shelf button').filter({hasText:title}).click();
+                await page.locator('.puzzle-screen iframe').waitFor();
+                console.log('Replay opened',title);
+                if(await page.locator('.puzzle-screen .bottom-nav button').count()!==5)throw Error('Missing puzzle navigation: '+title);
+                await page.locator('.exit-button').click();
+                await frame.locator('#cabinet').waitFor();
+                await frame.locator('#portraits button').nth(i).click();
+              }
+            }
+            if(seen.size!==6)throw Error('Expected six shelf puzzles, found '+seen.size);
+            await frame.locator('.base button').click();
+            const finale=page.locator('.puzzle-screen iframe');
+            await finale.waitFor();
+            await finale.evaluate(el=>el.contentWindow.parent.postMessage({type:'hunt:puzzle-completed',puzzleId:'dawn-protocol'},location.origin)).catch(()=>{});
+            await page.frames().find(f=>f.url().includes('06_dawn_protocol_finale')).evaluate(()=>parent.postMessage({type:'hunt:puzzle-completed',puzzleId:'dawn-protocol'},location.origin));
+            await page.getByRole('button',{name:'Continue',exact:true}).click();
+            await page.locator('iframe[src*="TRANSITION_FINAL"]').waitFor();
+            await page.getByRole('button',{name:'Continue',exact:true}).click();
+            await page.locator('iframe[src*="closing_cinematic"]').waitFor();
+            await page.getByRole('button',{name:'Return to Archive',exact:true}).click();
+            await frame.locator('#cabinet').waitFor();
+            await frame.locator('.base button').click();
+            await page.locator('.puzzle-screen iframe').waitFor();
+            console.log('Finale return and repeat verified using simulated completion event');
             console.log('Smoke test complete');
           } finally {await browser.close()}
           JS
