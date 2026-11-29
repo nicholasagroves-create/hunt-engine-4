@@ -315,6 +315,26 @@ export function mountShell(root,{game,content,store}){
    wrapper.append(full);return;
   }
   if(onboarding||replayOpening){renderOpening();return;}
+  if(game.id==="lost-observatory"&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions"].includes(screen)){
+   const name=screen==="transmissions"?"messages":screen;
+   const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_"+name.toUpperCase()+"_SKIN_FINAL.html",inventory:()=>store.read().inventory.collected});
+   frame.style.cssText="width:100%;height:100dvh;border:0;display:block";
+   frame.addEventListener("load",()=>{
+    const w=frame.contentWindow,d=frame.contentDocument;
+    const go=id=>{if(id==="messages")id="transmissions";if(["archive","journal","scan","inventory","transmissions","finale"].includes(id))switchScreen(id)};
+    if(name==="archive"){
+     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.height="100dvh";
+     const bind=()=>{d.querySelectorAll("#nav button").forEach((b,i)=>b.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));d.querySelectorAll("#shelf button").forEach(b=>{const title=b.querySelector(".label")?.textContent||"Observatory Entrance";const p=content.puzzles.find(x=>x.title===title);if(p&&!b.disabled)b.onclick=()=>replayTile(p.id)});d.querySelector(".base button").onclick=()=>replayTile("dawn-protocol");};
+     const original=w.render;w.render=()=>{original();bind()};bind();
+    }else if(name==="journal"){
+     w.stage(2);d.querySelector(".review").style.display="none";d.querySelectorAll("nav button").forEach((b,i)=>b.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));
+     const b=d.createElement("button");b.className="entry";b.textContent="Epilogue · Closing cinematic";b.onclick=()=>{d.querySelector("#reader").src="../cinematics/07_closing_cinematic_CINEMATIC_PACKET_FINAL.html";d.querySelector("#modal").classList.add("open")};d.querySelector("#entries").append(b);
+    }else if(name==="inventory"){d.querySelectorAll("[data-count]").forEach(b=>b.remove());w.show(store.read().inventory.collected);}
+    else if(name==="messages"){w.stage(2);d.querySelectorAll(".stage").forEach(b=>b.remove());}
+    const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;if(e.data?.type==="hunt:navigate")go(e.data.screen||e.data.tab)};
+    window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});
+   });return;
+  }
   const top=el("header","app-topbar");
   const identity=el("div","brand");identity.append(el("span","brand-mark","✦"),el("span","",game.name));top.append(identity);
   top.append(btn("Replay opening",()=>{stopScanner();replayIndex=0;replayOpening=true;render();},"dev-replay"));
