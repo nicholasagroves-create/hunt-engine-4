@@ -27,34 +27,6 @@ jobs:
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
           root=pathlib.Path('games/lost-observatory/packets/skins/archive-v1')
-          assets={'1xz3DNsg16XmHUd75bQrytU0fv8if10N1':'lost_observatory_JOURNAL_READER_AUTHOR_SPRITES_FINAL.png','1zqDn8gV81ZyHKl2mq8NxrL7mkCjMQtu4':'lost_observatory_JOURNAL_READER_BACKGROUND_FINAL.png','1OHAEXmb9lIAZYCC4g3sy6VxrhtP-UsPV':'lost_observatory_JOURNAL_READER_BUTTON_SPRITES_FINAL.png','1x-9IPpzOqXRVZZXEuz0ODx3EcTZigbck':'lost_observatory_JOURNAL_READER_DIVIDER_FINAL.png','1mx_hwgoZDkib3kxqQMZXr8PY9Ulzl6ST':'lost_observatory_JOURNAL_READER_LOGO_FINAL.png','1Usmj21C4Pxh_BavysxpWf3F9wecoiGra':'lost_observatory_JOURNAL_READER_PARCHMENT_BOTTOM_FINAL.png','1zQRGnzByzZ9kuyOO13yb-lKLKyi_aRe5':'lost_observatory_JOURNAL_READER_PARCHMENT_MIDDLE_FINAL.png','1cAJt88NU2vp4Z2YUX27Czn38-Aao_oZN':'lost_observatory_JOURNAL_READER_PARCHMENT_TOP_FINAL.png','18u1Yj3V24NBWB832Yonslp3KPH94PdsD':'lost_observatory_JOURNAL_READER_RETURN_BUTTON_FINAL.png','19L1DDaZ2vh6d_Z8dFkD42LH03JaxbTmg':'lost_observatory_JOURNAL_READER_SKIN_FINAL.html'}
-          root.mkdir(parents=True,exist_ok=True)
-          for id,name in assets.items():
-              url='https://www.googleapis.com/drive/v3/files/'+id
-              m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
-              print('Checking',name,flush=True)
-              m.raise_for_status()
-              f=m.json()
-              assert f['name']==name and not f.get('trashed'),name
-              r=s.get(url,params={'alt':'media'},timeout=180)
-              r.raise_for_status()
-              b=r.content
-              assert len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum'],name
-              (root/name).write_bytes(b)
-              print(name,len(b))
-          id='1gUjty5z73nz7IeovYDRdQ43I1FKbvos9'
-          name='lost_observatory_INVENTORY_SKIN_FINAL.html'
-          url='https://www.googleapis.com/drive/v3/files/'+id
-          m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
-          m.raise_for_status()
-          f=m.json()
-          assert f['name']==name and not f.get('trashed')
-          r=s.get(url,params={'alt':'media'},timeout=180)
-          r.raise_for_status()
-          b=r.content
-          assert len(b)==4615479 and len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum']
-          (root.parent/name).write_bytes(b)
-          print(name,len(b))
           id='1QEeGlRcF_iDMKC8r66VwX1UG5qQeryGF'
           url='https://www.googleapis.com/drive/v3/files/'+id
           m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
@@ -74,5 +46,6 @@ jobs:
           git add games/lost-observatory/packets
           if ! git diff --cached --quiet; then
             git commit -m 'Import verified approved Drive packets'
+            git pull --rebase origin dev/lost-observatory-integration
             git push origin HEAD:dev/lost-observatory-integration
           fi
