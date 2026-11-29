@@ -42,6 +42,19 @@ jobs:
               assert len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum'],name
               (root/name).write_bytes(b)
               print(name,len(b))
+          id='1gUjty5z73nz7IeovYDRdQ43I1FKbvos9'
+          name='lost_observatory_INVENTORY_SKIN_FINAL.html'
+          url='https://www.googleapis.com/drive/v3/files/'+id
+          m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
+          m.raise_for_status()
+          f=m.json()
+          assert f['name']==name and not f.get('trashed')
+          r=s.get(url,params={'alt':'media'},timeout=180)
+          r.raise_for_status()
+          b=r.content
+          assert len(b)==4615479 and len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum']
+          (root.parent/name).write_bytes(b)
+          print(name,len(b))
           PY
       - name: Commit verified files
         run: |
