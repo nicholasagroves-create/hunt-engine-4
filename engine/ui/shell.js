@@ -163,7 +163,7 @@ export function mountShell(root,{game,content,store}){
   stopScanner();manual=false;scanMessage="";
   if(result.status==="locked"){scanMessage="This discovery is locked. Complete its prerequisites first.";render();return;}
   if(result.status==="ready"){try{store.discoverPuzzle(result.puzzle.id);}catch(e){scanMessage=e.message;render();return;}}
-  activePuzzle=result.puzzle;puzzleReplay=false;puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[]});puzzle=true;render();
+  activePuzzle=result.puzzle;puzzleReplay=result.status==="completed";puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;render();
  }
 
  function ensureTutorialShelf(){
@@ -330,11 +330,24 @@ export function mountShell(root,{game,content,store}){
     const go=id=>{if(id==="messages")id="transmissions";if(["archive","journal","scan","inventory","transmissions","finale"].includes(id))switchScreen(id)};
     if(name==="archive"){
      w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.height="100dvh";
-     const bind=()=>{d.querySelectorAll("#nav button").forEach((b,i)=>b.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));d.querySelectorAll("#shelf button").forEach(b=>{const title=b.querySelector(".label")?.textContent||"Observatory Entrance";const p=content.puzzles.find(x=>x.title===title);if(p&&!b.disabled)b.onclick=()=>replayTile(p.id)});d.querySelector(".base button").onclick=()=>replayTile("dawn-protocol");};
-     const original=w.render;w.render=()=>{original();bind()};bind();
+     const state=store.read(), characters=["character-vale","character-clara","character-bell"];
+     let chosen=state.navigation.latestTileCharacterId||characters[0];
+     const draw=()=>{
+      const character=content.characters.find(c=>c.id===chosen);
+      d.querySelectorAll("#portraits button").forEach((button,i)=>{
+       const c=content.characters.find(c=>c.id===characters[i]);if(!c)return;
+       button.classList.toggle("selected",chosen===c.id);
+       button.replaceChildren();const img=d.createElement("img");img.src=new URL(c.completedPortrait||c.portrait,location.href).href;img.alt=c.name;button.append(img);const label=d.createElement("span");label.textContent=c.name;button.append(label);
+       button.onclick=()=>{if(chosen===c.id){w.show(c.name,[c.biography,...(c.biographySections||[]).flatMap(x=>x.contentBlocks||[]).map(x=>x.text||"")].filter(Boolean).join("\\n\\n"));}else{chosen=c.id;draw();}};
+      });
+      const shelf=d.querySelector("#shelf");shelf.replaceChildren();
+      state.characters.tiles.filter(t=>t.characterId===chosen).forEach((tile,i)=>{const p=content.puzzles.find(x=>x.id===tile.puzzleId);if(!p)return;const button=d.createElement("button");button.className="hit tile custom";button.style.left=(i?52.5:14)+"%";const icon=d.createElement("b");icon.textContent="◇";const label=d.createElement("span");label.className="label";label.textContent=p.title;button.append(icon,label);button.onclick=()=>replayTile(p.id);shelf.append(button);});
+     };
+     d.querySelectorAll("#nav button").forEach((button,i)=>button.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));
+     d.querySelector(".base button").onclick=()=>replayTile("dawn-protocol");draw();
     }else if(name==="journal"){
      w.stage(2);d.querySelector(".review").style.display="none";d.querySelectorAll("nav button").forEach((b,i)=>b.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));
-     const b=d.createElement("button");b.className="entry";b.textContent="Epilogue · Closing cinematic";b.onclick=()=>{d.querySelector("#reader").src="../cinematics/07_closing_cinematic_CINEMATIC_PACKET_FINAL.html";d.querySelector("#modal").classList.add("open")};d.querySelector("#entries").append(b);
+     const b=d.createElement("button");b.className="entry";b.textContent="Epilogue · Closing cinematic";b.onclick=()=>{endingStage=1;render()};d.querySelector("#entries").append(b);const entries=d.querySelector("#entries");const addEpilogue=()=>{if(!b.isConnected)entries.append(b)};new MutationObserver(addEpilogue).observe(entries,{childList:true});
     }else if(name==="inventory"){d.querySelectorAll("[data-count]").forEach(b=>b.remove());w.show(store.read().inventory.collected);}
     else if(name==="messages"){w.stage(2);d.querySelectorAll(".stage").forEach(b=>b.remove());}
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;if(["hunt:navigate","observatory:navigate"].includes(e.data?.type))go(e.data.screen||e.data.tab);if(e.data?.type==="observatory:scan")handleDiscovery(e.data.code)};
