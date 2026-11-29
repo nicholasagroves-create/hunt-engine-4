@@ -1,0 +1,53 @@
+name: Alpha browser verification
+on:
+  push:
+    branches: [dev/lost-observatory-integration]
+    paths: ['engine/**','games/**','.github/workflows/alpha-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Test completed review
+        run: |
+          python -m http.server 8000 > /tmp/hunt-server.log 2>&1 &
+          node --input-type=module <<'JS' > /tmp/alpha-report.txt 2>&1
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch();
+          try {
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
+            page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
+            await page.goto('http://localhost:8000/?review=completed');
+            const frame=page.frameLocator('iframe').first();
+            await frame.locator('#cabinet').waitFor({timeout:30000});
+            console.log('Archive loaded');
+            await frame.locator('#shelf button').first().waitFor();
+            await frame.locator('#nav button').nth(1).click();
+            await frame.locator('#entries').waitFor();
+            console.log('Journal loaded',await frame.locator('#entries button').count());
+            await frame.locator('nav button').nth(3).click();
+            await frame.locator('.plate').first().waitFor();
+            console.log('Inventory loaded',await frame.locator('.plate:visible').count());
+            await frame.locator('#nav button').nth(2).click();
+            await frame.locator('#code').fill('19371');
+            await frame.locator('#form button').click();
+            await page.locator('.puzzle-screen iframe').waitFor();
+            console.log('Scanner opened replay');
+            await page.locator('.puzzle-screen .bottom-nav button').first().click().catch(()=>{});
+            console.log('Smoke test complete');
+          } finally {await browser.close()}
+          JS
+      - name: Publish report
+        if: always()
+        run: |
+          mkdir -p docs
+          cp /tmp/alpha-report.txt docs/ALPHA-BROWSER-REPORT.txt
+          git config user.name 'hunt-test[bot]'
+          git config user.email 'hunt-test[bot]@users.noreply.github.com'
+          git add docs/ALPHA-BROWSER-REPORT.txt
+          git diff --cached --quiet || (git commit -m 'Record Alpha browser verification' && git push origin HEAD:dev/lost-observatory-integration)
