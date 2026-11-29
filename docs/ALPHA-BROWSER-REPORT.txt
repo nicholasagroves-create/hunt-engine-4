@@ -1,0 +1,5 @@
+Archive loaded
+Journal loaded 19
+Inventory loaded 5
+Scanner opened replay
+Smoke test complete
