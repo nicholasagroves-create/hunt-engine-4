@@ -273,7 +273,7 @@ export function mountShell(root,{game,content,store}){
  let skinTransition=0;
  function render(){
   const generation=++skinTransition;
-  const isSkin=game.id==="lost-observatory"&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory"].includes(screen);
+  const isSkin=game.id==="lost-observatory"&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory","transmissions"].includes(screen);
   const previous=isSkin?wrapper.querySelector("iframe[data-ready-skin]"):null;
   if(previous){for(const child of [...wrapper.children])if(child!==previous)child.remove();}
   else wrapper.replaceChildren();
@@ -387,6 +387,30 @@ export function mountShell(root,{game,content,store}){
       const overlay=d.createElement("iframe");overlay.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#201008";overlay.src=new URL("./games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_SKIN_FINAL.html",location.href).href;
       fetch(new URL(src,location.href)).then(r=>{if(!r.ok)throw Error("journal");return r.text()}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const paper=doc.querySelector(".paper,.document,.letter,.journal-paper,article");if(!paper)throw Error("document body");const metadata=journalMetadata[journalNumber(j)];if(!metadata)throw Error("missing journal metadata");const body=paper.querySelector(".script");if(!body)throw Error("missing original journal body");const text=[...body.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");if(!text.trim())throw Error("empty document");overlay.onload=()=>{overlay.contentWindow.setJournalReader({...metadata,text,mode:"replay"});};d.body.append(overlay);const close=e=>{if(e.source===overlay.contentWindow&&e.origin===location.origin&&e.data?.type==="journal-reader:return"){overlay.remove();w.removeEventListener("message",close);}};w.addEventListener("message",close);}).catch(()=>{reader.src=new URL(src,location.href).href;modal.classList.add("open");});}}
     };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
+   });return;
+  }
+  if(game.id==="lost-observatory"&&screen==="transmissions"){
+   const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_MESSAGES_INBOX_APPROVED.html"});
+   frame.style.cssText="width:100%;height:100dvh;border:0;display:block";prepareSkin(frame);
+   frame.addEventListener("load",()=>{
+    if(!frame.isConnected||generation!==skinTransition)return;
+    const w=frame.contentWindow,d=frame.contentDocument;
+    if(typeof w.renderMessages!=="function"){frame.style.visibility="visible";return;}
+    const root=new URL("./games/lost-observatory/packets/skins/archive-v1/",location.href);
+    const app=d.querySelector("#app"),nav=d.querySelector(".nav"),base=d.querySelector(".base");
+    if(base)base.style.background="url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center bottom/100% 636.943% no-repeat";
+    nav.style.background="url("+new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",root).href+") center/100% 100% no-repeat";
+    nav.style.zIndex="5";
+    const state=store.read();
+    const active=new Set((state.transmissions.active||[]).map(x=>typeof x==="string"?x:x.id||x.transmissionId));
+    const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.presentation?.persistent&&state.onboarding.completed).map(t=>{
+     const c=content.characters.find(c=>c.id===t.sender),known=state.characters.revealed.includes(t.sender)||state.characters.completed.includes(t.sender);
+     const body=(t.contentBlocks||[]).filter(b=>b.type==="text").map(b=>b.text).join("\\n\\n");
+     return {id:t.id,sender:known?c?.name||"Unknown":"Unknown",title:t.title,preview:body.split("\\n")[0],body,portrait:known&&c?.portrait?new URL(c.portrait,location.href).href:undefined,unread:false,guide:t.id==="transmission-observatory-guide"};
+    });
+    w.renderMessages(items);
+    nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id==="transmissions"){w.closeMessage();return;}switchScreen(id);};if(i===4){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.style.borderRadius="5%";button.setAttribute("aria-current","page");}});
+    revealSkin(frame);
    });return;
   }
   if(game.id==="lost-observatory"&&screen==="inventory"){
