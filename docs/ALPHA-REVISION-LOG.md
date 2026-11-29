@@ -23,3 +23,12 @@ Bottom navigation first appears with the Archive reveal. From that point it rema
 
 ### Dawn Protocol replay — locked requirement
 After returning to Archive from the closing cinematic, Dawn Protocol remains available from its dedicated Archive button. Replay the final puzzle, activation sequence and closing cinematic, then return to Archive. Repeat without altering earned inventory, story progress or shelf assignments. No ordinary finale shelf tile. Browser verification pending.
+
+
+## Locked architecture — standalone bottom navigation
+- One game-specific navigation skin, mounted and controlled by the reusable engine, outside all screen packets.
+- Five tabs: Archive, Journal, Scan, Inventory, Messages. Gold central Scan control; active state and unread badge dynamic.
+- Fixed position and consistent aspect ratio; content receives remaining viewport space. No stretching with content, no duplicate embedded navigation.
+- Preserve previously locked cinematic, opening journal and tutorial visibility exceptions; return to Archive restores navigation.
+- Approve standalone navigation before Archive proportions; then integrate six approved square brass puzzle badges. Subsequent skins must exclude navigation artwork.
+- Working PWA remains review environment; only approved components enter clean Master Game V1 package.
