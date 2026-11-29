@@ -1,67 +1,15 @@
-Archive loaded
-Journal loaded 19
-Inventory loaded 5
-Scanner opened replay
-Replay opened Records Room
-Replay opened Private Laboratory
-Replay opened Circuit Chamber
+HTTP 404 http://localhost:8000/games/lost-observatory/packets/skins/archive-v1/lost_observatory_ARCHIVE_SKIN_FINAL.html
 node:internal/modules/run_main:107
     triggerUncaughtException(
     ^
 
-locator.click: Timeout 30000ms exceeded.
+locator.waitFor: Timeout 30000ms exceeded.
 Call log:
-  - waiting for locator('iframe').first().contentFrame().locator('#portraits button').nth(2)
-    - locator resolved to <button onclick="pick(2)" class="hit portrait " aria-label="Arthur Bell">…</button>
-  - attempting click action
-    2 × waiting for element to be visible, enabled and stable
-      - element is visible, enabled and stable
-      - scrolling into view if needed
-      - done scrolling
-      - <dialog open="" id="modal">…</dialog> intercepts pointer events
-    - retrying click action
-    - waiting 20ms
-    2 × waiting for element to be visible, enabled and stable
-      - element is visible, enabled and stable
-      - scrolling into view if needed
-      - done scrolling
-      - <dialog open="" id="modal">…</dialog> intercepts pointer events
-    - retrying click action
-      - waiting 100ms
-    58 × waiting for element to be visible, enabled and stable
-       - element is visible, enabled and stable
-       - scrolling into view if needed
-       - done scrolling
-       - <dialog open="" id="modal">…</dialog> intercepts pointer events
-     - retrying click action
-       - waiting 500ms
+  - waiting for locator('iframe').first().contentFrame().locator('#cabinet') to be visible
 
-    at /home/runner/work/hunt-engine-4/hunt-engine-4/[eval1]:28:53 {
+    at /home/runner/work/hunt-engine-4/hunt-engine-4/[eval1]:9:35 {
   log: [
-    "  - waiting for locator('iframe').first().contentFrame().locator('#portraits button').nth(2)",
-    '    - locator resolved to <button onclick="pick(2)" class="hit portrait " aria-label="Arthur Bell">…</button>',
-    '  - attempting click action',
-    '    2 × waiting for element to be visible, enabled and stable',
-    '      - element is visible, enabled and stable',
-    '      - scrolling into view if needed',
-    '      - done scrolling',
-    '      - <dialog open="" id="modal">…</dialog> intercepts pointer events',
-    '    - retrying click action',
-    '    - waiting 20ms',
-    '    2 × waiting for element to be visible, enabled and stable',
-    '      - element is visible, enabled and stable',
-    '      - scrolling into view if needed',
-    '      - done scrolling',
-    '      - <dialog open="" id="modal">…</dialog> intercepts pointer events',
-    '    - retrying click action',
-    '      - waiting 100ms',
-    '    58 × waiting for element to be visible, enabled and stable',
-    '       - element is visible, enabled and stable',
-    '       - scrolling into view if needed',
-    '       - done scrolling',
-    '       - <dialog open="" id="modal">…</dialog> intercepts pointer events',
-    '     - retrying click action',
-    '       - waiting 500ms'
+    "  - waiting for locator('iframe').first().contentFrame().locator('#cabinet') to be visible"
   ],
   name: 'TimeoutError'
 }
