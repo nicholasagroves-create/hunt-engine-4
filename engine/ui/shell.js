@@ -273,7 +273,7 @@ export function mountShell(root,{game,content,store}){
  let skinTransition=0;
  function render(){
   const generation=++skinTransition;
-  const isSkin=game.id==="lost-observatory"&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory","transmissions"].includes(screen);
+  const isSkin=game.id==="lost-observatory"&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory"].includes(screen);
   const previous=isSkin?wrapper.querySelector("iframe[data-ready-skin]"):null;
   if(previous){for(const child of [...wrapper.children])if(child!==previous)child.remove();}
   else wrapper.replaceChildren();
@@ -389,7 +389,7 @@ export function mountShell(root,{game,content,store}){
     };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
    });return;
   }
-  if(game.id==="lost-observatory"&&screen==="transmissions"){
+  if(false&&game.id==="lost-observatory"&&screen==="transmissions"){
    const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_MESSAGES_INBOX_APPROVED.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";prepareSkin(frame);
    frame.addEventListener("load",()=>{
