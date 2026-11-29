@@ -312,7 +312,7 @@ export function mountShell(root,{game,content,store}){
     inner.append(form,status,el("p","fine-print","Exit discards your unfinished answer."));
    }else inner.append(el("p","muted","This mechanic is not installed yet. Exit without recording a completion."));
    full.append(inner);
-   if(!onboarding&&!tutorialStep&&(activePuzzle?.id!=="observatory-entrance"||puzzleReplay)){
+   if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"){
     const bottom=el("nav","bottom-nav");bottom.style.cssText="position:relative;flex:none;display:flex;min-height:56px";
     for(const [id,label] of [["archive","Archive"],["journal","Journal"],["scan","Scan"],["inventory","Inventory"],["transmissions","Messages"]]){
      bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){if(!window.confirm("Leave this puzzle? Unfinished attempts will reset."))return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
