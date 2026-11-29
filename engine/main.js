@@ -1,11 +1,15 @@
 import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
+import {createCompletedReviewStore} from "./core/review-store.js";
 import {createSaveStore} from "./core/state.js";
 import {mountShell} from "./ui/shell.js";
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
- const store=createSaveStore(game.id);
+ const review=new URLSearchParams(location.search).get("review")==="completed";
+ const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
+ const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment}));
+ const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id);
  mountShell(root,{game,content,store});
 }catch(error){
  root.replaceChildren();
