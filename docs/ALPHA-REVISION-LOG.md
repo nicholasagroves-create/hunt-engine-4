@@ -17,3 +17,6 @@ Record each user-reported issue as REV-001 onward, with screen, reproduction, re
 |---|---|---|---|---|---|---|
 
 No user-reported Alpha revisions yet.
+
+## Engine navigation requirement (user approved)
+Bottom navigation first appears with the Archive reveal. From that point it remains visible across all normal screens, journal entries, puzzle instructions/gameplay/rewards, transmissions and floorplan, scanner, inventory, and Dawn Protocol until finale completion. Hide for opening cinematic, opening journal, tutorial puzzle, and closing cinematic (including finale transition). Return to Archive restores navigation. Replaying a cinematic hides navigation for its duration; replaying ordinary journals or puzzles retains it. Leaving an unfinished puzzle must preserve the established abandon/reset behavior. Implement as engine-level lifecycle policy, not independent packet controls. Status: implementation and verification pending.
