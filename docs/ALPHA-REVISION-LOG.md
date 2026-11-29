@@ -32,3 +32,11 @@ After returning to Archive from the closing cinematic, Dawn Protocol remains ava
 - Preserve previously locked cinematic, opening journal and tutorial visibility exceptions; return to Archive restores navigation.
 - Approve standalone navigation before Archive proportions; then integrate six approved square brass puzzle badges. Subsequent skins must exclude navigation artwork.
 - Working PWA remains review environment; only approved components enter clean Master Game V1 package.
+
+
+## Master Game production policy (supersedes earlier assembly workflow)
+- Master folder contains only explicitly approved final assets. During artwork review, no HTML, drafts, mockups, or working files enter it.
+- On user's explicit 'lock it in', add the exact approved artwork to master, one canonical version per asset; replace superseded versions rather than accumulating duplicates.
+- Once all artwork for a screen is approved, build clean HTML referencing master assets, review outside master, and add exactly one final HTML file only upon explicit approval.
+- Biographies and popups are finished artwork; engine controls visibility, placement, sizing, notification numbers, touch targets and transitions.
+- After all components are approved, assemble one complete game package and test single import into reusable engine. Keep working PWA and historical files separate.
