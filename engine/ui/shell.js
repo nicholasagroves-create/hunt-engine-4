@@ -312,7 +312,7 @@ export function mountShell(root,{game,content,store}){
     inner.append(form,status,el("p","fine-print","Exit discards your unfinished answer."));
    }else inner.append(el("p","muted","This mechanic is not installed yet. Exit without recording a completion."));
    full.append(inner);
-   if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"){
+   if(!onboarding&&!tutorialStep&&(activePuzzle?.id!=="observatory-entrance"||puzzleReplay)){
     const bottom=el("nav","bottom-nav");bottom.style.cssText="position:relative;flex:none;display:flex;min-height:56px";
     for(const [id,label] of [["archive","Archive"],["journal","Journal"],["scan","Scan"],["inventory","Inventory"],["transmissions","Messages"]]){
      bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){if(!window.confirm("Leave this puzzle? Unfinished attempts will reset."))return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
@@ -338,7 +338,7 @@ export function mountShell(root,{game,content,store}){
        const c=content.characters.find(c=>c.id===characters[i]);if(!c)return;
        button.classList.toggle("selected",chosen===c.id);
        button.replaceChildren();const img=d.createElement("img");img.src=new URL(c.completedPortrait||c.portrait,location.href).href;img.alt=c.name;button.append(img);const label=d.createElement("span");label.textContent=c.name;button.append(label);
-       button.onclick=()=>{if(chosen===c.id){w.show(c.name,[c.biography,...(c.biographySections||[]).flatMap(x=>x.contentBlocks||[]).map(x=>x.text||"")].filter(Boolean).join("\\n\\n"));}else{chosen=c.id;draw();}};
+       button.onclick=()=>{if(chosen===c.id){w.show(c.name,[c.biography,...(c.biographySections||[]).flatMap(x=>[x.content,...(x.contentBlocks||[]).map(b=>b.text)]).filter(Boolean)].filter(Boolean).join("\\n\\n"));}else{chosen=c.id;draw();}};
       });
       const shelf=d.querySelector("#shelf");shelf.replaceChildren();
       state.characters.tiles.filter(t=>t.characterId===chosen).forEach((tile,i)=>{const p=content.puzzles.find(x=>x.id===tile.puzzleId);if(!p)return;const button=d.createElement("button");button.className="hit tile custom";button.style.left=(i?52.5:14)+"%";const icon=d.createElement("b");icon.textContent="◇";const label=d.createElement("span");label.className="label";label.textContent=p.title;button.append(icon,label);button.onclick=()=>replayTile(p.id);shelf.append(button);});
