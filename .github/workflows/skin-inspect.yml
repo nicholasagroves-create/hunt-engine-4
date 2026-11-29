@@ -1,0 +1,27 @@
+name: Inspect skin interfaces
+on:
+  push:
+    branches: [dev/lost-observatory-integration]
+    paths: ['.github/workflows/skin-inspect.yml']
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re
+          root=pathlib.Path('games/lost-observatory/packets/skins')
+          out=[]
+          for p in sorted(root.glob('*SKIN_FINAL.html')):
+              s=p.read_text()
+              s=re.sub(r'data:[^"\x27\s]+','[embedded asset]',s)
+              out.append('## '+p.name+'\n'+s)
+          pathlib.Path('docs/SKIN-INTERFACES.txt').write_text('\n\n'.join(out))
+          PY
+          git config user.name 'hunt-inspect[bot]'
+          git config user.email 'hunt-inspect[bot]@users.noreply.github.com'
+          git add docs/SKIN-INTERFACES.txt
+          git diff --cached --quiet || (git commit -m 'Record skin interface source without embedded assets' && git push origin HEAD:dev/lost-observatory-integration)
