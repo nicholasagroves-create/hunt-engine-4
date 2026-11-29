@@ -26,36 +26,21 @@ jobs:
           from google.auth.transport.requests import AuthorizedSession
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
-          folder='1bDQDkGmMBW9IB2b7jhxwPiF-9Kk-YAyg'
-          root=pathlib.Path('games/lost-observatory/packets')
-          allowed={'03_private_laboratory_PUZZLE_PACKET_FINAL.html':'puzzles','00_opening_cinematic_CINEMATIC_PACKET_FINAL.html':'cinematics','06_dawn_protocol_TRANSITION_FINAL.html':'cinematics','07_closing_cinematic_CINEMATIC_PACKET_FINAL.html':'cinematics'}
-          request=pathlib.Path('tools/drive-import-request.json')
-          if request.exists():
-              allowed.update(json.loads(request.read_text()))
-          files=[]
-          token=None
-          while True:
-              params={'q':f"'{folder}' in parents and trashed = false",'fields':'nextPageToken,files(id,name,size,md5Checksum,mimeType)','pageSize':1000}
-              if token: params['pageToken']=token
-              r=s.get('https://www.googleapis.com/drive/v3/files',params=params,timeout=60)
-              r.raise_for_status()
-              data=r.json()
-              files.extend(data['files'])
-              token=data.get('nextPageToken')
-              if not token: break
-          for name,sub in allowed.items():
-              assert pathlib.Path(name).name==name and all(p not in ('..','.') for p in pathlib.Path(sub).parts) and not pathlib.Path(sub).is_absolute()
-              matches=[f for f in files if f['name']==name]
-              assert len(matches)==1, f'Missing or duplicate: {name}'
-              f=matches[0]
-              r=s.get('https://www.googleapis.com/drive/v3/files/'+f['id'],params={'alt':'media'},timeout=180)
+          root=pathlib.Path('games/lost-observatory/packets/skins/archive-v1')
+          assets={'11sLd2rgw8AksmJOSflatb-lTTAYfIc18':'lost_observatory_ARCHIVE_BACKGROUND_FINAL.png','1s8_gjmalanLjXGUwy_PFLwMUcs6ud7HO':'lost_observatory_BOTTOM_NAV_SKIN_FINAL.png','1HrF5kbKOwiqHiQHQVvLLBSvMDCmQ5rNW':'lost_observatory_UNDISCOVERED_PORTRAITS_FINAL.png','1t5BDNGyp23Eas0yLV_JPn8673VncDmw3':'lost_observatory_DISCOVERED_PORTRAITS_FINAL.png','1gHP62tZJPiZ8b0L2zDi8IMGzRU3ComlH':'lost_observatory_PUZZLE_BADGES_FINAL.png','1RC7BjiVssjHiwIAF7UelJJV1qonWw6MN':'lost_observatory_BIOGRAPHY_POPUPS_FINAL.png','1Rwy0_6PJb8T3xSqW53rXoOttciyY0437':'lost_observatory_ARCHIVE_SKIN_FINAL.html'}
+          root.mkdir(parents=True,exist_ok=True)
+          for id,name in assets.items():
+              url='https://www.googleapis.com/drive/v3/files/'+id
+              m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
+              m.raise_for_status()
+              f=m.json()
+              assert f['name']==name and not f.get('trashed'),name
+              r=s.get(url,params={'alt':'media'},timeout=180)
               r.raise_for_status()
               b=r.content
-              assert len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum'], f'Integrity failure: {name}'
-              p=root/sub/name
-              p.parent.mkdir(parents=True,exist_ok=True)
-              p.write_bytes(b)
-              print(name,len(b),hashlib.sha256(b).hexdigest())
+              assert len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum'],name
+              (root/name).write_bytes(b)
+              print(name,len(b))
           PY
       - name: Commit verified files
         run: |
