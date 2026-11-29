@@ -8,7 +8,7 @@ try{
  const {game,content}=await loadAdventure(activeGame);
  const review=new URLSearchParams(location.search).get("review")==="completed";
  const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
- const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment}));
+ const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment})).filter(t=>t.characterId&&t.puzzleId!=="dawn-protocol");
  const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id);
  mountShell(root,{game,content,store});
 }catch(error){
@@ -18,4 +18,4 @@ try{
  const p=document.createElement("p");p.setAttribute("role","alert");p.textContent=error.message;
  main.append(h,p);root.append(main);console.error("Hunt adventure loading failed",error);
 }
-if("serviceWorker" in navigator)navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url)).catch(console.error);
+if("serviceWorker" in navigator && new URLSearchParams(location.search).get("review")!=="completed")navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url)).catch(console.error);
