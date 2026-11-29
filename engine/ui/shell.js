@@ -345,6 +345,22 @@ export function mountShell(root,{game,content,store}){
     };draw();
    });return;
   }
+  if(game.id==="lost-observatory"&&screen==="journal"){
+   const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_SKIN_FINAL.html"});
+   frame.style.cssText="width:100%;height:100dvh;border:0;display:block";
+   frame.addEventListener("load",()=>{
+    const w=frame.contentWindow,d=frame.contentDocument,s=store.read();
+    const unlocked=(content.journals||[]).filter(j=>s.journals.unlocked.includes(j.id));
+    const completed=new URLSearchParams(location.search).get("review")==="completed";
+    if(typeof w.setJournalState!=="function")return;
+    w.setJournalState({unlockedCount:completed?18:unlocked.length+1,selectedIndex:0,messageCount:s.transmissions.active.length});
+    if(s.transmissions.active.length){const c=d.createElement("span");c.textContent=s.transmissions.active.length;c.style.cssText="position:absolute;right:2%;top:0;background:#a52820;color:white;border:1px solid #e9c38b;border-radius:50%;padding:.2em .45em;pointer-events:none";d.querySelector("nav").append(c);}
+    const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
+     if(e.data?.type==="journal:navigate"){const id=e.data.screen==="messages"?"transmissions":e.data.screen;if(["archive","scan","inventory","transmissions"].includes(id))switchScreen(id);}
+     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=(completed?content.journals:unlocked)[i-1];if(i>0&&!j)return;const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=i===0?"./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html":j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){reader.src=new URL(src,location.href).href;modal.classList.add("open");}}
+    };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});
+   });return;
+  }
   if(game.id==="lost-observatory"&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions","scan"].includes(screen)){
    const name=screen==="transmissions"?"messages":screen;
    const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_"+(name==="scan"?"SCANNER_SKIN_FINAL.html":name.toUpperCase()+"_SKIN_FINAL.html"),inventory:()=>store.read().inventory.collected});
