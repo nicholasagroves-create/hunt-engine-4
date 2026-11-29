@@ -59,7 +59,7 @@ export function mountShell(root,{game,content,store}){
   if(puzzle||onboarding)return;
   stopScanner();manual=false;scanMessage="";
   if(screen==="archive")captureScroll();
-  screen=id;detail=null;remember();render();if(id==="scan")startScanner();
+  screen=id;detail=null;remember();render();if(id==="scan"&&!(game.id==="lost-observatory"&&new URLSearchParams(location.search).get("review")==="completed"))startScanner();
  }
  function captureScroll(){
   const pane=wrapper.querySelector(".screen-body");
@@ -275,7 +275,7 @@ export function mountShell(root,{game,content,store}){
   if(endingStage>=0){
    const stage=el("main","opening-stage");stage.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0;max-width:none";
    mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[endingStage]});
-   stage.append(btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0)endingStage=1;else{endingStage=-1;screen="archive";tab="journal";detail=null;remember();}render();},"primary-button"));
+   stage.append(btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0)endingStage=1;else{endingStage=-1;screen="archive";tab="characters";detail=null;remember();}render();},"primary-button"));
    wrapper.append(stage);return;
   }
   wrapper.className="app-shell "+(game.id==="lost-observatory"?"observatory-skin ":"")+"transition-"+(transition==="none"?"none":"fade");
@@ -297,7 +297,7 @@ export function mountShell(root,{game,content,store}){
     const target=activePuzzle;
     mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
      if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);ensureTutorialShelf();if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
-     top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}if(target.id==="dawn-protocol"&&!puzzleReplay)endingStage=0;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
+     top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}if(target.id==="dawn-protocol")endingStage=0;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
     }});
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
@@ -312,13 +312,19 @@ export function mountShell(root,{game,content,store}){
     inner.append(form,status,el("p","fine-print","Exit discards your unfinished answer."));
    }else inner.append(el("p","muted","This mechanic is not installed yet. Exit without recording a completion."));
    full.append(inner);
+   if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"){
+    const bottom=el("nav","bottom-nav");bottom.style.cssText="position:relative;flex:none;display:flex;min-height:56px";
+    for(const [id,label] of [["archive","Archive"],["journal","Journal"],["scan","Scan"],["inventory","Inventory"],["transmissions","Messages"]]){
+     bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){if(!window.confirm("Leave this puzzle? Unfinished attempts will reset."))return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
+    }full.append(bottom);
+   }
    wrapper.append(full);return;
   }
   if(onboarding||replayOpening){renderOpening();return;}
-  if(game.id==="lost-observatory"&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions"].includes(screen)){
+  if(game.id==="lost-observatory"&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions","scan"].includes(screen)){
    const name=screen==="transmissions"?"messages":screen;
-   const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_"+name.toUpperCase()+"_SKIN_FINAL.html",inventory:()=>store.read().inventory.collected});
-   frame.style.cssText="width:100%;height:100dvh;border:0;display:block";
+   const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_"+(name==="scan"?"SCANNER_ART_FINAL.html":name.toUpperCase()+"_SKIN_FINAL.html"),inventory:()=>store.read().inventory.collected});
+   frame.style.cssText="width:100%;height:100dvh;border:0;display:block";frame.allow="camera; autoplay";
    frame.addEventListener("load",()=>{
     const w=frame.contentWindow,d=frame.contentDocument;
     const go=id=>{if(id==="messages")id="transmissions";if(["archive","journal","scan","inventory","transmissions","finale"].includes(id))switchScreen(id)};
@@ -331,7 +337,7 @@ export function mountShell(root,{game,content,store}){
      const b=d.createElement("button");b.className="entry";b.textContent="Epilogue · Closing cinematic";b.onclick=()=>{d.querySelector("#reader").src="../cinematics/07_closing_cinematic_CINEMATIC_PACKET_FINAL.html";d.querySelector("#modal").classList.add("open")};d.querySelector("#entries").append(b);
     }else if(name==="inventory"){d.querySelectorAll("[data-count]").forEach(b=>b.remove());w.show(store.read().inventory.collected);}
     else if(name==="messages"){w.stage(2);d.querySelectorAll(".stage").forEach(b=>b.remove());}
-    const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;if(e.data?.type==="hunt:navigate")go(e.data.screen||e.data.tab)};
+    const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;if(["hunt:navigate","observatory:navigate"].includes(e.data?.type))go(e.data.screen||e.data.tab);if(e.data?.type==="observatory:scan")handleDiscovery(e.data.code)};
     window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});
    });return;
   }
