@@ -329,7 +329,7 @@ export function mountShell(root,{game,content,store}){
     const w=frame.contentWindow,d=frame.contentDocument;
     const go=id=>{if(id==="messages")id="transmissions";if(["archive","journal","scan","inventory","transmissions","finale"].includes(id))switchScreen(id)};
     if(name==="archive"){
-     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.height="100dvh";
+     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.cssText="width:min(100vw,76dvh);height:min(100dvh,131.58vw);margin:auto";d.body.style.cssText="margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center";w.stage(0);const doorArt=d.querySelector("#shelf button").style.backgroundImage;const paperArt=d.querySelector("#shelf button:nth-child(2)").style.backgroundImage;w.stage(5);
      const state=store.read(), characters=["character-vale","character-clara","character-bell"];
      let chosen=state.navigation.latestTileCharacterId||characters[0];
      const draw=()=>{
@@ -341,7 +341,7 @@ export function mountShell(root,{game,content,store}){
        button.onclick=()=>{if(chosen===c.id){w.show(c.name,[c.biography,...(c.biographySections||[]).flatMap(x=>[x.content,...(x.contentBlocks||[]).map(b=>b.text)]).filter(Boolean)].filter(Boolean).join("\\n\\n"));}else{chosen=c.id;draw();}};
       });
       const shelf=d.querySelector("#shelf");shelf.replaceChildren();
-      state.characters.tiles.filter(t=>t.characterId===chosen).forEach((tile,i)=>{const p=content.puzzles.find(x=>x.id===tile.puzzleId);if(!p)return;const button=d.createElement("button");button.className="hit tile custom";button.style.left=(i?52.5:14)+"%";const icon=d.createElement("b");icon.textContent="◇";const label=d.createElement("span");label.className="label";label.textContent=p.title;button.append(icon,label);button.onclick=()=>replayTile(p.id);shelf.append(button);});
+      state.characters.tiles.filter(t=>t.characterId===chosen).forEach((tile,i)=>{const p=content.puzzles.find(x=>x.id===tile.puzzleId);if(!p)return;const button=d.createElement("button");button.className="hit tile";button.style.left=(i?52.5:14)+"%";button.style.backgroundImage=p.id==="observatory-entrance"?doorArt:paperArt;button.setAttribute("aria-label",p.title);if(p.id!=="observatory-entrance"){const label=d.createElement("span");label.className="label";label.textContent=p.title;button.append(label);}button.onclick=()=>replayTile(p.id);shelf.append(button);});
      };
      d.querySelectorAll("#nav button").forEach((button,i)=>button.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));
      d.querySelector(".base button").onclick=()=>replayTile("dawn-protocol");draw();
