@@ -6,6 +6,6 @@
     "inventory": "packets/skins/lost_observatory_INVENTORY_SKIN_FINAL.html",
     "messages": "packets/skins/lost_observatory_MESSAGES_SKIN_FINAL.html"
   },
-  "scanner": "packets/skins/lost_observatory_SCANNER_ART_FINAL.html",
+  "scanner": "packets/skins/lost_observatory_SCANNER_SKIN_FINAL.html",
   "unknownPortrait": "packets/characters/00_unknown_portrait_CHARACTER_ART_FINAL.png"
 }
