@@ -329,7 +329,7 @@ export function mountShell(root,{game,content,store}){
     const w=frame.contentWindow,d=frame.contentDocument;
     const go=id=>{if(id==="messages")id="transmissions";if(["archive","journal","scan","inventory","transmissions","finale"].includes(id))switchScreen(id)};
     if(name==="archive"){
-     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.cssText="width:min(100vw,76dvh);height:min(100dvh,131.58vw);margin:auto";d.body.style.cssText="margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center";w.stage(0);const doorArt=d.querySelector("#shelf button").style.backgroundImage;const paperArt=d.querySelector("#shelf button:nth-child(2)").style.backgroundImage;w.stage(5);
+     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.cssText="width:min(100vw,76dvh);height:100dvh;margin:auto";d.body.style.cssText="margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center";w.stage(0);const doorArt=d.querySelector("#shelf button").style.backgroundImage;const paperArt="linear-gradient(135deg,#f4dfad,#bd8c4f)";w.stage(5);
      const state=store.read(), characters=["character-vale","character-clara","character-bell"];
      let chosen=state.navigation.latestTileCharacterId||characters[0];
      const draw=()=>{
