@@ -355,7 +355,7 @@ export function mountShell(root,{game,content,store}){
      const s=store.read(),a=w.eval("A"),stage=d.querySelector("#stage");
      stage.replaceChildren();w.art([0,0,887,1774],a.bg);
      if(!s.characters.revealed.includes(chosen))chosen=s.characters.revealed[0]||ids[0];
-     a.portraits.forEach(([b,u,v],i)=>{const id=ids[i],revealed=s.characters.revealed.includes(id);w.art(b,revealed?v:u);if(revealed)w.hit(b,content.characters.find(c=>c.id===id)?.name||id,()=>{chosen=id;persist(x=>{x.navigation.lastViewedCharacterId=id});draw();w.popup('<img alt="Character biography" src="'+a.bios[i]+'">')},chosen===id?"selected":"")});
+     a.portraits.forEach(([b,u,v],i)=>{const id=ids[i],revealed=s.characters.revealed.includes(id);w.art(b,revealed?v:u);if(revealed)w.hit(b,content.characters.find(c=>c.id===id)?.name||id,()=>{if(chosen===id){w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');return;}chosen=id;persist(x=>{x.navigation.lastViewedCharacterId=id});draw();},chosen===id?"selected":"")});
      const tiles=s.characters.tiles.filter(t=>t.characterId===chosen);
      a.boxes.forEach((b,j)=>{const tile=tiles[j],i=pids.indexOf(tile?.puzzleId);if(i>=0){w.art(b,a.badges[i]);w.hit(b,content.puzzles.find(p=>p.id===tile.puzzleId)?.title||tile.puzzleId,()=>replayTile(tile.puzzleId))}else{w.art(b,new URL("lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png",frame.src).href)}});
      const count=pids.filter(id=>s.puzzles.completed.includes(id)).length;
