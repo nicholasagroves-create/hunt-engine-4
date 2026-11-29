@@ -411,11 +411,16 @@ export function mountShell(root,{game,content,store}){
     w.renderMessages(items);
     const style=d.createElement("style");style.textContent=".header{height:21% !important;flex:0 0 21% !important;background-size:100% 100% !important}.message-preview,.preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}";d.head.append(style);
     const stage=app||nav.parentElement;
-    if(stage){const top=d.createElement("img");top.alt="";top.src=new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href;top.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;clip-path:inset(0 0 85% 0)";stage.append(top);}
-    const headerEnd=0.211,oldEnd=0.242;
-    const art=d.createElement("div");art.style.cssText="position:absolute;left:0;top:0;width:100%;height:"+headerEnd*100+"%;overflow:hidden;pointer-events:none;z-index:3";
-    const bg=w.getComputedStyle(stage).backgroundImage!=="none"?getComputedStyle(stage).backgroundImage:w.getComputedStyle(d.body).backgroundImage;
-    if(bg!=="none"){art.style.backgroundImage=bg;art.style.backgroundSize="100% "+(100/oldEnd)+"%";art.style.backgroundPosition="top center";stage.append(art);}
+    const bg=w.getComputedStyle(stage).backgroundImage;
+    if(bg!=="none"){
+     stage.style.backgroundImage="none";
+     const art=d.createElement("div");art.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:0";
+     for(const [top,height,sourceTop,sourceHeight] of [[0,21.1,0,24.2],[21.1,63.2,24.2,60.1],[84.3,15.7,84.3,15.7]]){
+      const part=d.createElement("div");part.style.cssText="position:absolute;left:0;width:100%;top:"+top+"%;height:"+height+"%;background-image:"+bg+";background-size:100% "+(10000/sourceHeight)+"%;background-position:center "+(sourceTop/(100-sourceHeight)*100)+"%;background-repeat:no-repeat";art.append(part);
+     }
+     stage.prepend(art);
+     for(const child of stage.children){if(child!==art&&child!==nav){if(w.getComputedStyle(child).position==="static")child.style.position="relative";child.style.zIndex="1";}}
+    }
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id==="transmissions"){w.closeMessage();return;}switchScreen(id);};if(i===4){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.style.borderRadius="5%";button.setAttribute("aria-current","page");}});
     revealSkin(frame);
    });return;
