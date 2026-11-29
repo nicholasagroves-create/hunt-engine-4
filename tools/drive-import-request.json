@@ -44,5 +44,10 @@
   "00_clara_letter_JOURNAL_001_FINAL.html": "journals",
   "00_PROLOGUE_DOOR_USER_LOCK_SOUND_CANDIDATE.html": "puzzles",
   "lost_observatory_ARCHIVE_SKIN_REVIEW_V1.html": "skins",
-  "HUNT_ENGINE_SKIN_PACKET_SPECIFICATION_V1.md": "skins"
+  "HUNT_ENGINE_SKIN_PACKET_SPECIFICATION_V1.md": "skins",
+  "lost_observatory_ARCHIVE_SKIN_FINAL.html": "skins",
+  "lost_observatory_JOURNAL_SKIN_FINAL.html": "skins",
+  "lost_observatory_INVENTORY_SKIN_FINAL.html": "skins",
+  "lost_observatory_MESSAGES_SKIN_FINAL.html": "skins",
+  "00_unknown_portrait_CHARACTER_ART_FINAL.png": "characters"
 }
