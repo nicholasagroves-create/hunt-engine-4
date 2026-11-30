@@ -26,18 +26,23 @@ jobs:
           from google.auth.transport.requests import AuthorizedSession
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
-          root=pathlib.Path('games/lost-observatory/packets/puzzles')
-          id='1sWBNrc6xmG3TjUFB3EbZt0SdcnEac8Ah'
-          url='https://www.googleapis.com/drive/v3/files/'+id
-          m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
-          m.raise_for_status()
-          f=m.json()
-          assert f['name']=='03_private_laboratory_PUZZLE_PACKET_FINAL.html' and not f.get('trashed')
-          r=s.get(url,params={'alt':'media'},timeout=180)
-          r.raise_for_status()
-          b=r.content
-          assert len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum']
-          (root/'03_private_laboratory_PUZZLE_PACKET_FINAL.html').write_bytes(b)
+          entries=json.loads(pathlib.Path('docs/LOST_OBSERVATORY_MASTER_INVENTORY.json').read_text())['entries']
+          names={'04_radio_room_PUZZLE_PACKET_FINAL.html','ECHO_PLATE_SPRITE.png','DAWN_PLATE_SPRITE.png'}
+          for f in entries:
+              if f['name'] not in names: continue
+              url='https://www.googleapis.com/drive/v3/files/'+f['driveId']
+              m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
+              m.raise_for_status()
+              meta=m.json()
+              assert meta['name']==f['name'] and not meta.get('trashed')
+              r=s.get(url,params={'alt':'media'},timeout=180)
+              r.raise_for_status()
+              b=r.content
+              assert len(b)==int(meta['size']) and hashlib.md5(b).hexdigest()==meta['md5Checksum']
+              for p in f['repositoryPaths']:
+                  dest=pathlib.Path(p)
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(b)
           PY
       - name: Commit verified files
         run: |
