@@ -555,7 +555,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     w.closeMessage?.();
     w.renderMessages(items);
     // Fit the longer undiscovered caption within the existing photo mount.
-    const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".76em";n.style.whiteSpace="nowrap";n.style.textAlign="center";}}};
+    const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".60em";n.style.whiteSpace="nowrap";n.style.textAlign="center";n.style.letterSpacing="0";n.style.boxSizing="border-box";n.style.paddingInline="5%";}}};
     const captionObserver=new w.MutationObserver(fitCaptions);captionObserver.observe(d.body,{childList:true,subtree:true});fitCaptions();
 
     d.addEventListener("click",e=>{const target=e.target;const item=items.find(m=>m.unread&&[...function*(n){while(n&&n!==d.body){yield n;n=n.parentElement;}}(target)].some(n=>n.textContent.includes(m.title)&&n.textContent.includes(m.preview.slice(0,25))));if(!item)return;readMessages.add(item.id);item.unread=false;requestAnimationFrame(()=>{for(const n of d.querySelectorAll("span,div,small"))if(n.childElementCount===0&&n.textContent.trim()==="NEW")n.style.display="none";});},{capture:true});
