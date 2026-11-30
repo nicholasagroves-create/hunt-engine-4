@@ -2,6 +2,7 @@ import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
 import {createCompletedReviewStore} from "./core/review-store.js";
 import {createSaveStore} from "./core/state.js";
+import {completeWithStory} from "./core/story-controller.js";
 import {mountShell} from "./ui/shell.js";
 const root=document.querySelector("#app");
 try{
@@ -20,7 +21,45 @@ try{
  let tutorialReady=false;
  tutorial.addEventListener("load",()=>{if(tutorial.contentDocument?.URL!=="about:blank")tutorialReady=true;});
  root.append(tutorial);
- let play=null;
+ let play=null, entranceStarted=false, archiveEntered=false;
+ const controls=d=>[...d.querySelectorAll("button,input,[role=button],a")];
+ const label=b=>(b.textContent||b.value||"").trim();
+ const visible=b=>b.getClientRects().length>0&&b.ownerDocument.defaultView.getComputedStyle(b).visibility!=="hidden";
+ function enterArchive(){
+  if(archiveEntered)return;archiveEntered=true;
+  completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
+  store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
+  root.replaceChildren();mountShell(root,{game,content,store});
+ }
+ function startEntrance(){
+  if(entranceStarted)return;
+  const d=frame.contentDocument;
+  const preview=controls(d).find(b=>/preview post-tutorial entrance/i.test(label(b)));
+  if(!preview){console.error("Entrance preview control unavailable");return;}
+  entranceStarted=true;
+  preview.click();
+  tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";
+  frame.style.visibility="visible";frame.style.pointerEvents="auto";
+  let departed=false;
+  const timer=setInterval(()=>{
+   if(archiveEntered){clearInterval(timer);return;}
+   const review=visible(preview);
+   if(!review)departed=true;
+   const finish=controls(d).find(b=>visible(b)&&/^(return to archive|continue to archive|enter archive|enter the observatory|replay entrance|replay post-tutorial entrance)$/i.test(label(b)));
+   if(departed&&(review||finish)){clearInterval(timer);enterArchive();}
+  },100);
+ }
+ tutorial.addEventListener("load",()=>{
+  const d=tutorial.contentDocument;if(!d||d.URL==="about:blank")return;
+  const success=d.querySelector("#success");
+  if(success){
+   success.style.visibility="hidden";
+   new MutationObserver(()=>{if(success.classList.contains("show"))startEntrance();}).observe(success,{attributes:true,attributeFilter:["class"]});
+  }
+  tutorial.contentWindow.addEventListener("lost-observatory:tutorial-complete",startEntrance);
+ });
+ window.addEventListener("message",e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&entranceStarted&&["hunt:return-to-archive","hunt:archive-return","hunt:entrance-completed","lost-observatory:entrance-complete"].includes(e.data?.type))enterArchive();});
+
  function openTutorial(){
   if(!tutorialReady){setTimeout(openTutorial,100);return;}
   frame.style.visibility="hidden";frame.style.pointerEvents="none";
@@ -34,7 +73,7 @@ try{
   d.addEventListener("click",event=>{
    const target=event.target.closest("button,input,[role=button],a");
    if(target&&/^begin adventure$/i.test((target.textContent||target.value||"").trim())){
-    event.preventDefault();event.stopImmediatePropagation();openTutorial();
+    openTutorial(); // Allow the original title action to prepare the hidden entrance preview.
    }
   },true);
   let tries=0;
