@@ -9,8 +9,15 @@ try{
  const review=false; // Fresh adventure DEV test; separate storage namespace.
  const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
  const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment})).filter(t=>t.characterId&&t.puzzleId!=="dawn-protocol");
- const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id,{getItem:key=>localStorage.getItem(key+":opening-test-v26"),setItem:(key,value)=>localStorage.setItem(key+":opening-test-v26",value)});
- mountShell(root,{game,content,store});
+ const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}});
+ const launch=document.createElement("main");
+ launch.style.cssText="height:100dvh;display:grid;place-items:center;background:#10242d";
+ const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";launch.append(button);root.replaceChildren(launch);
+ button.onclick=()=>{
+  const frame=document.createElement("iframe");frame.title="Opening cinematic";frame.allow="autoplay; fullscreen";frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#000";
+  frame.src="./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html";
+  root.replaceChildren(frame);
+ };
 }catch(error){
  root.replaceChildren();
  const main=document.createElement("main");main.className="loading";
