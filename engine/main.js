@@ -31,7 +31,7 @@ try{
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
-  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 1950ms ease;pointer-events:auto";
+  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 2200ms ease;pointer-events:auto";
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   setTimeout(()=>{
    root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true});
@@ -39,9 +39,9 @@ try{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
     const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
-    clearInterval(wait);curtain.style.transition="opacity 2150ms ease";curtain.style.opacity="0";setTimeout(()=>curtain.remove(),2200);
+    clearInterval(wait);curtain.style.transition="opacity 2400ms ease";curtain.style.opacity="0";setTimeout(()=>curtain.remove(),2450);
    },80);
-  },1970);
+  },2220);
  }
  function startEntrance(){
   if(entranceStarted)return;
@@ -49,8 +49,13 @@ try{
   const preview=controls(d).find(b=>/preview post-tutorial entrance/i.test(label(b)));
   if(!preview){console.error("Entrance preview control unavailable");return;}
   entranceStarted=true;
+  tutorial.style.pointerEvents="none";
+  tutorial.style.transition="opacity 300ms ease";tutorial.style.opacity="0";
+  frame.style.opacity="0";frame.style.transition="opacity 400ms ease";
+  frame.style.visibility="visible";frame.style.pointerEvents="auto";
   preview.click();
-  tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";frame.style.visibility="visible";frame.style.pointerEvents="auto";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>frame.style.opacity="1"));
+  setTimeout(()=>tutorial.style.visibility="hidden",310);
   let departed=false;
   let timer;
   const check=()=>{
