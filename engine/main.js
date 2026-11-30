@@ -21,6 +21,7 @@ try{
  let tutorialReady=false;
  tutorial.addEventListener("load",()=>{if(tutorial.contentDocument?.URL!=="about:blank")tutorialReady=true;});
  root.append(tutorial);
+ const entranceAudio=new Audio("./games/lost-observatory/packets/puzzles/00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3");entranceAudio.preload="auto";
  let play=null, entranceStarted=false, archiveEntered=false;
  const controls=d=>[...d.querySelectorAll("button,input,[role=button],a")];
  const label=b=>(b.textContent||b.value||"").trim();
@@ -47,9 +48,9 @@ try{
   const preview=controls(d).find(b=>/preview post-tutorial entrance/i.test(label(b)));
   if(!preview){console.error("Entrance preview control unavailable");return;}
   entranceStarted=true;
-  preview.click();
-  tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";
-  frame.style.visibility="visible";frame.style.pointerEvents="auto";
+  entranceAudio.currentTime=0;entranceAudio.play().catch(console.warn);
+  setTimeout(()=>preview.click(),1400);
+  setTimeout(()=>{tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";frame.style.visibility="visible";frame.style.pointerEvents="auto";},1400);
   let departed=false;
   const timer=setInterval(()=>{
    if(archiveEntered){clearInterval(timer);return;}
