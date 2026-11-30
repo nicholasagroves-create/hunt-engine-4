@@ -29,7 +29,17 @@ try{
   if(archiveEntered)return;archiveEntered=true;
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
-  root.replaceChildren();mountShell(root,{game,content,store});
+  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 450ms ease;pointer-events:auto";
+  document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
+  setTimeout(()=>{
+   root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true});
+   const wait=setInterval(()=>{
+    const f=root.querySelector("iframe");const d=f?.contentDocument;
+    if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
+    const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
+    clearInterval(wait);curtain.style.transition="opacity 650ms ease";curtain.style.opacity="0";setTimeout(()=>curtain.remove(),700);
+   },80);
+  },470);
  }
  function startEntrance(){
   if(entranceStarted)return;
@@ -46,7 +56,7 @@ try{
    const review=visible(preview);
    if(!review)departed=true;
    const finish=controls(d).find(b=>visible(b)&&/^(return to archive|continue to archive|enter archive|enter the observatory|replay entrance|replay post-tutorial entrance)$/i.test(label(b)));
-   if(departed&&(review||finish)){clearInterval(timer);enterArchive();}
+   if(departed&&(review||finish)){frame.style.visibility="hidden";document.body.style.background="#000";clearInterval(timer);enterArchive();}
   },100);
  }
  tutorial.addEventListener("load",()=>{
