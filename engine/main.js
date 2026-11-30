@@ -15,11 +15,28 @@ try{
  const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";launch.append(button);root.replaceChildren(launch);
  button.disabled=true;
  const frame=document.createElement("iframe");frame.title="Opening cinematic";frame.allow="autoplay; fullscreen";frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#000;visibility:hidden;pointer-events:none";
+ const tutorial=document.createElement("iframe");tutorial.title="Observatory Entrance";tutorial.style.cssText=frame.style.cssText;tutorial.allow="autoplay";
+ tutorial.src="./games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html";
+ let tutorialReady=false;
+ tutorial.addEventListener("load",()=>{if(tutorial.contentDocument?.URL!=="about:blank")tutorialReady=true;});
+ root.append(tutorial);
  let play=null;
+ function openTutorial(){
+  if(!tutorialReady){setTimeout(openTutorial,100);return;}
+  frame.style.visibility="hidden";frame.style.pointerEvents="none";
+  tutorial.style.visibility="visible";tutorial.style.pointerEvents="auto";
+ }
+
  frame.src="./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html";
  frame.addEventListener("load",()=>{
   const d=frame.contentDocument;
   if(!d||d.URL==="about:blank")return;
+  d.addEventListener("click",event=>{
+   const target=event.target.closest("button,input,[role=button],a");
+   if(target&&/^begin adventure$/i.test((target.textContent||target.value||"").trim())){
+    event.preventDefault();event.stopImmediatePropagation();openTutorial();
+   }
+  },true);
   let tries=0;
   const find=()=>{
    play=[...d.querySelectorAll("button,input,[role=button],a")].find(b=>/play\s+opening/i.test((b.textContent||b.value||"").trim()));
