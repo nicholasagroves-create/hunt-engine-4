@@ -11,6 +11,12 @@ try{
  const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
  const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment})).filter(t=>t.characterId&&t.puzzleId!=="dawn-protocol");
  const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}});
+ const openPlayCheckpoint=game.id==="lost-observatory"&&new URLSearchParams(location.search).get("intro")!=="1";
+ if(openPlayCheckpoint){
+  completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
+  store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";s.navigation.lastViewedCharacterId="character-clara";if(!s.journals.read.includes("journal-001"))s.journals.read.push("journal-001");s.transmissions.active.push("transmission-observatory-guide");});
+  mountShell(root,{game,content,store});
+ }else{
  const launch=document.createElement("main");
  launch.style.cssText="height:100dvh;display:grid;place-items:center;background:#10242d";
  const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";launch.append(button);root.replaceChildren(launch);
@@ -136,6 +142,7 @@ try{
   play.click();
   frame.style.visibility="visible";frame.style.pointerEvents="auto";launch.remove();
  };
+ }
 }catch(error){
  root.replaceChildren();
  const main=document.createElement("main");main.className="loading";
