@@ -13,10 +13,21 @@ try{
  const launch=document.createElement("main");
  launch.style.cssText="height:100dvh;display:grid;place-items:center;background:#10242d";
  const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";launch.append(button);root.replaceChildren(launch);
+ button.disabled=true;
+ const frame=document.createElement("iframe");frame.title="Opening cinematic";frame.allow="autoplay; fullscreen";frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#000;visibility:hidden;pointer-events:none";
+ let play=null;
+ frame.addEventListener("load",()=>{
+  const d=frame.contentDocument;
+  play=[...d.querySelectorAll("button,input[type=button]")].find(b=>/^play opening$/i.test((b.textContent||b.value||"").trim()));
+  if(!play){button.textContent="Unable to load opening";return;}
+  button.disabled=false;
+ });
+ root.append(frame);
+ frame.src="./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html";
  button.onclick=()=>{
-  const frame=document.createElement("iframe");frame.title="Opening cinematic";frame.allow="autoplay; fullscreen";frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#000";
-  frame.src="./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html";
-  root.replaceChildren(frame);
+  if(!play)return;
+  play.click();
+  frame.style.visibility="visible";frame.style.pointerEvents="auto";launch.remove();
  };
 }catch(error){
  root.replaceChildren();
