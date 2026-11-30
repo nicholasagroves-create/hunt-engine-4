@@ -15,7 +15,8 @@ try{
  if(openPlayCheckpoint){
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";s.navigation.lastViewedCharacterId="character-clara";if(!s.journals.read.includes("journal-001"))s.journals.read.push("journal-001");s.transmissions.active.push("transmission-observatory-guide");});
-  mountShell(root,{game,content,store});
+  for(const id of ["records-room","observation-dome","private-laboratory","radio-room"])completeWithStory(store,content.puzzles.find(p=>p.id===id),content.storyChains);
+  mountShell(root,{game,content,store,activationTest:true});
  }else{
  const launch=document.createElement("main");
  launch.style.cssText="height:100dvh;display:grid;place-items:center;background:#10242d";
