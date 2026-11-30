@@ -52,6 +52,32 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  if(game.id==="lost-observatory"){const link=document.createElement("link");link.rel="stylesheet";link.href="./games/lost-observatory/skin.css";document.head.append(link);}
  root.replaceChildren(wrapper);
  const persist=mutator=>{try{store.transact(mutator);return true;}catch(e){window.alert(e.message);return false;}};
+ const storyJournalMetadata={"001":{"number":"001","title":"A Letter from Clara Finch","author":"Clara Finch","heading":"Blackwood Observatory — 1937","showPortrait":true},"002":{"number":"002","title":"An Unusual Signal","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"003":{"number":"003","title":"Something Extraordinary","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"004":{"number":"004","title":"An Extraordinary Proposal","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"005":{"number":"005","title":"The Professor’s Machine","author":"Arthur Bell","heading":"Engineering Log","showPortrait":true},"006":{"number":"006","title":"First Transmission","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"007":{"number":"007","title":"Beyond the Signal","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"008":{"number":"008","title":"A Growing Concern","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"009":{"number":"009","title":"Emergency Safeguards","author":"Arthur Bell","heading":"Engineering Log","showPortrait":true},"010":{"number":"010","title":"The Final Experiment","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"011":{"number":"011","title":"Please Don’t Go","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"012":{"number":"012","title":"He Is Gone","author":"Arthur Bell","heading":"Engineering Log — Incident Report","showPortrait":true},"013":{"number":"013","title":"A Second Chance","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"014":{"number":"014","title":"Preparing the Way","author":"Arthur Bell","heading":"Engineering Log","showPortrait":true},"015":{"number":"015","title":"To the Grandchild I May Never Know","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"016":{"number":"016","title":"Vale’s Riddle","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Restricted Research Notes","showPortrait":true},"017":{"number":"017","title":"A Lifetime of Thanks","author":"Dr. Elias Vale","heading":"Closing Letter — Cinematic Narration","showPortrait":true}};
+ async function showStoryJournals(ids,done){
+  const queue=ids.filter(id=>!store.read().journals.read.includes(id));
+  if(!queue.length){done();return;}
+  const id=queue.shift(),j=content.journals.find(x=>x.id===id);
+  const src=j?.contentBlocks?.find(b=>b.type==="document")?.src;
+  try{
+   const response=await fetch(src);if(!response.ok)throw Error("Journal unavailable");
+   const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+   const body=doc.querySelector(".paper .script,.document .script,.letter .script,.journal-paper .script,article .script");
+   const text=[...body.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");
+   if(!text.trim())throw Error("Empty journal");
+   const frame=document.createElement("iframe");frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:99999;background:#201008";
+   frame.onload=()=>frame.contentWindow.setJournalReader({...storyJournalMetadata[id.slice(-3)],text,mode:queue.length?"next":"continue"});
+   const listener=e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||!["journal-reader:next","journal-reader:continue"].includes(e.data?.type))return;
+    window.removeEventListener("message",listener);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.remove();showStoryJournals(queue,done);
+   };
+   window.addEventListener("message",listener);frame.src="./games/lost-observatory/packets/skins/archive-v1/lost_observatory_JOURNAL_READER_SKIN_FINAL.html";wrapper.append(frame);
+  }catch(e){console.error(e);window.alert("Unable to open journal. Please try again.");}
+ }
+ function beginStoryPuzzle(){
+  const chain=!puzzleReplay&&activePuzzle?.advancesStory?currentChain(content.storyChains,store.read()):null;
+  if(!chain){render();return;}
+  persist(s=>{if(!s.story.openedChains.includes(chain.id))s.story.openedChains.push(chain.id);s.story.activeChainId=chain.id;for(const id of chain.openingEntries||[])if(!s.journals.unlocked.includes(id))s.journals.unlocked.push(id);});
+  showStoryJournals(chain.openingEntries||[],render);
+ }
  const remember=()=>{
   persist(s=>{s.navigation.lastMeaningfulScreen=screen;s.navigation.archiveTab=tab||null;s.navigation.archiveItemId=selected;s.navigation.archiveScroll=scrolls;});
  };
@@ -164,7 +190,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   stopScanner();manual=false;scanMessage="";
   if(result.status==="locked"){scanMessage="This discovery is locked. Complete its prerequisites first.";render();return;}
   if(result.status==="ready"){try{store.discoverPuzzle(result.puzzle.id);}catch(e){scanMessage=e.message;render();return;}}
-  activePuzzle=result.puzzle;puzzleReplay=result.status==="completed";puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;render();
+  activePuzzle=result.puzzle;puzzleReplay=result.status==="completed";puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;beginStoryPuzzle();
  }
 
  function ensureTutorialShelf(){
@@ -345,8 +371,9 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     const immersive=["records-room","observation-dome","private-laboratory","radio-room","circuit-chamber","dawn-protocol"].includes(target.id);
     if(immersive){top.remove();full.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0";}
     const packetFrame=mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
-     if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);ensureTutorialShelf();if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
-     if(immersive){if(target.id==="dawn-protocol")endingStage=1;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();return;}
+     let completedChain=null;
+     if(!puzzleReplay){completedChain=completeWithStory(store,target,content.storyChains||[]).chain;ensureTutorialShelf();if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
+     if(immersive){const finish=()=>{if(target.id==="dawn-protocol")endingStage=1;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();};if(completedChain&&target.id!=="dawn-protocol")showStoryJournals(completedChain.closingEntries||[],finish);else finish();return;}
      top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}if(target.id==="dawn-protocol")endingStage=0;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
     }});
     if(immersive){packetFrame.style.cssText="width:100%;height:100dvh;border:0;display:block";packetFrame.addEventListener("load",()=>{const d=packetFrame.contentDocument;for(const button of d.querySelectorAll("button")){if(/exit/i.test(button.textContent+" "+button.id+" "+button.getAttribute("aria-label"))){button.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(!confirm("Leave this puzzle? Unfinished attempts will reset."))return;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="scan";render();};}}});}
@@ -393,7 +420,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      const tiles=visibleTiles.filter(t=>t.characterId===chosen);
      a.boxes.forEach((b,j)=>{const tile=tiles[j],i=pids.indexOf(tile?.puzzleId);if(i>=0){w.art(b,a.badges[i]);w.hit(b,content.puzzles.find(p=>p.id===tile.puzzleId)?.title||tile.puzzleId,()=>replayTile(tile.puzzleId))}else{w.art(b,new URL("lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png",frame.src).href)}});
      const count=pids.filter(id=>s.puzzles.completed.includes(id)).length;
-     w.hit([75,1305,812,1420],"Dawn Protocol",()=>{const target=content.puzzles.find(p=>p.id==="dawn-protocol");if(!target)return;activePuzzle=target;puzzleReplay=s.finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;render()},count===6?"powered":"");
+     w.hit([75,1305,812,1420],"Dawn Protocol",()=>{const target=content.puzzles.find(p=>p.id==="dawn-protocol");if(!target)return;activePuzzle=target;puzzleReplay=s.finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;beginStoryPuzzle()},count===6?"powered":"");
      w.art(a.nav[0],a.nav[1]);const [x,y,X,Y]=a.nav[0];
      ["archive","journal","scan","inventory","transmissions"].forEach((id,i)=>w.hit([x+(X-x)*i/5,y,x+(X-x)*(i+1)/5,Y],id,()=>switchScreen(id),i===0?"selected":""));
      if(s.transmissions.active.length){const c=d.createElement("span");c.id="count";c.textContent=s.transmissions.active.length;c.style.left="91%";c.style.top=y/1774*100+"%";stage.append(c)}
@@ -444,7 +471,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    prepareSkin(frame);
    frame.addEventListener("load",()=>{
     const w=frame.contentWindow,d=frame.contentDocument,s=store.read();
-    const journalMetadata={"001":{"number":"001","title":"A Letter from Clara Finch","author":"Clara Finch","heading":"Blackwood Observatory — 1937","showPortrait":true},"002":{"number":"002","title":"An Unusual Signal","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"003":{"number":"003","title":"Something Extraordinary","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"004":{"number":"004","title":"An Extraordinary Proposal","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"005":{"number":"005","title":"The Professor’s Machine","author":"Arthur Bell","heading":"Engineering Log","showPortrait":true},"006":{"number":"006","title":"First Transmission","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"007":{"number":"007","title":"Beyond the Signal","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"008":{"number":"008","title":"A Growing Concern","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"009":{"number":"009","title":"Emergency Safeguards","author":"Arthur Bell","heading":"Engineering Log","showPortrait":true},"010":{"number":"010","title":"The Final Experiment","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Research Journal","showPortrait":true},"011":{"number":"011","title":"Please Don’t Go","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"012":{"number":"012","title":"He Is Gone","author":"Arthur Bell","heading":"Engineering Log — Incident Report","showPortrait":true},"013":{"number":"013","title":"A Second Chance","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"014":{"number":"014","title":"Preparing the Way","author":"Arthur Bell","heading":"Engineering Log","showPortrait":true},"015":{"number":"015","title":"To the Grandchild I May Never Know","author":"Clara Finch","heading":"Personal Journal","showPortrait":true},"016":{"number":"016","title":"Vale’s Riddle","author":"Dr. Elias Vale","heading":"Blackwood Observatory — Restricted Research Notes","showPortrait":true},"017":{"number":"017","title":"A Lifetime of Thanks","author":"Dr. Elias Vale","heading":"Closing Letter — Cinematic Narration","showPortrait":true}};
+    const journalMetadata=storyJournalMetadata;
     const journalNumber=j=>{const src=j.contentBlocks?.find(b=>b.type==="document")?.src||"";return /JOURNAL_001_FINAL/i.test(src)?"001":src.match(/\/(\d{3})_/)?.[1];};
     const ordered=(content.journals||[]).slice().sort((a,b)=>Number(journalNumber(a))-Number(journalNumber(b)));
     const unlocked=ordered.filter(j=>s.journals.unlocked.includes(j.id));
