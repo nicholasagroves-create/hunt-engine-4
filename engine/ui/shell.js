@@ -352,7 +352,7 @@ export function mountShell(root,{game,content,store}){
    frame.addEventListener("load",()=>{
     const w=frame.contentWindow,d=frame.contentDocument;
     if(!d.querySelector("#stage")){frame.remove();const body=el("main","app-content");renderArchive(body);wrapper.append(body);return;}
-    const ids=["character-vale","character-clara","character-bell"],pids=["observatory-entrance","records-room","observation-dome","private-laboratory","radio-room","radio-room","circuit-chamber"];
+    const ids=["character-vale","character-clara","character-bell"],pids=["observatory-entrance","records-room","observation-dome","private-laboratory","radio-room","circuit-chamber"];
     let chosen=store.read().navigation.lastViewedCharacterId||store.read().navigation.latestTileCharacterId||ids[0];
     d.querySelector("#review")?.remove();
     const draw=()=>{
