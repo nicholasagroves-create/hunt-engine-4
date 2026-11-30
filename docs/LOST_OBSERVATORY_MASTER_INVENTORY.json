@@ -513,6 +513,17 @@
         "mobile": "user accepted standalone V7",
         "integration": "pending audio and cinematic wiring"
       }
+    },
+    {
+      "name": "00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3",
+      "driveId": "1H57pPAq5RhaI3DRHpXvOEjuLizzEfdCT",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3"
+      ],
+      "status": {
+        "audio": "approved",
+        "drive": "saved"
+      }
     }
   ]
 }
