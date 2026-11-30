@@ -16,14 +16,20 @@ try{
  button.disabled=true;
  const frame=document.createElement("iframe");frame.title="Opening cinematic";frame.allow="autoplay; fullscreen";frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#000;visibility:hidden;pointer-events:none";
  let play=null;
+ frame.src="./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html";
  frame.addEventListener("load",()=>{
   const d=frame.contentDocument;
-  play=[...d.querySelectorAll("button,input[type=button]")].find(b=>/^play opening$/i.test((b.textContent||b.value||"").trim()));
-  if(!play){button.textContent="Unable to load opening";return;}
-  button.disabled=false;
+  if(!d||d.URL==="about:blank")return;
+  let tries=0;
+  const find=()=>{
+   play=[...d.querySelectorAll("button,input,[role=button],a")].find(b=>/play\s+opening/i.test((b.textContent||b.value||"").trim()));
+   if(play){button.textContent="Begin Adventure";button.disabled=false;}
+   else if(++tries<100)setTimeout(find,100);
+   else {button.textContent="Unable to load opening";}
+  };
+  find();
  });
  root.append(frame);
- frame.src="./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html";
  button.onclick=()=>{
   if(!play)return;
   play.click();
