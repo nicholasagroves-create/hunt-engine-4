@@ -27,12 +27,12 @@ jobs:
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
           root=pathlib.Path('games/lost-observatory/packets/puzzles')
-          id='17NN_m5wIr_FSH_ruEUpcng7WNK6cz_OS'
+          id='1sWBNrc6xmG3TjUFB3EbZt0SdcnEac8Ah'
           url='https://www.googleapis.com/drive/v3/files/'+id
           m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
           m.raise_for_status()
           f=m.json()
-          assert f['name']=='03_private_laboratory_PUZZLE_PACKET_FINAL_V9.html' and not f.get('trashed')
+          assert f['name']=='03_private_laboratory_PUZZLE_PACKET_REVIEW_V10.html' and not f.get('trashed')
           r=s.get(url,params={'alt':'media'},timeout=180)
           r.raise_for_status()
           b=r.content
