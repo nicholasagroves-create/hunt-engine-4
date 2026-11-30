@@ -545,6 +545,13 @@
       "repositoryPaths": [
         "games/lost-observatory/packets/skins/lost_observatory_PUZZLE_EXIT_PARCHMENT_FINAL.png"
       ]
+    },
+    {
+      "name": "lost_observatory_DAWN_ACTIVATION_AUDIO_FINAL.mp3",
+      "driveId": "1caKVHgmkTvhdcgxIFWnVSu6CL7BUyvUk",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/lost_observatory_DAWN_ACTIVATION_AUDIO_FINAL.mp3"
+      ]
     }
   ]
 }
