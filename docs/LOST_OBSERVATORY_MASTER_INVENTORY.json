@@ -32,7 +32,7 @@
     },
     {
       "name": "04_radio_room_PUZZLE_PACKET_FINAL.html",
-      "driveId": "1JoO9FegAAShjmuvRPkF0_kjAQTmKMN72",
+      "driveId": "15XJzPVLvvFLpxNYa_dYIbpt4iEt5I40D",
       "repositoryPaths": [
         "games/lost-observatory/packets/puzzles/04_radio_room_PUZZLE_PACKET_FINAL.html"
       ]
@@ -471,6 +471,20 @@
       "driveId": "11sLd2rgw8AksmJOSflatb-lTTAYfIc18",
       "repositoryPaths": [
         "games/lost-observatory/packets/skins/archive-v1/lost_observatory_ARCHIVE_BACKGROUND_FINAL.png"
+      ]
+    },
+    {
+      "name": "ECHO_PLATE_SPRITE.png",
+      "driveId": "1SKSQYDJnealfx2qsZmFoAIYO856CFgGD",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/ECHO_PLATE_SPRITE.png"
+      ]
+    },
+    {
+      "name": "DAWN_PLATE_SPRITE.png",
+      "driveId": "1OwXEq1_2Lyb6gROwtcibgaQz5_EGE4rt",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/inventory/DAWN_PLATE_SPRITE.png"
       ]
     }
   ]
