@@ -531,6 +531,13 @@
       "repositoryPaths": [
         "games/lost-observatory/packets/skins/lost_observatory_DAWN_DORMANT_NOTE_FINAL.png"
       ]
+    },
+    {
+      "name": "lost_observatory_DAWN_DORMANT_ROOM_FINAL.png",
+      "driveId": "1BNb0e5gYty6wXf6OCun4NxVha8RLhqTx",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/lost_observatory_DAWN_DORMANT_ROOM_FINAL.png"
+      ]
     }
   ]
 }
