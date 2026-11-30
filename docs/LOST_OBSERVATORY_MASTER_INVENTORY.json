@@ -42,7 +42,15 @@
       "driveId": "17n0v-Ur-rUlXArJXDONVn91yVVqpRy6S",
       "repositoryPaths": [
         "games/lost-observatory/packets/puzzles/05_circuit_chamber_PUZZLE_PACKET_FINAL.html"
-      ]
+      ],
+      "status": {
+        "art": "approved",
+        "drive": "verified",
+        "integration": "verified",
+        "mobile": "user accepted",
+        "shellFixCommit": "9a296634661729fd71ca9545f149bacedec8c126",
+        "driveSizeBytes": 5400672
+      }
     },
     {
       "name": "06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html",
