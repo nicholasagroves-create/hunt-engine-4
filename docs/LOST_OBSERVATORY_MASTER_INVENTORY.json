@@ -524,6 +524,13 @@
         "audio": "approved",
         "drive": "saved"
       }
+    },
+    {
+      "name": "lost_observatory_DAWN_DORMANT_NOTE_FINAL.png",
+      "driveId": "1ZST8Q664L3eUb9J-J7asdxhxhGiac9Pp",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/skins/lost_observatory_DAWN_DORMANT_NOTE_FINAL.png"
+      ]
     }
   ]
 }
