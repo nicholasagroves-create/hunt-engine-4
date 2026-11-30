@@ -554,6 +554,10 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     });
     w.closeMessage?.();
     w.renderMessages(items);
+    // Fit the longer undiscovered caption within the existing photo mount.
+    const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".76em";n.style.whiteSpace="nowrap";n.style.textAlign="center";}}};
+    const captionObserver=new w.MutationObserver(fitCaptions);captionObserver.observe(d.body,{childList:true,subtree:true});fitCaptions();
+
     d.addEventListener("click",e=>{const target=e.target;const item=items.find(m=>m.unread&&[...function*(n){while(n&&n!==d.body){yield n;n=n.parentElement;}}(target)].some(n=>n.textContent.includes(m.title)&&n.textContent.includes(m.preview.slice(0,25))));if(!item)return;readMessages.add(item.id);item.unread=false;requestAnimationFrame(()=>{for(const n of d.querySelectorAll("span,div,small"))if(n.childElementCount===0&&n.textContent.trim()==="NEW")n.style.display="none";});},{capture:true});
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id==="transmissions"){w.closeMessage();return;}switchScreen(id);};if(i===4){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.style.borderRadius="5%";button.setAttribute("aria-current","page");}});
     revealSkin(frame);
