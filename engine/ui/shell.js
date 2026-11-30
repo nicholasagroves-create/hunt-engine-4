@@ -532,7 +532,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   if(game.id==="lost-observatory"&&screen==="transmissions"){
    const frame=mountHtmlPacket(wrapper,{src:"./games/lost-observatory/packets/skins/lost_observatory_TRANSMISSION_READER_SKIN_FINAL.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";prepareSkin(frame);
-   frame.addEventListener("load",()=>{
+   frame.addEventListener("load",async()=>{
     if(!frame.isConnected||generation!==skinTransition)return;
     const w=frame.contentWindow,d=frame.contentDocument;
     if(typeof w.renderMessages!=="function"){frame.style.visibility="visible";return;}
@@ -541,12 +541,16 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     if(base)base.style.background="url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center bottom/100% 636.943% no-repeat";
     nav.style.background="url("+new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",root).href+") center/100% 100% no-repeat";
     nav.style.zIndex="5";
+    // Read the exact approved portrait assets from the Archive skin, not generic packet silhouettes.
+    const portraitSource=document.createElement("iframe");portraitSource.style.cssText="position:fixed;width:1px;height:1px;visibility:hidden;pointer-events:none";portraitSource.setAttribute("aria-hidden","true");
+    const archivePortraits=await new Promise(resolve=>{const timer=setTimeout(()=>{portraitSource.remove();resolve(null);},8000);portraitSource.onload=()=>{try{const a=portraitSource.contentWindow.eval("A");if(!a?.portraits)return;clearTimeout(timer);const result=a.portraits.map(([,u,v])=>[new URL(u,portraitSource.src).href,new URL(v,portraitSource.src).href]);portraitSource.remove();resolve(result);}catch{clearTimeout(timer);portraitSource.remove();resolve(null);}};portraitSource.src=new URL("lost_observatory_ARCHIVE_SKIN_FINAL.html",root).href;document.body.append(portraitSource);});
+    if(!frame.isConnected||generation!==skinTransition)return;
     const state=store.read();
     const active=new Set((state.transmissions.active||[]).map(x=>typeof x==="string"?x:x.id||x.transmissionId));
     const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.id!=="transmission-observatory-guide"&&t.presentation?.persistent&&state.onboarding.completed).map(t=>{
      const c=content.characters.find(c=>c.id===(t.sender?.characterId||t.sender)),known=state.finale.completed||(state.characters.revealed||[]).includes(t.sender?.characterId||t.sender)||(state.characters.completed||[]).includes(t.sender?.characterId||t.sender);
      const body=(t.contentBlocks||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n\n");
-     return {id:t.id,sender:known?c?.name||"Unknown":"Unknown",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait,unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id==="transmission-observatory-guide"};
+     return {id:t.id,sender:known?c?.name||"Unknown":"Unknown",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:archivePortraits?.[["character-vale","character-clara","character-bell"].indexOf(c?.id)]?.[known?1:0]||(known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait),unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id==="transmission-observatory-guide"};
     });
     w.closeMessage?.();
     w.renderMessages(items);
