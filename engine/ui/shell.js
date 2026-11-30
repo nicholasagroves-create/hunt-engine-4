@@ -315,10 +315,14 @@ export function mountShell(root,{game,content,store}){
     inner.replaceChildren();inner.style.cssText="display:flex;flex-direction:column;flex:1;min-height:0;padding:0;max-width:none;width:100%";
     full.style.cssText="display:flex;flex-direction:column;height:100dvh";
     const target=activePuzzle;
-    mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
+    const immersive=target.id==="records-room";
+    if(immersive){top.remove();full.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0";}
+    const packetFrame=mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
      if(!puzzleReplay){completeWithStory(store,target,content.storyChains||[]);ensureTutorialShelf();if(target.id==="dawn-protocol")persist(s=>{s.finale.completed=true;});}
+     if(immersive){puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();return;}
      top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}if(target.id==="dawn-protocol")endingStage=0;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
     }});
+    if(immersive){packetFrame.style.cssText="width:100%;height:100dvh;border:0;display:block";packetFrame.addEventListener("load",()=>{const d=packetFrame.contentDocument;for(const button of d.querySelectorAll("button")){if(/exit/i.test(button.textContent+" "+button.id+" "+button.getAttribute("aria-label"))){button.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(!confirm("Leave this puzzle? Unfinished attempts will reset."))return;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="scan";render();};}}});}
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
     mountCompass(inner,{puzzle:activePuzzle,onSubmit:()=>{const result=puzzleController.submit();if(result.status==="completed"){ensureTutorialShelf();render();}}});
@@ -332,7 +336,7 @@ export function mountShell(root,{game,content,store}){
     inner.append(form,status,el("p","fine-print","Exit discards your unfinished answer."));
    }else inner.append(el("p","muted","This mechanic is not installed yet. Exit without recording a completion."));
    full.append(inner);
-   if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"){
+   if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"&&!(activePuzzle?.id==="records-room"&&!puzzleController?.completed)){
     const bottom=el("nav","bottom-nav");bottom.style.cssText="position:relative;flex:none;display:flex;min-height:56px";
     for(const [id,label] of [["archive","Archive"],["journal","Journal"],["scan","Scan"],["inventory","Inventory"],["transmissions","Messages"]]){
      bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){if(!window.confirm("Leave this puzzle? Unfinished attempts will reset."))return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
