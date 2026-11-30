@@ -6,10 +6,10 @@ import {mountShell} from "./ui/shell.js";
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
- const review=true; // Temporary DEV post-credits acceptance preset; player storage untouched.
+ const review=false; // Fresh adventure DEV test; separate storage namespace.
  const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
  const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment})).filter(t=>t.characterId&&t.puzzleId!=="dawn-protocol");
- const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id);
+ const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id,{getItem:key=>localStorage.getItem(key+":opening-test-v26"),setItem:(key,value)=>localStorage.setItem(key+":opening-test-v26",value)});
  mountShell(root,{game,content,store});
 }catch(error){
  root.replaceChildren();
