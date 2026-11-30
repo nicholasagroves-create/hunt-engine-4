@@ -107,6 +107,16 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   panel.append(el("h2","","Leave this puzzle?"),el("p","","Your unfinished attempt will reset. You may return to this puzzle later."));
   const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
   for(const b of [keep,leave]){b.style.cssText="display:block;width:100%;margin-top:12px;padding:14px 8px;border:3px double #cda65e;border-radius:7px;background:#173c30;color:#ffe1a0;font:bold 15px Georgia,serif";panel.append(b);}leave.style.background="#674326";shade.append(panel);wrapper.append(shade);keep.focus();
+  if(game.id==="lost-observatory"){
+   const art=new Image();art.src="./games/lost-observatory/packets/skins/lost_observatory_PUZZLE_EXIT_PARCHMENT_FINAL.png";
+   art.onload=()=>{if(!shade.isConnected)return;
+    panel.style.cssText="position:relative;width:min(94vw,560px,105dvh);aspect-ratio:760/640;filter:drop-shadow(0 10px 16px #0009)";
+    const crop=el("div");crop.style.cssText="position:absolute;inset:0;overflow:hidden;clip-path:polygon(1% 6%,4% 2%,10% 0%,20% 2%,29% 1%,39% 3%,48% 1%,58% 2%,68% 1%,78% 2%,89% 0%,97% 3%,99% 8%,99% 30%,98% 47%,100% 65%,99% 88%,97% 97%,90% 99%,80% 98%,70% 100%,60% 98%,50% 99%,40% 98%,30% 100%,20% 98%,10% 100%,3% 97%,0% 90%,1% 70%,0% 48%,1% 28%)";
+    art.alt="Leave this puzzle? Your unfinished attempt will reset. You may return to this puzzle later.";art.style.cssText="position:absolute;width:109.474%;height:281.563%;max-width:none;left:-5.263%;top:-84.375%;pointer-events:none";
+    crop.append(art);panel.replaceChildren(crop,keep,leave);
+    for(const [b,top] of [[keep,55],[leave,74]]){b.style.cssText="position:absolute;left:26%;width:65%;top:"+top+"%;height:15%;margin:0;opacity:0;cursor:pointer";}keep.focus();
+   };
+  }
  }
  const remember=()=>{
   persist(s=>{s.navigation.lastMeaningfulScreen=screen;s.navigation.archiveTab=tab||null;s.navigation.archiveItemId=selected;s.navigation.archiveScroll=scrolls;});
