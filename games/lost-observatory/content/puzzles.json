@@ -22,7 +22,7 @@
       "inventory-light"
     ],
     "mechanicConfig": {
-      "src": "./games/lost-observatory/packets/puzzles/01_records_room_PUZZLE_PACKET_FINAL.html"
+      "src": "./games/lost-observatory/packets/puzzles/01_records_room_PUZZLE_PACKET_SKIN_FINAL.html"
     }
   },
   {
