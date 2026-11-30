@@ -27,6 +27,7 @@ jobs:
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
           entries=json.loads(pathlib.Path('docs/LOST_OBSERVATORY_MASTER_INVENTORY.json').read_text())['entries']
+          # Retry using the replacement Drive file ID.
           names={'lost_observatory_PUZZLE_EXIT_PARCHMENT_FINAL.png'}
           for f in entries:
               if f['name'] not in names: continue
