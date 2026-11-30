@@ -429,7 +429,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
         {bounds:navBounds(3),text:"Items and clues you acquire during your adventure are stored here."},
         {bounds:navBounds(4),text:"Characters may send you messages to help guide your adventure. Check here when you receive one."},
         {bounds:navBounds(2),text:"Discover new puzzles by scanning their QR codes or manually entering their discovery codes."}
-       ],onComplete:()=>window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"))});})();
+       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{const guide=content.transmissions.find(t=>t.id==="transmission-observatory-guide");if(!guide)return;if(store.read().transmissions.active.some(x=>(typeof x==="string"?x:x.id||x.transmissionId)===guide.id))return;if(!persist(s=>s.transmissions.active.push(guide.id)))return;if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=store.read().transmissions.active.length;badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.append(badge);badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})();
       };
       setTimeout(waitClose,300);
      };
@@ -494,10 +494,10 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     nav.style.zIndex="5";
     const state=store.read();
     const active=new Set((state.transmissions.active||[]).map(x=>typeof x==="string"?x:x.id||x.transmissionId));
-    const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.presentation?.persistent&&state.onboarding.completed).map(t=>{
-     const c=content.characters.find(c=>c.id===t.sender),known=state.finale.completed||(state.characters.revealed||[]).includes(t.sender)||(state.characters.completed||[]).includes(t.sender);
+    const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.id!=="transmission-observatory-guide"&&t.presentation?.persistent&&state.onboarding.completed).map(t=>{
+     const c=content.characters.find(c=>c.id===(t.sender?.characterId||t.sender)),known=state.finale.completed||(state.characters.revealed||[]).includes(t.sender?.characterId||t.sender)||(state.characters.completed||[]).includes(t.sender);
      const body=(t.contentBlocks||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n\n");
-     return {id:t.id,sender:(known||t.id==="transmission-observatory-guide")?c?.name||"Arthur Bell":"Unknown",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:(known||t.id==="transmission-observatory-guide")&&(c?.completedPortrait||c?.portrait)?new URL(c.completedPortrait||c.portrait,location.href).href:undefined,unread:false,guide:t.id==="transmission-observatory-guide"};
+     return {id:t.id,sender:(known||t.id==="transmission-observatory-guide")?c?.name||"Arthur Bell":"Unknown",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:(known||t.id==="transmission-observatory-guide")&&(c?.completedPortrait||c?.portrait)?new URL(c.completedPortrait||c.portrait,location.href).href:undefined,unread:active.has(t.id),guide:t.id==="transmission-observatory-guide"};
     });
     w.closeMessage?.();
     w.renderMessages(items);
