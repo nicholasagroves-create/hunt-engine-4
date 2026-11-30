@@ -500,6 +500,19 @@
       "repositoryPaths": [
         "games/lost-observatory/packets/inventory/DAWN_PLATE_SPRITE.png"
       ]
+    },
+    {
+      "name": "00_observatory_entrance_PUZZLE_PACKET_FINAL.html",
+      "driveId": "1dWNgHBDwJwfASWFJj1MWPRDYiyNugMsa",
+      "repositoryPaths": [
+        "games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html"
+      ],
+      "status": {
+        "art": "approved",
+        "drive": "saved",
+        "mobile": "user accepted standalone V7",
+        "integration": "pending audio and cinematic wiring"
+      }
     }
   ]
 }
