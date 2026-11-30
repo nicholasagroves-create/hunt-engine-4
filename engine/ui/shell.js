@@ -294,8 +294,26 @@ export function mountShell(root,{game,content,store}){
   }
   if(endingStage>=0){
    const stage=el("main","opening-stage");stage.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0;max-width:none";
-   mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[endingStage]});
-   stage.append(btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0)endingStage=1;else{endingStage=-1;screen="archive";tab="characters";detail=null;remember();}render();},"primary-button"));
+   const finish=()=>{endingStage=-1;screen="archive";tab="characters";detail=null;remember();render();};
+   const back=btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0){endingStage=1;render();}else finish();},"primary-button");
+   const closing=endingStage===1;
+   const frame=mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[endingStage],onEvent:data=>{if(closing&&["hunt:cinematic-completed","hunt:cinematic-complete","cinematic:complete"].includes(data.type))back.hidden=false;}});
+   if(closing){
+    back.hidden=true;
+    frame.addEventListener("load",()=>{
+     const d=frame.contentDocument;
+     if(!d)return;
+     const buttons=()=>[...d.querySelectorAll("button")];
+     const play=buttons().find(b=>/^play closing$/i.test(b.textContent.trim()));
+     const check=()=>{if(buttons().some(b=>/^(replay|play again|replay closing|return to archive|continue|finish)$/i.test(b.textContent.trim())&&b.getClientRects().length&&getComputedStyle(b).visibility!=="hidden"))back.hidden=false;};
+     const observer=new MutationObserver(check);
+     observer.observe(d.body,{subtree:true,childList:true,attributes:true,characterData:true});
+     if(play){play.click();if(play.getClientRects().length){back.hidden=false;}}
+     else back.hidden=false;
+     d.addEventListener("ended",check,true);
+    });
+   }
+   stage.append(back);
    wrapper.append(stage);return;
   }
   wrapper.className="app-shell "+(game.id==="lost-observatory"?"observatory-skin ":"")+"transition-"+(isSkin||transition==="none"?"none":"fade");
