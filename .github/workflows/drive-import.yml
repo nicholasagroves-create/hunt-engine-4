@@ -32,7 +32,7 @@ jobs:
           m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
           m.raise_for_status()
           f=m.json()
-          assert f['name']=='03_private_laboratory_PUZZLE_PACKET_REVIEW_V10.html' and not f.get('trashed')
+          assert f['name']=='03_private_laboratory_PUZZLE_PACKET_FINAL.html' and not f.get('trashed')
           r=s.get(url,params={'alt':'media'},timeout=180)
           r.raise_for_status()
           b=r.content
