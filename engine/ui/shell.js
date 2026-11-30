@@ -34,7 +34,7 @@ function listPanel(title,description,entries,open){
  for(const item of entries)section.append(btn(item.title,()=>open(item),"collection-item"));
  return section;
 }
-export function mountShell(root,{game,content,store}){
+export function mountShell(root,{game,content,store,initialArchiveRevealPending=false}){
  const nav=resolveTabs(game.navigation,DEFAULT_NAV,game.modules||{});
  const archive=resolveTabs(game.archiveTabs,DEFAULT_ARCHIVE,game.modules||{});
  if(!nav.length)throw Error("Adventure needs at least one navigation destination");
@@ -383,6 +383,7 @@ export function mountShell(root,{game,content,store}){
     d.querySelector("#review")?.remove();
     const draw=()=>{
      const s=store.read(),a=w.eval("A"),stage=d.querySelector("#stage");
+     if(initialArchiveRevealPending){s.characters.revealed=[];s.characters.tiles=[];}
      stage.replaceChildren();w.art([0,0,887,1774],a.bg);
      if(!s.characters.revealed.includes(chosen))chosen=s.characters.revealed[0]||ids[0];
      a.portraits.forEach(([b,u,v],i)=>{const id=ids[i],revealed=s.characters.revealed.includes(id);w.art(b,revealed?v:u);if(revealed)w.hit(b,content.characters.find(c=>c.id===id)?.name||id,()=>{if(chosen===id){w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');return;}chosen=id;persist(x=>{x.navigation.lastViewedCharacterId=id});draw();},chosen===id?"selected":"")});
