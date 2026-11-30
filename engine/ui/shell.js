@@ -398,14 +398,14 @@ export function mountShell(root,{game,content,store}){
     if(!main||!nav||!status||!camera||!video||!form||!input){revealSkin(frame);return;}
     main.style.cssText="position:relative;width:min(100vw,50dvh);height:min(200vw,100dvh);margin:auto;grid-template-rows:15% minmax(0,1fr) 24% 15.7%;overflow:hidden";
     const root=new URL("./games/lost-observatory/packets/skins/archive-v1/",location.href);
-    d.querySelector("header").style.background="url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center top/100% 666.667% no-repeat";
+    d.querySelector(".middle").style.background="linear-gradient(#30180e,#24150d)";d.querySelector(".view").style.height="94%";d.querySelector("header").style.background="url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center top/100% 666.667% no-repeat";
     const footer=d.createElement("div");footer.style.cssText="position:absolute;inset:84.3% 0 0;background:url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center bottom/100% 636.943% no-repeat";main.append(footer);
     nav.style.cssText="position:absolute;left:2.593%;top:87.204%;width:94.701%;height:8.286%;display:grid;grid-template-columns:repeat(5,1fr);background:url("+new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",root).href+") center/100% 100% no-repeat;z-index:5";
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id!=="scan")switchScreen(id);};if(i===2){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.setAttribute("aria-current","page");}});
     input.inputMode="text";input.pattern="[A-Za-z0-9]{5}";input.placeholder="00000";const cleanInput=input.cloneNode(true);input.replaceWith(cleanInput);cleanInput.addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);});
-    status.textContent=scanMessage||"Enter a reference code or tap the camera.";
+    status.style.cssText="position:absolute;left:8%;right:8%;top:39%;text-align:center;font-size:clamp(11px,3.2vw,17px);background:#24150d;color:#f8dfa0;padding:4px;z-index:3";const setStatus=message=>{status.textContent=message;status.style.display=message?"block":"none";if(message){status.style.top="32%";status.style.minHeight="24%";} };setStatus(scanMessage||"");
     form.onsubmit=e=>{e.preventDefault();if(cleanInput.reportValidity()){stopScanner();handleDiscovery(cleanInput.value);}};
-    camera.onclick=async()=>{stopScanner();camera.disabled=true;status.textContent="Starting camera…";const session=openCameraScanner(video,{onCode:raw=>{camera.hidden=false;handleDiscovery(raw);},onError:message=>{camera.hidden=false;status.textContent=message;}});scannerSession=session;try{await session.start();if(scannerSession===session){camera.hidden=true;status.textContent="Align the QR code within the square.";}}catch(e){status.textContent=e.message;camera.hidden=false;}finally{camera.disabled=false;}};
+    camera.onclick=async()=>{stopScanner();camera.disabled=true;setStatus("Starting camera…");const session=openCameraScanner(video,{onCode:raw=>{camera.hidden=false;handleDiscovery(raw);},onError:message=>{camera.hidden=false;setStatus(message);}});scannerSession=session;try{await session.start();if(scannerSession===session){camera.hidden=true;setStatus("");}}catch(e){setStatus(e.message);camera.hidden=false;}finally{camera.disabled=false;}};
     revealSkin(frame);
    });return;
   }
