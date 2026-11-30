@@ -28,7 +28,7 @@ jobs:
           s=AuthorizedSession(creds)
           entries=json.loads(pathlib.Path('docs/LOST_OBSERVATORY_MASTER_INVENTORY.json').read_text())['entries']
           # Retry using the replacement Drive file ID.
-          names={'lost_observatory_PUZZLE_EXIT_PARCHMENT_FINAL.png'}
+          names={'lost_observatory_DAWN_ACTIVATION_AUDIO_FINAL.mp3'}
           for f in entries:
               if f['name'] not in names: continue
               url='https://www.googleapis.com/drive/v3/files/'+f['driveId']
