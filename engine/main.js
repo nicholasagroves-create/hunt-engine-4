@@ -28,6 +28,7 @@ try{
  const visible=b=>b.getClientRects().length>0&&b.ownerDocument.defaultView.getComputedStyle(b).visibility!=="hidden";
  function enterArchive(){
   if(archiveEntered)return;archiveEntered=true;
+  const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
   const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 450ms ease;pointer-events:auto";
@@ -48,20 +49,28 @@ try{
   const preview=controls(d).find(b=>/preview post-tutorial entrance/i.test(label(b)));
   if(!preview){console.error("Entrance preview control unavailable");return;}
   entranceStarted=true;
-  entranceAudio.currentTime=0;entranceAudio.play().catch(console.warn);
-  setTimeout(()=>preview.click(),1400);
-  setTimeout(()=>{tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";frame.style.visibility="visible";frame.style.pointerEvents="auto";},1400);
+  preview.click();
+  tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";frame.style.visibility="visible";frame.style.pointerEvents="auto";
   let departed=false;
   const timer=setInterval(()=>{
    if(archiveEntered){clearInterval(timer);return;}
    const review=visible(preview);
    if(!review)departed=true;
    const finish=controls(d).find(b=>visible(b)&&/^(return to archive|continue to archive|enter archive|enter the observatory|replay entrance|replay post-tutorial entrance)$/i.test(label(b)));
-   if(departed&&(review||finish)){frame.style.visibility="hidden";document.body.style.background="#000";clearInterval(timer);enterArchive();}
+   if(departed&&(review||finish)){document.body.style.background="#000";clearInterval(timer);enterArchive();}
   },100);
  }
  tutorial.addEventListener("load",()=>{
   const d=tutorial.contentDocument;if(!d||d.URL==="about:blank")return;
+  const unlock=d.querySelector("#unlock");
+  if(unlock){const original=unlock.onclick;unlock.onclick=function(event){
+   const before=d.querySelector("#success")?.className;
+   const result=original?.call(this,event);
+   if(tutorial.contentWindow.eval("completed")&&!entranceStarted&&entranceAudio.paused){
+    entranceAudio.currentTime=0;entranceAudio.play().catch(console.warn);
+   }
+   return result;
+  };}
   const success=d.querySelector("#success");
   if(success){
    success.style.visibility="hidden";
