@@ -40,7 +40,7 @@ try{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
     const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
-    clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 2400ms ease";curtain.style.opacity="0";setTimeout(()=>curtain.remove(),2450);},Math.max(0,2220-(performance.now()-fadeStarted)));
+    clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 2400ms ease";curtain.style.opacity="0";setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},2450);},Math.max(0,2220-(performance.now()-fadeStarted)));
    },80);
   },1220);
  }
