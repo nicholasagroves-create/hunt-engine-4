@@ -31,7 +31,7 @@ try{
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
-  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 450ms ease;pointer-events:auto";
+  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 1950ms ease;pointer-events:auto";
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   setTimeout(()=>{
    root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true});
@@ -39,9 +39,9 @@ try{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
     const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
-    clearInterval(wait);curtain.style.transition="opacity 650ms ease";curtain.style.opacity="0";setTimeout(()=>curtain.remove(),700);
+    clearInterval(wait);curtain.style.transition="opacity 2150ms ease";curtain.style.opacity="0";setTimeout(()=>curtain.remove(),2200);
    },80);
-  },470);
+  },1970);
  }
  function startEntrance(){
   if(entranceStarted)return;
@@ -52,13 +52,23 @@ try{
   preview.click();
   tutorial.style.visibility="hidden";tutorial.style.pointerEvents="none";frame.style.visibility="visible";frame.style.pointerEvents="auto";
   let departed=false;
-  const timer=setInterval(()=>{
+  let timer;
+  const check=()=>{
    if(archiveEntered){clearInterval(timer);return;}
    const review=visible(preview);
    if(!review)departed=true;
    const finish=controls(d).find(b=>visible(b)&&/^(return to archive|continue to archive|enter archive|enter the observatory|replay entrance|replay post-tutorial entrance)$/i.test(label(b)));
-   if(departed&&(review||finish)){document.body.style.background="#000";clearInterval(timer);enterArchive();}
-  },100);
+   if(departed&&(review||finish)){
+    observer.disconnect();clearInterval(timer);
+    // Hide review controls before the browser paints the returned review screen.
+    d.documentElement.style.background="#000";
+    d.body.style.visibility="hidden";
+    document.body.style.background="#000";enterArchive();
+   }
+  };
+  const observer=new MutationObserver(check);
+  observer.observe(d.body,{subtree:true,attributes:true,childList:true,attributeFilter:["class","style","hidden"]});
+  timer=setInterval(check,50);check();
  }
  tutorial.addEventListener("load",()=>{
   const d=tutorial.contentDocument;if(!d||d.URL==="about:blank")return;
