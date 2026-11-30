@@ -277,18 +277,21 @@ export function mountShell(root,{game,content,store}){
   const d=closingFrame.contentDocument;
   const controls=[...d.querySelectorAll("button,input[type=button],input[type=submit],[role=button]")];
   const play=controls.find(b=>/play closing/i.test(b.textContent+" "+(b.value||"")+" "+(b.getAttribute("aria-label")||"")));
-  if(!play){if(closingBack)closingBack.hidden=false;return;}
+  if(!play)return;
   closingStarted=true;
-  const check=()=>{if(closingBack&&[...d.querySelectorAll("button")].some(b=>/^(replay|play again|replay closing|return to archive|continue|finish)$/i.test(b.textContent.trim())&&b.getClientRects().length))closingBack.hidden=false;};
-  new MutationObserver(check).observe(d.body,{subtree:true,childList:true,attributes:true,characterData:true});
-  d.addEventListener("ended",()=>{if(closingBack)closingBack.hidden=false;},true);
-  play.click();check();
+  d.addEventListener("click",event=>{
+   const button=event.target.closest("button,[role=button],a,input[type=button]");
+   if(!button||!/^return to archive$/i.test((button.textContent||button.value||"").trim()))return;
+   event.preventDefault();event.stopImmediatePropagation();
+   if(closingActive)closingBack?.();
+  },true);
+  play.click();
  }
  function prepareClosing(){
   if(closingLayer)return;
-  closingLayer=el("div");closingLayer.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#eafaff;visibility:hidden;pointer-events:none";
+  closingLayer=el("div");closingLayer.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#080f12;visibility:hidden;pointer-events:none";
   document.body.append(closingLayer);
-  closingFrame=mountHtmlPacket(closingLayer,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[1],onEvent:data=>{if(closingBack&&["hunt:cinematic-completed","hunt:cinematic-complete","cinematic:complete"].includes(data.type))closingBack.hidden=false;}});
+  closingFrame=mountHtmlPacket(closingLayer,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[1],onEvent:data=>{if(closingActive&&["hunt:return-to-archive","hunt:archive-return"].includes(data.type))closingBack?.();}});
   closingFrame.addEventListener("load",()=>{closingReady=true;startClosing();});
  }
  let skinTransition=0;
@@ -317,7 +320,7 @@ export function mountShell(root,{game,content,store}){
   if(endingStage>=0){
    const stage=el("main","opening-stage");stage.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0;max-width:none";
    const finish=()=>{disposeClosing();endingStage=-1;screen="archive";tab="characters";detail=null;remember();render();};
-   if(endingStage===1){prepareClosing();closingBack=btn("Return to Archive",finish,"primary-button");closingBack.hidden=true;closingLayer.append(closingBack);closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();}
+   if(endingStage===1){prepareClosing();closingBack=finish;closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();}
    else {mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[0]});stage.append(btn("Continue",()=>{endingStage=1;render();},"primary-button"));}
    wrapper.append(stage);return;
   }
