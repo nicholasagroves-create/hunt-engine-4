@@ -270,8 +270,30 @@ export function mountShell(root,{game,content,store}){
   }
   body.append(panel);
  }
+ let closingLayer=null,closingFrame=null,closingBack=null,closingActive=false,closingReady=false,closingStarted=false;
+ function disposeClosing(){closingLayer?.remove();closingLayer=closingFrame=closingBack=null;closingActive=closingReady=closingStarted=false;}
+ function startClosing(){
+  if(!closingActive||!closingReady||closingStarted)return;
+  const d=closingFrame.contentDocument;
+  const controls=[...d.querySelectorAll("button,input[type=button],input[type=submit],[role=button]")];
+  const play=controls.find(b=>/play closing/i.test(b.textContent+" "+(b.value||"")+" "+(b.getAttribute("aria-label")||"")));
+  if(!play){if(closingBack)closingBack.hidden=false;return;}
+  closingStarted=true;
+  const check=()=>{if(closingBack&&[...d.querySelectorAll("button")].some(b=>/^(replay|play again|replay closing|return to archive|continue|finish)$/i.test(b.textContent.trim())&&b.getClientRects().length))closingBack.hidden=false;};
+  new MutationObserver(check).observe(d.body,{subtree:true,childList:true,attributes:true,characterData:true});
+  d.addEventListener("ended",()=>{if(closingBack)closingBack.hidden=false;},true);
+  play.click();check();
+ }
+ function prepareClosing(){
+  if(closingLayer)return;
+  closingLayer=el("div");closingLayer.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#eafaff;visibility:hidden;pointer-events:none";
+  document.body.append(closingLayer);
+  closingFrame=mountHtmlPacket(closingLayer,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[1],onEvent:data=>{if(closingBack&&["hunt:cinematic-completed","hunt:cinematic-complete","cinematic:complete"].includes(data.type))closingBack.hidden=false;}});
+  closingFrame.addEventListener("load",()=>{closingReady=true;startClosing();});
+ }
  let skinTransition=0;
  function render(){
+  if(puzzle&&activePuzzle?.id==='dawn-protocol')prepareClosing();else if(endingStage<0)disposeClosing();
   const generation=++skinTransition;
   const isSkin=game.id==="lost-observatory"&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory","transmissions","scan"].includes(screen);
   const previous=isSkin?wrapper.querySelector("iframe[data-ready-skin]"):null;
@@ -294,26 +316,9 @@ export function mountShell(root,{game,content,store}){
   }
   if(endingStage>=0){
    const stage=el("main","opening-stage");stage.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0;max-width:none";
-   const finish=()=>{endingStage=-1;screen="archive";tab="characters";detail=null;remember();render();};
-   const back=btn(endingStage===0?"Continue":"Return to Archive",()=>{if(endingStage===0){endingStage=1;render();}else finish();},"primary-button");
-   const closing=endingStage===1;
-   const frame=mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[endingStage],onEvent:data=>{if(closing&&["hunt:cinematic-completed","hunt:cinematic-complete","cinematic:complete"].includes(data.type))back.hidden=false;}});
-   if(closing){
-    back.hidden=true;
-    frame.addEventListener("load",()=>{
-     const d=frame.contentDocument;
-     if(!d)return;
-     const buttons=()=>[...d.querySelectorAll("button")];
-     const play=buttons().find(b=>/^play closing$/i.test(b.textContent.trim()));
-     const check=()=>{if(buttons().some(b=>/^(replay|play again|replay closing|return to archive|continue|finish)$/i.test(b.textContent.trim())&&b.getClientRects().length&&getComputedStyle(b).visibility!=="hidden"))back.hidden=false;};
-     const observer=new MutationObserver(check);
-     observer.observe(d.body,{subtree:true,childList:true,attributes:true,characterData:true});
-     if(play){play.click();if(play.getClientRects().length){back.hidden=false;}}
-     else back.hidden=false;
-     d.addEventListener("ended",check,true);
-    });
-   }
-   stage.append(back);
+   const finish=()=>{disposeClosing();endingStage=-1;screen="archive";tab="characters";detail=null;remember();render();};
+   if(endingStage===1){prepareClosing();closingBack=btn("Return to Archive",finish,"primary-button");closingBack.hidden=true;closingLayer.append(closingBack);closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();}
+   else {mountHtmlPacket(stage,{src:"./games/lost-observatory/packets/cinematics/"+endingPackets[0]});stage.append(btn("Continue",()=>{endingStage=1;render();},"primary-button"));}
    wrapper.append(stage);return;
   }
   wrapper.className="app-shell "+(game.id==="lost-observatory"?"observatory-skin ":"")+"transition-"+(isSkin||transition==="none"?"none":"fade");
