@@ -94,12 +94,22 @@ function start(){
   advance();
 }
 function render(){display.textContent=Array.from({length:6},(_,i)=>entered[i]||'_').join(' ')}
+function winSequence(){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const chars=signal.split('').map(l=>{const s=document.createElement('span');s.textContent=l;s.style.cssText='display:inline-block;color:#b6e6c7;transition:color .18s,text-shadow .18s';return s});
+ display.replaceChildren(...chars.flatMap((s,i)=>i?[document.createTextNode(' '),s]:[s]));
+ const keys=[...keypad.querySelectorAll('button')];keys.forEach(k=>k.disabled=true);document.getElementById('erase').disabled=true;
+ const light=s=>{s.style.color='#fff1bd';s.style.textShadow='0 0 8px #ffd36c,0 0 18px #ffad32';};
+ chars.forEach((s,i)=>setTimeout(()=>light(s),reduce?0:180+i*230));
+ setTimeout(()=>{lamp.classList.add('on');if(!reduce){display.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:850});document.querySelector('.machine').animate([{boxShadow:'0 0 0 #ffc75b00'},{boxShadow:'inset 0 0 50px #ffc75b88,0 0 30px #ffc75b88'},{boxShadow:'0 0 0 #ffc75b00'}],{duration:850});}},reduce?100:1650);
+ setTimeout(()=>{document.getElementById('success').classList.add('show');},reduce?350:2900);
+}
 function dial(l){
   if(completed)return;
   if(entered.length===6)entered='';
   entered+=l;render();feedback.textContent='DIALING · '+entered.length+' / 6';
   if(entered.length===6){
-    if(entered===signal){completed=true;stop();feedback.textContent='ARCHIVE UNLOCKED';setTimeout(()=>document.getElementById('success').classList.add('show'),350)}
+    if(entered===signal){completed=true;stop();feedback.textContent='ARCHIVE UNLOCKED';winSequence()}
     else{feedback.textContent='MESSAGE NOT RECOGNIZED · USE ⌫ TO CORRECT OR DIAL AGAIN';display.classList.add('error');setTimeout(()=>display.classList.remove('error'),550)}
   }
 }
