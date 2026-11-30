@@ -78,6 +78,15 @@ try{
  }
  tutorial.addEventListener("load",()=>{
   const d=tutorial.contentDocument;if(!d||d.URL==="about:blank")return;
+  // Keep the approved dial geometry; extend the backdrop and letter viewport.
+  const stage=d.querySelector("#stage");
+  if(stage){
+   const style=d.createElement("style");
+   style.textContent="body{background-color:#090e10;background-position:center;background-size:cover;background-repeat:no-repeat}#letter{position:fixed;inset:auto;left:0;top:calc((100% - 100dvh)/2);width:100%;height:100dvh;overflow-y:auto}"; 
+   d.head.append(style);
+   d.body.style.backgroundImage=tutorial.contentWindow.getComputedStyle(stage).backgroundImage;
+   d.body.style.minHeight="100dvh";
+  }
   const unlock=d.querySelector("#unlock");
   if(unlock){const original=unlock.onclick;unlock.onclick=function(event){
    const before=d.querySelector("#success")?.className;
