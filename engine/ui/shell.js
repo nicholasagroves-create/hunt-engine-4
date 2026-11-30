@@ -1,3 +1,4 @@
+import {runInterfaceTour} from "./interface-tour.js";
 import {mountHtmlPacket} from "./html-packet.js";
 import {completeWithStory} from "../core/story-controller.js";
 import {mountCompass} from "./compass.js";
@@ -419,7 +420,16 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
       const waitClose=()=>{
        const img=[...d.querySelectorAll('img[alt="Character biography"]')].find(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden");
        if(img){setTimeout(waitClose,100);return;}
-       (async()=>{await sleep(500);await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));})();
+       (async()=>{await sleep(500);await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
+       const [x,y,X,Y]=a.nav[0],navBounds=n=>[x+(X-x)*n/5,y,x+(X-x)*(n+1)/5,Y];
+       runInterfaceTour({stage,width:887,height:1774,steps:[
+        {bounds:a.portraits[i][0],text:"Select a character’s portrait to explore their archive. Select it again to read their biography."},
+        {bounds:a.boxes[0],text:"Completed puzzles appear in the character archives. Select a badge to replay its puzzle."},
+        {bounds:navBounds(1),text:"Revisit discovered journal entries and follow the unfolding story."},
+        {bounds:navBounds(3),text:"Items and clues you acquire during your adventure are stored here."},
+        {bounds:navBounds(4),text:"Characters may send you messages to help guide your adventure. Check here when you receive one."},
+        {bounds:navBounds(2),text:"Discover new puzzles by scanning their QR codes or manually entering their discovery codes."}
+       ],onComplete:()=>window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"))});})();
       };
       setTimeout(waitClose,300);
      };
