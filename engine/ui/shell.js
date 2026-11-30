@@ -59,14 +59,12 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  function activationSound(){try{const ctx=activationAudio;if(!ctx)return;const t=ctx.currentTime;for(const [hz,delay,duration,type] of [[85,0,.12,"triangle"],[110,.12,.8,"sine"],[220,.18,.8,"sine"]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(hz,t+delay);o.frequency.exponentialRampToValueAtTime(hz*1.5,t+delay+duration);g.gain.setValueAtTime(.001,t+delay);g.gain.exponentialRampToValueAtTime(.09,t+delay+.03);g.gain.exponentialRampToValueAtTime(.001,t+delay+duration);o.connect(g);g.connect(ctx.destination);o.start(t+delay);o.stop(t+delay+duration);}}catch{}}
  function showDormantDawn(target){
   const layer=el("div");layer.style.cssText="position:fixed;inset:0;z-index:100001;background:#100c08;overflow:hidden";
-  const f=document.createElement("iframe");f.title="Dormant Dawn Protocol";f.style.cssText="width:100%;height:100%;border:0;visibility:hidden;pointer-events:none;filter:brightness(.42) saturate(.65)";
+  const f=document.createElement("img");f.alt="Dormant Dawn Protocol machine";f.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none";f.src="./games/lost-observatory/packets/skins/lost_observatory_DAWN_DORMANT_ROOM_FINAL.png";
   const note=document.createElement("img");note.src="./games/lost-observatory/packets/skins/lost_observatory_DAWN_DORMANT_NOTE_FINAL.png";note.alt="Clara: The machine remains dormant. All five sequence plates must be recovered before the Dawn Protocol can be activated.";note.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;pointer-events:none";
-  const exit=btn("Exit",()=>layer.remove());exit.setAttribute("aria-label","Exit to Archive");exit.style.cssText="position:absolute;right:1%;top:1%;width:20%;height:6%;opacity:0;z-index:3";
+  const exit=btn("Exit",()=>layer.remove());exit.setAttribute("aria-label","Exit to Archive");exit.style.cssText="position:absolute;right:1%;top:4.5%;width:20%;height:6%;opacity:0;z-index:3";
   const close=btn("Return to Archive",()=>layer.remove());close.style.cssText="position:absolute;left:21%;top:59%;width:58%;height:7%;opacity:0;display:none;z-index:3";
   const touch=btn("Examine dormant machine",()=>{note.style.display="block";close.style.display="block";touch.remove();note.animate([{opacity:0},{opacity:1}],{duration:350});});touch.style.cssText="position:absolute;inset:0;opacity:0;width:100%;height:100%;z-index:2";
   layer.append(f,note,touch,exit,close);wrapper.append(layer);
-  f.onload=()=>{try{const d=f.contentDocument,w=f.contentWindow;w.eval("show(2); supply([])");const stage=d.querySelector("main");for(const b of d.querySelectorAll("button:not(.card)"))b.style.visibility="hidden";for(const [top,height] of [[18.8,4.5],[80,12]]){const mask=d.createElement("div");mask.style.cssText="position:absolute;left:0;right:0;top:"+top+"%;height:"+height+"%;background:linear-gradient(90deg,#17110b,#24170d,#17110b);";stage.append(mask);}f.style.visibility="visible";}catch(e){console.error(e);}};
-  f.src=target.mechanicConfig.src;
  }
  let pendingArchiveReveal=null,pendingInventoryReveal=null,storyJournalFrame=null,storyPuzzleFade=false;
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
