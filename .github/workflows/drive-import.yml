@@ -26,18 +26,18 @@ jobs:
           from google.auth.transport.requests import AuthorizedSession
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
-          root=pathlib.Path('games/lost-observatory/packets/skins/archive-v1')
-          id='1JAYX8TTeRiaIcUK5DNzAy0BW6MffzS_u'
+          root=pathlib.Path('games/lost-observatory/packets/puzzles')
+          id='13bxFwsEEvJALdGYoKfOkzqCy7D2XZHpz'
           url='https://www.googleapis.com/drive/v3/files/'+id
           m=s.get(url,params={'fields':'name,size,md5Checksum,trashed'},timeout=60)
           m.raise_for_status()
           f=m.json()
-          assert f['name']=='lost_observatory_TRANSMISSION_READER_SKIN_FINAL.html' and not f.get('trashed')
+          assert f['name']=='01_records_room_PUZZLE_PACKET_SKIN_FINAL.html' and not f.get('trashed')
           r=s.get(url,params={'alt':'media'},timeout=180)
           r.raise_for_status()
           b=r.content
           assert len(b)==int(f['size']) and hashlib.md5(b).hexdigest()==f['md5Checksum']
-          (root.parent/'lost_observatory_TRANSMISSION_READER_SKIN_FINAL.html').write_bytes(b)
+          (root/'01_records_room_PUZZLE_PACKET_SKIN_FINAL.html').write_bytes(b)
           PY
       - name: Commit verified files
         run: |
