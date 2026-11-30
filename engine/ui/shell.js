@@ -119,7 +119,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     crop.append(art);panel.replaceChildren(crop,keep,leave);
     for(const [b,top] of [[keep,55],[leave,74]]){b.style.cssText="position:absolute;left:26%;width:65%;top:"+top+"%;height:15%;margin:0;opacity:0;cursor:pointer";}panel.style.visibility="visible";keep.focus();
    };
-   if(art.complete&&art.naturalWidth)showArt();else{art.onload=showArt;art.onerror=()=>{panel.style.visibility="visible";};}
+   if(art.complete&&art.naturalWidth)showArt();else{art.onload=showArt;art.onerror=()=>{shade.remove();console.error("Exit parchment unavailable");};}
   }
  }
  const remember=()=>{
