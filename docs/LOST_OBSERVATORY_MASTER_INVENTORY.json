@@ -54,10 +54,16 @@
     },
     {
       "name": "06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html",
-      "driveId": "1_-vk7yCGHyuxrPakODzmLxuIbYWRvx78",
+      "driveId": "1mY-4Aq0aLyWF7khtK4iQeLEyoUxzt4fM",
       "repositoryPaths": [
         "games/lost-observatory/packets/puzzles/06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html"
-      ]
+      ],
+      "status": {
+        "art": "approved",
+        "drive": "saved",
+        "mobile": "user accepted standalone V5",
+        "integration": "pending"
+      }
     },
     {
       "name": "01_light_INVENTORY_PACKET_FINAL.json",
