@@ -79,6 +79,16 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   persist(s=>{if(!s.story.openedChains.includes(chain.id))s.story.openedChains.push(chain.id);s.story.activeChainId=chain.id;for(const id of chain.openingEntries||[])if(!s.journals.unlocked.includes(id))s.journals.unlocked.push(id);});
   showStoryJournals(chain.openingEntries||[],render);
  }
+ const readMessages=new Set();
+ const unreadCount=s=>s.transmissions.active.filter(x=>!readMessages.has(typeof x==="string"?x:x.id||x.transmissionId)).length;
+ function confirmPuzzleExit(){
+  if(wrapper.querySelector("[data-exit-confirm]"))return;
+  const shade=el("div");shade.dataset.exitConfirm="true";shade.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000a;display:grid;place-items:center;padding:24px";
+  const panel=el("section");panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.style.cssText="width:min(100%,420px);padding:24px;color:#40250e;background:#e6c18b;border:4px double #9d6a2d;border-radius:10px;box-shadow:0 8px 35px #000;font-family:Georgia,serif;text-align:center";
+  panel.append(el("h2","","Leave this puzzle?"),el("p","","Your unfinished attempt will reset. You may return to this puzzle later."));
+  const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
+  for(const b of [keep,leave]){b.style.cssText="display:block;width:100%;margin-top:12px;padding:14px 8px;border:3px double #cda65e;border-radius:7px;background:#173c30;color:#ffe1a0;font:bold 15px Georgia,serif";panel.append(b);}leave.style.background="#674326";shade.append(panel);wrapper.append(shade);keep.focus();
+ }
  const remember=()=>{
   persist(s=>{s.navigation.lastMeaningfulScreen=screen;s.navigation.archiveTab=tab||null;s.navigation.archiveItemId=selected;s.navigation.archiveScroll=scrolls;});
  };
@@ -356,7 +366,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   if(puzzle){
    const full=el("main","puzzle-screen");
    const top=el("header","puzzle-header");
-   top.append(btn("✕ Exit",()=>{puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;render();},"exit-button"),el("span","puzzle-label",activePuzzle?.title||"Puzzle"));
+   top.append(btn("✕ Exit",()=>confirmPuzzleExit(),"exit-button"),el("span","puzzle-label",activePuzzle?.title||"Puzzle"));
    full.append(top);
    const inner=el("section","puzzle-placeholder");
    inner.append(el("h1","",activePuzzle?.title||"Puzzle workspace"));
@@ -377,7 +387,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      if(immersive){const finish=()=>{if(target.id==="dawn-protocol")endingStage=1;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();};if(completedChain&&target.id!=="dawn-protocol")showStoryJournals(completedChain.closingEntries||[],finish);else finish();return;}
      top.append(btn("Continue",()=>{if(tutorialStep){if(!tutorialPreview)persist(s=>{if(!s.onboarding.completedScreens.includes(tutorialStep.id))s.onboarding.completedScreens.push(tutorialStep.id);s.onboarding.tutorialCompleted=true;});if(tutorialPreview&&replayOpening)replayIndex++;tutorialStep=null;tutorialPreview=false;}if(target.id==="dawn-protocol")endingStage=0;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="archive";tab="characters";detail=null;remember();render();},"primary-button"));
     }});
-    if(immersive){packetFrame.style.cssText="width:100%;height:100dvh;border:0;display:block";packetFrame.addEventListener("load",()=>{const d=packetFrame.contentDocument;for(const button of d.querySelectorAll("button")){if(/exit/i.test(button.textContent+" "+button.id+" "+button.getAttribute("aria-label"))){button.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(!confirm("Leave this puzzle? Unfinished attempts will reset."))return;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;screen="scan";render();};}}});}
+    if(immersive){packetFrame.style.cssText="width:100%;height:100dvh;border:0;display:block";packetFrame.addEventListener("load",()=>{const d=packetFrame.contentDocument;for(const button of d.querySelectorAll("button")){if(/exit/i.test(button.textContent+" "+button.id+" "+button.getAttribute("aria-label"))){button.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();confirmPuzzleExit();};}}});}
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
     mountCompass(inner,{puzzle:activePuzzle,onSubmit:()=>{const result=puzzleController.submit();if(result.status==="completed"){ensureTutorialShelf();render();}}});
@@ -394,7 +404,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"&&!(["records-room","observation-dome","private-laboratory","radio-room","circuit-chamber","dawn-protocol"].includes(activePuzzle?.id)&&!puzzleController?.completed)){
     const bottom=el("nav","bottom-nav");bottom.style.cssText="position:relative;flex:none;display:flex;min-height:56px";
     for(const [id,label] of [["archive","Archive"],["journal","Journal"],["scan","Scan"],["inventory","Inventory"],["transmissions","Messages"]]){
-     bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){if(!window.confirm("Leave this puzzle? Unfinished attempts will reset."))return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
+     bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){confirmPuzzleExit();return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
     }full.append(bottom);
    }
    wrapper.append(full);return;
@@ -424,7 +434,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      w.hit([75,1305,812,1420],"Dawn Protocol",()=>{const target=content.puzzles.find(p=>p.id==="dawn-protocol");if(!target)return;activePuzzle=target;puzzleReplay=s.finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;beginStoryPuzzle()},count===6?"powered":"");
      w.art(a.nav[0],a.nav[1]);const [x,y,X,Y]=a.nav[0];
      ["archive","journal","scan","inventory","transmissions"].forEach((id,i)=>w.hit([x+(X-x)*i/5,y,x+(X-x)*(i+1)/5,Y],id,()=>switchScreen(id),i===0?"selected":""));
-     if(s.transmissions.active.length){const c=d.createElement("span");c.id="count";c.textContent=s.transmissions.active.length;c.style.left="91%";c.style.top=y/1774*100+"%";stage.append(c)}
+     if(unreadCount(s)){const c=d.createElement("span");c.id="count";c.textContent=unreadCount(s);c.style.left="91%";c.style.top=y/1774*100+"%";stage.append(c)}
     };draw();revealSkin(frame);
     if(pendingArchiveReveal){
      const pending=pendingArchiveReveal;
@@ -468,7 +478,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
         {bounds:navBounds(3),text:"Items and clues you acquire during your adventure are stored here."},
         {bounds:navBounds(4),text:"Characters may send you messages to help guide your adventure. Check here when you receive one."},
         {bounds:navBounds(2),text:"Discover new puzzles by scanning their QR codes or manually entering their discovery codes."}
-       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{const guide=content.transmissions.find(t=>t.id==="transmission-observatory-guide");if(!guide)return;if(store.read().transmissions.active.some(x=>(typeof x==="string"?x:x.id||x.transmissionId)===guide.id))return;if(!persist(s=>s.transmissions.active.push(guide.id)))return;try{if(notificationAudio){const ctx=notificationAudio,t=ctx.currentTime;[659.25,880].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.13;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.13,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.32);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.34);});}}catch{}if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=store.read().transmissions.active.length;badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.append(badge);badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})();
+       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{const guide=content.transmissions.find(t=>t.id==="transmission-observatory-guide");if(!guide)return;if(store.read().transmissions.active.some(x=>(typeof x==="string"?x:x.id||x.transmissionId)===guide.id))return;if(!persist(s=>s.transmissions.active.push(guide.id)))return;try{if(notificationAudio){const ctx=notificationAudio,t=ctx.currentTime;[659.25,880].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.13;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.13,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.32);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.34);});}}catch{}if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=unreadCount(store.read());badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.append(badge);badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})();
       };
       setTimeout(waitClose,300);
      };
@@ -489,8 +499,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     const completed=new URLSearchParams(location.search).get("review")==="completed";
     d.querySelector(".review")?.remove();
     if(typeof w.setJournalState!=="function"){revealSkin(frame);return;}
-    w.setJournalState({unlockedCount:completed?18:unlocked.length+1,selectedIndex:0,messageCount:s.transmissions.active.length});
-    if(s.transmissions.active.length){const c=d.createElement("span");c.textContent=s.transmissions.active.length;c.style.cssText="position:absolute;right:2%;top:0;background:#a52820;color:white;border:1px solid #e9c38b;border-radius:50%;padding:.2em .45em;pointer-events:none";d.querySelector("nav").append(c);}
+    w.setJournalState({unlockedCount:completed?18:unlocked.length+1,selectedIndex:0,messageCount:unreadCount(s)});
+    if(unreadCount(s)){const c=d.createElement("span");c.textContent=unreadCount(s);c.style.cssText="position:absolute;right:2%;top:0;background:#a52820;color:white;border:1px solid #e9c38b;border-radius:50%;padding:.2em .45em;pointer-events:none";d.querySelector("nav").append(c);}
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
      if(e.data?.type==="journal:navigate"){const id=e.data.screen==="messages"?"transmissions":e.data.screen;if(["archive","scan","inventory","transmissions"].includes(id))switchScreen(id);}
      if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(i===17){prepareClosing();closingBack=()=>{disposeClosing();};closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();return;}const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=i===0?"./games/lost-observatory/packets/cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html":j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){if(i===0){reader.src=new URL(src,location.href).href;modal.classList.add("open");return;}
@@ -534,12 +544,13 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     const state=store.read();
     const active=new Set((state.transmissions.active||[]).map(x=>typeof x==="string"?x:x.id||x.transmissionId));
     const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.id!=="transmission-observatory-guide"&&t.presentation?.persistent&&state.onboarding.completed).map(t=>{
-     const c=content.characters.find(c=>c.id===(t.sender?.characterId||t.sender)),known=state.finale.completed||(state.characters.revealed||[]).includes(t.sender?.characterId||t.sender)||(state.characters.completed||[]).includes(t.sender);
+     const c=content.characters.find(c=>c.id===(t.sender?.characterId||t.sender)),known=state.finale.completed||(state.characters.revealed||[]).includes(t.sender?.characterId||t.sender)||(state.characters.completed||[]).includes(t.sender?.characterId||t.sender);
      const body=(t.contentBlocks||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n\n");
-     return {id:t.id,sender:(known||t.id==="transmission-observatory-guide")?c?.name||"Arthur Bell":"Unknown",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:(known||t.id==="transmission-observatory-guide")&&(c?.completedPortrait||c?.portrait)?new URL(c.completedPortrait||c.portrait,location.href).href:undefined,unread:active.has(t.id),guide:t.id==="transmission-observatory-guide"};
+     return {id:t.id,sender:known?c?.name||"Unknown":"Unknown",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait,unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id==="transmission-observatory-guide"};
     });
     w.closeMessage?.();
     w.renderMessages(items);
+    d.addEventListener("click",e=>{const target=e.target;const item=items.find(m=>m.unread&&[...function*(n){while(n&&n!==d.body){yield n;n=n.parentElement;}}(target)].some(n=>n.textContent.includes(m.title)&&n.textContent.includes(m.preview.slice(0,25))));if(!item)return;readMessages.add(item.id);item.unread=false;requestAnimationFrame(()=>{for(const n of d.querySelectorAll("span,div,small"))if(n.childElementCount===0&&n.textContent.trim()==="NEW")n.style.display="none";});},{capture:true});
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id==="transmissions"){w.closeMessage();return;}switchScreen(id);};if(i===4){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.style.borderRadius="5%";button.setAttribute("aria-current","page");}});
     revealSkin(frame);
    });return;
