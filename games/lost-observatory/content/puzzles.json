@@ -7,7 +7,7 @@
     "advancesStory": true,
     "rewards": [],
     "mechanicConfig": {
-      "src": "./games/lost-observatory/packets/puzzles/00_PROLOGUE_DOOR_USER_LOCK_SOUND_CANDIDATE.html",
+      "src": "./games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html",
       "requiredJournalId": "journal-001"
     }
   },
