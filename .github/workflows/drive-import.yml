@@ -27,7 +27,7 @@ jobs:
           creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'], strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly'])
           s=AuthorizedSession(creds)
           entries=json.loads(pathlib.Path('docs/LOST_OBSERVATORY_MASTER_INVENTORY.json').read_text())['entries']
-          names={'00_observatory_entrance_PUZZLE_PACKET_FINAL.html'}
+          names={'00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3'}
           for f in entries:
               if f['name'] not in names: continue
               url='https://www.googleapis.com/drive/v3/files/'+f['driveId']
