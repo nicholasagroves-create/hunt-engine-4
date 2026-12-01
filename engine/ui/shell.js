@@ -723,24 +723,19 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
 
 export function installPuzzleInstructions(frame,id){
  const d=frame.contentDocument,w=frame.contentWindow;if(!d||d.getElementById("hunt-instructions"))return;
- const visible=e=>e&&e.getClientRects().length>0&&w.getComputedStyle(e).visibility!=="hidden";
- const findExit=()=>[...d.querySelectorAll("button")].find(e=>visible(e)&&(/exit/i.test(e.textContent+" "+e.id+" "+e.getAttribute("aria-label"))||e.classList.contains("exit")));
- const open=d.createElement("button");open.id="hunt-instructions";open.textContent="INSTRUCTIONS";open.setAttribute("aria-label","Instructions");
- const nav="position:fixed;z-index:2147483000;top:8px;left:8px;border:2px solid #d8aa60;border-radius:7px;background:linear-gradient(#263c29,#081b13);box-shadow:inset 0 0 0 2px #503418,0 0 5px #e6ae55;color:#ffe1a0;font:bold 13px Georgia;padding:8px 12px;cursor:pointer;";
- open.style.cssText=nav;
- const overlay=d.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:2147483001;background:#101819;display:none;";
- const close=d.createElement("button");close.textContent="RETURN TO PUZZLE";close.style.cssText=nav+"z-index:2147483002;top:auto;bottom:8px;left:50%;transform:translateX(-50%);";
- let preview=null;const dismiss=()=>{overlay.style.display="none";preview?.remove();preview=null;open.focus();};close.onclick=dismiss;
- open.onclick=()=>{
-  if(preview)return;
-  preview=d.createElement("iframe");preview.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;display:block";preview.src=frame.src;
-  preview.addEventListener("load",()=>{const pd=preview?.contentDocument;if(!pd)return;
-   for(const a of pd.querySelectorAll("audio,video")){a.muted=true;a.pause();}
-   if(id==="observatory-entrance"){const letter=[...pd.querySelectorAll("button")].find(e=>/examine.*letter/i.test(e.textContent+" "+e.getAttribute("aria-label")));letter?.click();}
-   pd.addEventListener("click",e=>{const button=e.target.closest("button,a,[role=button]");if(!button)return;e.preventDefault();e.stopImmediatePropagation();dismiss();},true);
-  },{once:true});overlay.prepend(preview);overlay.style.display="block";
- };
- d.body.append(open,overlay);overlay.append(close);
- const sync=()=>{const exit=findExit();const hide=id!=="observatory-entrance"&&!exit;if(open.hidden!==hide)open.hidden=hide;};
+ const visible=e=>!!e&&e.getClientRects().length>0&&w.getComputedStyle(e).visibility!=="hidden";
+ const tutorial=id==="observatory-entrance",dawn=id==="dawn-protocol"||id==="dawn-protocol-finale",circuit=id==="circuit-chamber";
+ const intro=d.querySelector("#instructions,#instructionStage,#packetIntro,#intro"),game=d.querySelector("#game"),begin=d.querySelector("#begin,#beginPuzzle,#enterLab");
+ const open=d.createElement("button");open.id="hunt-instructions";open.setAttribute("aria-label","Instructions");open.textContent="Instructions";
+ open.style.cssText="position:absolute;left:2%;top:1.5%;width:23%;height:4.5%;z-index:1000;border:0;padding:0;color:transparent;background:transparent url("+new URL("../games/lost-observatory/packets/skins/instructions-button.svg",location.href).href+") center/100% 100% no-repeat";
+ open.style.backgroundImage="url("+new URL("./games/lost-observatory/packets/skins/instructions-button.svg",location.href).href+")";
+ const stage=tutorial?d.querySelector("#stage"):circuit?d.querySelector("#screen"):dawn?d.querySelector("#stage"):game;
+ if(!stage)return;stage.append(open);
+ let reviewing=false;
+ const resume=e=>{if(!reviewing)return;e.preventDefault();e.stopImmediatePropagation();reviewing=false;if(circuit)w.eval("page('game')");else if(dawn)w.eval("show(2)");else{intro.hidden=true;game.hidden=false;}sync();};
+ if(begin)begin.addEventListener("click",resume,true);
+ if(dawn)d.querySelector(".next")?.addEventListener("click",e=>{if(reviewing&&w.eval("page")===1)resume(e);},true);
+ open.onclick=()=>{if(tutorial){d.querySelector("#openHint")?.click();return;}reviewing=true;if(circuit)w.eval("page('intro')");else if(dawn)w.eval("show(0)");else if(intro&&game){game.hidden=true;intro.hidden=false;}sync();};
+ function sync(){let show=false;if(tutorial)show=visible(d.querySelector("#unlock"))&&!visible(d.querySelector("#letter"))&&!visible(d.querySelector("#hint"))&&!visible(d.querySelector("#success"));else if(circuit)show=visible(d.querySelector("#board"))&&!reviewing;else if(dawn)show=visible(d.querySelector(".slots"))&&!reviewing;else show=visible(game)&&!reviewing;if(open.hidden===show)open.hidden=!show;}
  new w.MutationObserver(sync).observe(d.body,{subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});sync();
 }
