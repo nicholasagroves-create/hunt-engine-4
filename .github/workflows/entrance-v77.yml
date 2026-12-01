@@ -1,0 +1,49 @@
+name: Import approved V77 entrance
+on:
+  push:
+    branches: [dev/lost-observatory-integration]
+    paths: ['.github/workflows/entrance-v77.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install google-auth requests
+      - name: Import and validate exact approved packet
+        env:
+          GOOGLE_DRIVE_CREDENTIALS: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import os,json,hashlib,pathlib,re
+          from google.oauth2.service_account import Credentials
+          from google.auth.transport.requests import AuthorizedSession
+          s=AuthorizedSession(Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'],strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly']))
+          r=s.get('https://www.googleapis.com/drive/v3/files/1IEU_9HdAvXrSmaj0It2zvBFQKom8Iw9b',params={'alt':'media'},timeout=180)
+          r.raise_for_status()
+          assert hashlib.md5(r.content).hexdigest()=='1beb33e636f34d58c33b16414beb4334'
+          p=pathlib.Path('games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html')
+          p.write_bytes(r.content)
+          for i,script in enumerate(re.findall(r'<script[^>]*>(.*?)</script>',p.read_text(),re.S)):
+              pathlib.Path('/tmp/entrance-'+str(i)+'.js').write_text(script)
+          for name in ['engine/main.js','engine/ui/shell.js']:
+              p=pathlib.Path(name); t=p.read_text()
+              pattern=r'd.body.style.backgroundImage=(?:tutorial|packetFrame).contentWindow.getComputedStyle\(stage\).backgroundImage;'
+              t,n=re.subn(pattern,'d.body.style.backgroundImage="none";',t)
+              assert n==1,(name,n)
+              p.write_text(t)
+          p=pathlib.Path('service-worker.js');t=p.read_text();assert 'v75-recovery' in t;p.write_text(t.replace('v75-recovery','v77-entrance-final'))
+          PY
+          for f in /tmp/entrance-*.js engine/main.js engine/ui/shell.js service-worker.js; do node --check "$f"; done
+      - name: Commit approved entrance
+        run: |
+          git config user.name 'hunt-import[bot]'
+          git config user.email 'hunt-import[bot]@users.noreply.github.com'
+          git add games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html engine/main.js engine/ui/shell.js service-worker.js
+          git commit -m 'V77 approved entrance artwork and remove duplicate background'
+          git push origin HEAD:dev/lost-observatory-integration
