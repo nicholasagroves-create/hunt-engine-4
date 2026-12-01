@@ -66,3 +66,5 @@ jobs:
             git commit -m 'Integrate approved Hunt audio draft V3'
             git push origin HEAD:dev/lost-observatory-integration
           fi
+
+# Retry after granting the Drive service account read access.
