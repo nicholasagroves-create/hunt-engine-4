@@ -102,7 +102,7 @@ try{
    const before=d.querySelector("#success")?.className;
    const result=original?.call(this,event);
    if(tutorial.contentWindow.eval("completed")&&!entranceStarted&&entranceAudio.paused){
-    entranceAudio.currentTime=0;entranceAudio.play().catch(console.warn);
+    entranceAudio.currentTime=0;entranceAudio.volume=.8;entranceAudio.play().catch(console.warn);
    }
    return result;
   };}
