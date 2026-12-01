@@ -46,10 +46,10 @@ try{
   setTimeout(()=>{
    root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true,sharedAudio});
    const wait=setInterval(()=>{
-    const f=root.querySelector("iframe");const d=f?.contentDocument;
-    if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
-    const imgs=[...d.querySelectorAll("#stage img")];if(performance.now()-fadeStarted<1800&&(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth)))return;
-    clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 550ms ease";curtain.style.opacity="0";setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},600);},Math.max(0,350-(performance.now()-fadeStarted)));
+    const f=root.querySelector("iframe");
+    if(f?.dataset.readySkin!=="true"&&performance.now()-fadeStarted<5000)return;
+    clearInterval(wait);curtain.style.transition="opacity 550ms ease";curtain.style.opacity="0";
+    setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},600);
    },80);
   },100);
  }
@@ -137,7 +137,7 @@ try{
    play=[...d.querySelectorAll("button,input,[role=button],a")].find(b=>/play\s+opening/i.test((b.textContent||b.value||"").trim()));
    if(play){button.textContent="Begin Adventure";button.disabled=false;}
    else if(++tries<100)setTimeout(find,100);
-   else {button.textContent="Unable to load opening";}
+   else {button.textContent="Retry opening";button.disabled=false;button.onclick=()=>location.reload();}
   };
   find();
  });
