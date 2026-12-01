@@ -51,7 +51,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  const scrolls={...(save.navigation.archiveScroll||{})};
  let screenScroll=0;
  const wrapper=el("div","app-shell");
- const audio=game.id==="lost-observatory"?(sharedAudio||createAudioController()):null;
+ const audio=game.id==="lost-observatory"?(sharedAudio||createAudioController(new URL('../../games/'+game.id+'/audio/',import.meta.url))):null;
  const roomMap={"observatory-entrance":"entrance","records-room":"records","observation-dome":"dome","private-laboratory":"laboratory","radio-room":"radio","circuit-chamber":"circuit","dawn-protocol":"dawn"};
  const audioControls=audio?mountAudioControls(audio):null;
  if(audio){document.addEventListener("load",e=>{if(e.target instanceof HTMLIFrameElement)bindAudioFrame(e.target,audio)},true);}
