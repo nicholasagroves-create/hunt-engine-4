@@ -1,0 +1,21 @@
+name: Restore protected V75 baseline
+on:
+  push:
+    branches: [dev/lost-observatory-integration]
+    paths: ['.github/workflows/restore-v75.yml']
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git restore --source=b8deb9b6517735a0cccc9b1437513faaed69badc -- engine/main.js engine/ui/shell.js service-worker.js games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html
+          git config user.name 'hunt-import[bot]'
+          git config user.email 'hunt-import[bot]@users.noreply.github.com'
+          git add engine/main.js engine/ui/shell.js service-worker.js games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html
+          git commit -m 'Restore exact V75 runtime before isolated asset production'
+          git push origin HEAD:dev/lost-observatory-integration
