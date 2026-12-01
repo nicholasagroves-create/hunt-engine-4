@@ -139,7 +139,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  function stopScanner(){if(scannerSession){scannerSession.stop();scannerSession=null;}scanning=false;}
  function switchScreen(id){
   if(id==="transmissions")for(const x of store.read().transmissions.active)notificationSeen.add(typeof x==="string"?x:x.id||x.transmissionId);
-  audio?.uiEffect(({archive:"01",journal:"17",scan:"02",inventory:"20",transmissions:"15"})[id]||"01");
+  audio?.uiEffect(({archive:"01",journal:"17",scan:"02",inventory:"20",transmissions:"messageNav"})[id]||"01");
   if(puzzle||onboarding)return;
   stopScanner();manual=false;scanMessage="";
   if(screen==="archive")captureScroll();
@@ -499,8 +499,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
       const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       const glow=async(b,change,ms=1500)=>{const g=d.createElement("div");g.style.cssText="position:absolute;z-index:999;pointer-events:none;background:#ffe2a0;box-shadow:0 0 20px #ffd78a;border-radius:8px;left:"+b[0]/887*100+"%;top:"+b[1]/1774*100+"%;width:"+(b[2]-b[0])/887*100+"%;height:"+(b[3]-b[1])/1774*100+"%";stage.append(g);await g.animate([{opacity:0},{opacity:.9}],{duration:ms/2,fill:"forwards"}).finished;change?.();stage.append(g);await g.animate([{opacity:.9},{opacity:0}],{duration:ms/2,fill:"forwards"}).finished;g.remove();};
       stage.style.pointerEvents="none";await sleep(1000);
-      if(pending.newPortrait){audio?.effect("21");await new Promise(r=>setTimeout(r,150));await glow(a.portraits[i][0],()=>{pending.newPortrait=false;chosen=pending.id;draw();});await sleep(1500);await glow(a.portraits[i][0],null,300);w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');stage.style.pointerEvents="";await sleep(300);while([...d.querySelectorAll('img[alt="Character biography"]')].some(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden"))await sleep(100);stage.style.pointerEvents="none";}
-      chosen=pending.id;persist(s=>{s.navigation.lastViewedCharacterId=pending.id;});draw();await sleep(500);const index=store.read().characters.tiles.filter(t=>t.characterId===pending.id).findIndex(t=>t.puzzleId===pending.puzzleId);if(a.boxes[index]){audio?.effect("21");await new Promise(r=>setTimeout(r,150));await glow(a.boxes[index],()=>{pendingArchiveReveal=null;draw();});}else{pendingArchiveReveal=null;draw();}if(dawnActivationPending){await sleep(2000);dawnActivationPending=false;draw();const flash=d.createElement("div");flash.style.cssText="position:absolute;pointer-events:none;z-index:999;left:"+75/887*100+"%;top:"+1305/1774*100+"%;width:"+737/887*100+"%;height:"+115/1774*100+"%;border-radius:10px;background:#ffe3a0;mix-blend-mode:screen;box-shadow:0 0 28px 9px #ffc65c;opacity:0";stage.append(flash);activationSound();flash.animate([{opacity:.95,offset:0},{opacity:.18,offset:.18},{opacity:.75,offset:.38},{opacity:.15,offset:.57},{opacity:.55,offset:.75},{opacity:0,offset:1}],{duration:2600,fill:"forwards"}).finished.then(()=>flash.remove());}stage.style.pointerEvents="";
+      if(pending.newPortrait){audio?.effect("21");await new Promise(r=>setTimeout(r,550));await glow(a.portraits[i][0],()=>{pending.newPortrait=false;chosen=pending.id;draw();});await sleep(1500);await glow(a.portraits[i][0],null,300);w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');stage.style.pointerEvents="";await sleep(300);while([...d.querySelectorAll('img[alt="Character biography"]')].some(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden"))await sleep(100);stage.style.pointerEvents="none";}
+      chosen=pending.id;persist(s=>{s.navigation.lastViewedCharacterId=pending.id;});draw();await sleep(500);const index=store.read().characters.tiles.filter(t=>t.characterId===pending.id).findIndex(t=>t.puzzleId===pending.puzzleId);if(a.boxes[index]){audio?.effect("21");await new Promise(r=>setTimeout(r,550));await glow(a.boxes[index],()=>{pendingArchiveReveal=null;draw();});}else{pendingArchiveReveal=null;draw();}if(dawnActivationPending){await sleep(2000);dawnActivationPending=false;draw();const flash=d.createElement("div");flash.style.cssText="position:absolute;pointer-events:none;z-index:999;left:"+75/887*100+"%;top:"+1305/1774*100+"%;width:"+737/887*100+"%;height:"+115/1774*100+"%;border-radius:10px;background:#ffe3a0;mix-blend-mode:screen;box-shadow:0 0 28px 9px #ffc65c;opacity:0";stage.append(flash);activationSound();flash.animate([{opacity:.95,offset:0},{opacity:.18,offset:.18},{opacity:.75,offset:.38},{opacity:.15,offset:.57},{opacity:.55,offset:.75},{opacity:0,offset:1}],{duration:2600,fill:"forwards"}).finished.then(()=>flash.remove());}stage.style.pointerEvents="";
      })().catch(e=>{console.error(e);pendingArchiveReveal=null;draw();d.querySelector("#stage").style.pointerEvents="";});
     }
     if(initialArchiveRevealPending){
@@ -518,14 +518,14 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
       if(i<0)return;
       const stage=d.querySelector("#stage");stage.style.pointerEvents="none";
       await sleep(1000);chosen=id;
-      audio?.effect("21");await new Promise(r=>setTimeout(r,150));await flash(a.portraits[i][0],1500,.9,()=>{revealPhase=1;draw();});
+      audio?.effect("21");await new Promise(r=>setTimeout(r,550));await flash(a.portraits[i][0],1500,.9,()=>{revealPhase=1;draw();});
       await sleep(1500);await flash(a.portraits[i][0],300,.7);
       w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');
       stage.style.pointerEvents="";
       const waitClose=()=>{
        const img=[...d.querySelectorAll('img[alt="Character biography"]')].find(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden");
        if(img){setTimeout(waitClose,100);return;}
-       (async()=>{await sleep(500);audio?.effect("21");await new Promise(r=>setTimeout(r,150));await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
+       (async()=>{await sleep(500);audio?.effect("21");await new Promise(r=>setTimeout(r,550));await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
        const [x,y,X,Y]=a.nav[0],navBounds=n=>[x+(X-x)*n/5,y,x+(X-x)*(n+1)/5,Y];
        let notificationAudio;stage.addEventListener("click",()=>{try{notificationAudio=new (window.AudioContext||window.webkitAudioContext)();notificationAudio.resume().catch(()=>{});}catch{}},{capture:true,once:true});
        runInterfaceTour({stage,width:887,height:1774,steps:[
@@ -582,7 +582,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id!=="scan")switchScreen(id);};if(i===2){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.setAttribute("aria-current","page");}});
     input.inputMode="text";input.pattern="[A-Za-z0-9]{5}";input.placeholder="00000";const cleanInput=input.cloneNode(true);input.replaceWith(cleanInput);cleanInput.addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);});
     status.style.cssText="position:absolute;left:8%;right:8%;top:39%;text-align:center;font-size:clamp(11px,3.2vw,17px);background:#24150d;color:#f8dfa0;padding:4px;z-index:3";const setStatus=message=>{status.textContent=message;status.style.display=message?"block":"none";if(message){status.style.top="32%";status.style.minHeight="24%";} };setStatus(scanMessage||"");
-    form.onsubmit=e=>{e.preventDefault();if(cleanInput.reportValidity()){stopScanner();handleDiscovery(cleanInput.value);}};
+    form.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>audio?.uiEffect("12")));form.onsubmit=e=>{e.preventDefault();if(cleanInput.reportValidity()){stopScanner();handleDiscovery(cleanInput.value);}};
     camera.onclick=async()=>{audio?.uiEffect("12");stopScanner();camera.disabled=true;setStatus("Starting camera…");const session=openCameraScanner(video,{onCode:raw=>{camera.hidden=false;handleDiscovery(raw);},onError:message=>{camera.hidden=false;setStatus(message);}});scannerSession=session;try{await session.start();if(scannerSession===session){camera.hidden=true;setStatus("");}}catch(e){setStatus(e.message);camera.hidden=false;}finally{camera.disabled=false;}};
     revealSkin(frame);
    });return;
@@ -611,7 +611,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      return {id:t.id,sender:known?c?.name||"Undiscovered":"Undiscovered",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:archivePortraits?.[["character-vale","character-clara","character-bell"].indexOf(c?.id)]?.[known?1:0]||(known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait),unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id==="transmission-observatory-guide"};
     });
     w.closeMessage?.();
-    d.addEventListener("click",e=>{const b=e.target.closest("button,[role=button]");if(b&&!b.closest("nav,.nav")&&!/close|exit|dismiss|back|cancel|messages|script|print|readable/i.test((b.getAttribute("aria-label")||"")+" "+b.textContent))audio?.uiEffect("17");},true);
+    d.addEventListener("click",e=>{const b=e.target.closest("button,[role=button]");if(b&&!b.closest("nav,.nav")&&!/close|exit|dismiss|back|cancel|messages|script|print|readable|letter/i.test((b.getAttribute("aria-label")||"")+" "+b.textContent))audio?.uiEffect("17");},true);
     w.renderMessages(items);
     // Fit the longer undiscovered caption within the existing photo mount.
     const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".60em";n.style.whiteSpace="nowrap";n.style.textAlign="center";n.style.letterSpacing="0";n.style.boxSizing="border-box";n.style.paddingInline="5%";}}};
