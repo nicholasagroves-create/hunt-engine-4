@@ -4,7 +4,7 @@ import {loadAdventure} from "./core/content.js";
 import {createCompletedReviewStore} from "./core/review-store.js";
 import {createSaveStore} from "./core/state.js";
 import {completeWithStory} from "./core/story-controller.js";
-import {mountShell} from "./ui/shell.js";
+import {mountShell,installPuzzleInstructions} from "./ui/shell.js";
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
@@ -96,6 +96,7 @@ try{
    d.body.style.backgroundImage=tutorial.contentWindow.getComputedStyle(stage).backgroundImage;
    d.body.style.minHeight="100dvh";
   }
+  installPuzzleInstructions(tutorial,"observatory-entrance");
   const dial=d.querySelector("#dial");if(dial){const original=dial.onpointermove;dial.onpointerdown&&dial.addEventListener("pointerdown",()=>sharedAudio.unlock());dial.onpointermove=function(e){const before=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");const result=original?.call(this,e);const after=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");for(let i=0;i<Math.abs(after-before);i++)sharedAudio.effect("dialTick");return result;};}
   const unlock=d.querySelector("#unlock");
   if(unlock){const original=unlock.onclick;unlock.onclick=function(event){
@@ -125,6 +126,7 @@ try{
  frame.addEventListener("load",()=>{
   const d=frame.contentDocument;
   if(!d||d.URL==="about:blank")return;
+  frame.contentWindow.eval(`{let titleIdleTimer=null,titleFadeTimer=null;const oldFinish=finish;finish=function(){oldFinish();clearTimeout(titleIdleTimer);clearInterval(titleFadeTimer);titleIdleTimer=setTimeout(()=>{if(mode!=="title")return;const v=titleLoop.volume,start=performance.now();titleFadeTimer=setInterval(()=>{if(mode!=="title"){clearInterval(titleFadeTimer);return;}const p=Math.min(1,(performance.now()-start)/3000);titleLoop.volume=v*(1-p);if(p===1){titleLoop.pause();clearInterval(titleFadeTimer);}},50);},90000);};}`);
   d.addEventListener("click",event=>{
    const target=event.target.closest("button,input,[role=button],a");
    if(target&&/^begin adventure$/i.test((target.textContent||target.value||"").trim())){
