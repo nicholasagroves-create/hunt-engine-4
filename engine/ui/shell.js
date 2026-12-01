@@ -723,22 +723,24 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
 
 export function installPuzzleInstructions(frame,id){
  const d=frame.contentDocument,w=frame.contentWindow;if(!d||d.getElementById("hunt-instructions"))return;
- const configs={"records-room":["#instructionStage","#beginPuzzle"],"observation-dome":["#instructionStage","#beginPuzzle"],"private-laboratory":["#packetIntro","#enterLab"],"radio-room":["#intro","#begin"],"circuit-chamber":["#screen","#begin"],"dawn-protocol-finale":["main",".next"],"dawn-protocol":["main",".next"],"observatory-entrance":["#hint","#closeHint"]};
- const config=configs[id];if(!config)return;
- const source=d.querySelector(config[0]),begin=d.querySelector(config[1]);if(!source||!begin)return;
- const copy=source.cloneNode(true);copy.removeAttribute("id");copy.hidden=false;copy.classList.remove("hidden");copy.style.backgroundImage=w.getComputedStyle(source).backgroundImage;
- const overlay=d.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:2147483001;background:#101819;display:none;overflow:auto";
- copy.style.cssText+=";position:absolute;inset:0;width:100%;height:100%;max-height:none;transform:none;margin:0;";overlay.append(copy);
- for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
- for(const e of copy.querySelectorAll("button")){e.removeAttribute("onclick");e.disabled=true;e.style.pointerEvents="none";}
- const close=d.createElement("button"),open=d.createElement("button");
- const nav="position:fixed;z-index:2147483000;top:max(8px,env(safe-area-inset-top));border:1px solid #cda65e;border-radius:5px;background:#17251fee;color:#ffe1a0;font:bold 13px Georgia;padding:8px 12px;cursor:pointer;";
- open.id="hunt-instructions";open.textContent="Instructions";open.style.cssText=nav+"left:50%;transform:translateX(-50%);";
- close.textContent="Return to Puzzle";close.style.cssText=nav+"z-index:2147483002;top:auto;bottom:16px;left:50%;transform:translateX(-50%);";overlay.append(close);
- const closeOverlay=()=>{overlay.style.display="none";open.focus();};close.onclick=closeOverlay;
- open.onclick=()=>{overlay.style.display="block";close.focus();};
- d.body.append(open,overlay);
  const visible=e=>e&&e.getClientRects().length>0&&w.getComputedStyle(e).visibility!=="hidden";
- const sync=()=>{const reward=d.querySelector("#rewardStage:not([hidden]),#packetReward:not([hidden]),#reward:not([hidden]),#success.show");const hide=!!reward||(id==="observatory-entrance"?visible(d.querySelector("#letter")):visible(begin));if(open.hidden!==hide)open.hidden=hide;if(hide&&overlay.style.display!=="none")overlay.style.display="none";};
+ const findExit=()=>[...d.querySelectorAll("button")].find(e=>visible(e)&&(/exit/i.test(e.textContent+" "+e.id+" "+e.getAttribute("aria-label"))||e.classList.contains("exit")));
+ const open=d.createElement("button");open.id="hunt-instructions";open.textContent="INSTRUCTIONS";open.setAttribute("aria-label","Instructions");
+ const nav="position:fixed;z-index:2147483000;top:8px;left:8px;border:2px solid #d8aa60;border-radius:7px;background:linear-gradient(#263c29,#081b13);box-shadow:inset 0 0 0 2px #503418,0 0 5px #e6ae55;color:#ffe1a0;font:bold 13px Georgia;padding:8px 12px;cursor:pointer;";
+ open.style.cssText=nav;
+ const overlay=d.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:2147483001;background:#101819;display:none;";
+ const close=d.createElement("button");close.textContent="RETURN TO PUZZLE";close.style.cssText=nav+"z-index:2147483002;top:auto;bottom:8px;left:50%;transform:translateX(-50%);";
+ let preview=null;const dismiss=()=>{overlay.style.display="none";preview?.remove();preview=null;open.focus();};close.onclick=dismiss;
+ open.onclick=()=>{
+  if(preview)return;
+  preview=d.createElement("iframe");preview.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;display:block";preview.src=frame.src;
+  preview.addEventListener("load",()=>{const pd=preview?.contentDocument;if(!pd)return;
+   for(const a of pd.querySelectorAll("audio,video")){a.muted=true;a.pause();}
+   if(id==="observatory-entrance"){const letter=[...pd.querySelectorAll("button")].find(e=>/examine.*letter/i.test(e.textContent+" "+e.getAttribute("aria-label")));letter?.click();}
+   pd.addEventListener("click",e=>{const button=e.target.closest("button,a,[role=button]");if(!button)return;e.preventDefault();e.stopImmediatePropagation();dismiss();},true);
+  },{once:true});overlay.prepend(preview);overlay.style.display="block";
+ };
+ d.body.append(open,overlay);overlay.append(close);
+ const sync=()=>{const exit=findExit();const hide=id!=="observatory-entrance"&&!exit;if(open.hidden!==hide)open.hidden=hide;};
  new w.MutationObserver(sync).observe(d.body,{subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});sync();
 }
