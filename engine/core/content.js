@@ -2,6 +2,13 @@ import {validateSchema} from "./validate.js";
 const definitions = {puzzles:"puzzle",storyChains:"story-chain",characters:"character",journals:"journal",inventory:"inventory",transmissions:"transmission",achievements:"achievement",skins:"skin",openingScreens:"opening-screen"};
 const schemaUrl = name => new URL("../schemas/"+name+".schema.json",import.meta.url);
 async function json(url) { const response=await fetch(url); if (!response.ok) throw Error("Could not load "+url.pathname+" ("+response.status+")"); try {return await response.json();} catch {throw Error("Invalid JSON in "+url.pathname);} }
+async function optionalPacketIndex(base) {
+  const url=new URL("packet-index.json",base);
+  const response=await fetch(url);
+  if(response.status===404)return null;
+  if(!response.ok)throw Error("Could not load "+url.pathname+" ("+response.status+")");
+  return response.json();
+}
 function referenceChecks(game,content) {
   const errors=[], index={};
   for (const [kind,records] of Object.entries(content)) index[kind]=new Set(records.map(r=>r.id));
@@ -49,7 +56,7 @@ export async function loadAdventure(gameId) {
   if(game.id!==gameId)errors.push("game.id does not match selected adventure");
   if(errors.length)throw Error("Adventure validation failed: "+errors.join("; "));
   const content={};
-  const packetIndex=gameId==="lost-observatory"?await json(new URL("packet-index.json",base)):null;
+  const packetIndex=await optionalPacketIndex(base);
   async function packetRecords(kind){
    const paths=packetIndex?.[kind];if(!paths)return null;
    return Promise.all(paths.map(async path=>{
