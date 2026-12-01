@@ -146,6 +146,14 @@
       "name": "Single quick paper cue for Messages",
       "sourceVersion": 2,
       "duration": 0.38
+    },
+    "scanNav": {
+      "file": "interactive-14.mp3",
+      "gain": 0.02,
+      "name": "Scanner navigation mechanical latch",
+      "sourceVersion": 2,
+      "duration": 0.32,
+      "offset": 0.05
     }
   },
   "ambienceReferences": {
