@@ -55,14 +55,16 @@
       "sourceVersion": 2
     },
     "20": {
-      "file": "inventory-impact.mp3",
+      "file": "interactive-20.mp3",
       "gain": 0.02,
       "name": "Inventory reward",
-      "sourceVersion": 2
+      "sourceVersion": 2,
+      "offset": 3.1,
+      "duration": 7.2
     },
     "21": {
       "file": "interactive-21.mp3",
-      "gain": 0.03,
+      "gain": 0.024,
       "name": "Character reveal",
       "sourceVersion": 2
     },
