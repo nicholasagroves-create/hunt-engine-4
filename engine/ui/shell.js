@@ -553,6 +553,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     const completed=new URLSearchParams(location.search).get("review")==="completed";
     d.querySelector(".review")?.remove();
     if(typeof w.setJournalState!=="function"){revealSkin(frame);return;}
+    d.addEventListener("click",e=>{if(e.target.closest(".page.left,.page.right"))audio?.uiEffect("17");},true);
     w.setJournalState({unlockedCount:completed?18:unlocked.length+1,selectedIndex:0,messageCount:unreadCount(s)});
     if(unreadCount(s)){const c=d.createElement("span");c.textContent=unreadCount(s);c.style.cssText="position:absolute;right:2%;top:0;background:#a52820;color:white;border:1px solid #e9c38b;border-radius:50%;padding:.2em .45em;pointer-events:none";d.querySelector("nav").append(c);}
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
@@ -652,8 +653,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
       w.renderInventory(allNames);
       const changed=[...wrap.querySelectorAll("img")].filter(n=>!before.has(n)||before.get(n)!==n.getAttribute("src"));
       const bg=[...wrap.querySelectorAll("*")].filter(n=>n.style.backgroundImage&&beforeBg.get(n)!==n.style.backgroundImage);
-      const plate=changed.find(n=>n.getBoundingClientRect().width>20)||bg.find(n=>n.getBoundingClientRect().width>20);
-      if(plate){await plate.animate([{filter:"brightness(2.5) drop-shadow(0 0 18px #ffd36c)",opacity:.3},{filter:"brightness(1) drop-shadow(0 0 0 transparent)",opacity:1}],{duration:1100}).finished;}else{await wrap.animate([{filter:"brightness(1)"},{filter:"brightness(1.45)"},{filter:"brightness(1)"}],{duration:700}).finished;}
+      const item=content.inventory.find(i=>i.id===newId);const plate=[...wrap.querySelectorAll("img.plate")].find(n=>n.alt===(item?.name||item?.title||item?.id));
+      if(plate){audio?.uiEffect("20");await plate.animate([{filter:"brightness(2.5) drop-shadow(0 0 18px #ffd36c)",opacity:.3},{filter:"brightness(1) drop-shadow(0 0 0 transparent)",opacity:1}],{duration:1100}).finished;}else{await wrap.animate([{filter:"brightness(1)"},{filter:"brightness(1.45)"},{filter:"brightness(1)"}],{duration:700}).finished;}
       await pause(3000);if(!frame.isConnected)return;pendingInventoryReveal=null;wrap.style.pointerEvents="";screen="archive";tab="characters";detail=null;remember();render();
      })().catch(e=>{console.error(e);pendingInventoryReveal=null;screen="archive";render();});
     }else revealSkin(frame);
