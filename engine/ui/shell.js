@@ -37,7 +37,7 @@ function listPanel(title,description,entries,open){
  for(const item of entries)section.append(btn(item.title,()=>open(item),"collection-item"));
  return section;
 }
-export function mountShell(root,{game,content,store,initialArchiveRevealPending=false,activationTest=false}){
+export function mountShell(root,{game,content,store,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null}){
  const nav=resolveTabs(game.navigation,DEFAULT_NAV,game.modules||{});
  const archive=resolveTabs(game.archiveTabs,DEFAULT_ARCHIVE,game.modules||{});
  if(!nav.length)throw Error("Adventure needs at least one navigation destination");
@@ -51,7 +51,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  const scrolls={...(save.navigation.archiveScroll||{})};
  let screenScroll=0;
  const wrapper=el("div","app-shell");
- const audio=game.id==="lost-observatory"?createAudioController():null;
+ const audio=game.id==="lost-observatory"?(sharedAudio||createAudioController()):null;
  const roomMap={"observatory-entrance":"entrance","records-room":"records","observation-dome":"dome","private-laboratory":"laboratory","radio-room":"radio","circuit-chamber":"circuit","dawn-protocol":"dawn"};
  const audioControls=audio?mountAudioControls(audio):null;
  if(audio){document.addEventListener("load",e=>{if(e.target instanceof HTMLIFrameElement)bindAudioFrame(e.target,audio)},true);}
@@ -608,6 +608,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      return {id:t.id,sender:known?c?.name||"Undiscovered":"Undiscovered",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:archivePortraits?.[["character-vale","character-clara","character-bell"].indexOf(c?.id)]?.[known?1:0]||(known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait),unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id==="transmission-observatory-guide"};
     });
     w.closeMessage?.();
+    d.addEventListener("click",e=>{const b=e.target.closest("button,[role=button]");if(b&&!b.closest("nav,.nav")&&!/close|exit|dismiss|back|cancel/i.test(b.getAttribute("aria-label")||b.textContent))audio?.uiEffect("17");},true);
     w.renderMessages(items);
     // Fit the longer undiscovered caption within the existing photo mount.
     const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".60em";n.style.whiteSpace="nowrap";n.style.textAlign="center";n.style.letterSpacing="0";n.style.boxSizing="border-box";n.style.paddingInline="5%";}}};
