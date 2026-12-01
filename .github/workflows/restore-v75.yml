@@ -14,6 +14,7 @@ jobs:
           fetch-depth: 0
       - run: |
           git restore --source=b8deb9b6517735a0cccc9b1437513faaed69badc -- engine/main.js engine/ui/shell.js service-worker.js games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html
+          sed -i 's/hunt-engine-4-dev-shell-v75-recovery/hunt-engine-4-dev-shell-v81-v75-restore/' service-worker.js
           git config user.name 'hunt-import[bot]'
           git config user.email 'hunt-import[bot]@users.noreply.github.com'
           git add engine/main.js engine/ui/shell.js service-worker.js games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html
