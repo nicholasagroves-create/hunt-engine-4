@@ -29,7 +29,7 @@ try{
  let tutorialReady=false;
  tutorial.addEventListener("load",()=>{if(tutorial.contentDocument?.URL!=="about:blank")tutorialReady=true;});
  root.append(tutorial);
- const sharedAudio=createAudioController();button.addEventListener("click",()=>sharedAudio.unlock(),{once:true});
+ const sharedAudio=createAudioController(new URL('../games/'+game.id+'/audio/',import.meta.url));button.addEventListener("click",()=>sharedAudio.unlock(),{once:true});
  const entranceAudio=new Audio("./games/lost-observatory/packets/puzzles/00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3");entranceAudio.preload="auto";
  let play=null, entranceStarted=false, archiveEntered=false;
  const controls=d=>[...d.querySelectorAll("button,input,[role=button],a")];
