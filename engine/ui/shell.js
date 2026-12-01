@@ -56,7 +56,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  const audioControls=audio?mountAudioControls(audio):null;
  if(audio){document.addEventListener("load",e=>{if(e.target instanceof HTMLIFrameElement)bindAudioFrame(e.target,audio)},true);}
  let audioRoom;
- wrapper.addEventListener("click",e=>{if(e.target.closest("button"))audio?.effect("01");});
+
  if(game.id==="lost-observatory"){const link=document.createElement("link");link.rel="stylesheet";link.href="./games/lost-observatory/skin.css";document.head.append(link);}
  root.replaceChildren(wrapper);
  const persist=mutator=>{try{store.transact(mutator);return true;}catch(e){window.alert(e.message);return false;}};
@@ -137,6 +137,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  };
  function stopScanner(){if(scannerSession){scannerSession.stop();scannerSession=null;}scanning=false;}
  function switchScreen(id){
+  audio?.uiEffect(({archive:"01",journal:"17",scan:"14",inventory:"20",transmissions:"16"})[id]||"01");
   if(puzzle||onboarding)return;
   stopScanner();manual=false;scanMessage="";
   if(screen==="archive")captureScroll();
@@ -254,6 +255,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   persist(s=>{if(!s.characters.tiles.some(t=>t.puzzleId===id)){s.characters.tiles.push({puzzleId:id,characterId:first});s.navigation.latestTileCharacterId=first;}});
  }
  function replayTile(puzzleId){
+  audio?.uiEffect("14");
   const target=(content.puzzles||[]).find(p=>p.id===puzzleId);
   if(!target){window.alert("This puzzle is no longer in the adventure packet.");return;}
   stopScanner();activePuzzle=target;puzzleReplay=true;
@@ -482,7 +484,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      const tiles=visibleTiles.filter(t=>t.characterId===chosen);
      a.boxes.forEach((b,j)=>{const tile=tiles[j],i=pids.indexOf(tile?.puzzleId);if(i>=0){w.art(b,a.badges[i]);w.hit(b,content.puzzles.find(p=>p.id===tile.puzzleId)?.title||tile.puzzleId,()=>replayTile(tile.puzzleId))}else{w.art(b,new URL("lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png",frame.src).href)}});
      const count=pids.filter(id=>s.puzzles.completed.includes(id)).length;
-     w.hit([75,1305,812,1420],"Dawn Protocol",()=>{const target=content.puzzles.find(p=>p.id==="dawn-protocol");if(!target)return;if(!allPlates()||dawnActivationPending){showDormantDawn(target);return;}activePuzzle=target;puzzleReplay=s.finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;beginStoryPuzzle()},allPlates()&&!dawnActivationPending?"powered":"");
+     w.hit([75,1305,812,1420],"Dawn Protocol",()=>{const target=content.puzzles.find(p=>p.id==="dawn-protocol");if(!target)return;if(!allPlates()||dawnActivationPending){showDormantDawn(target);return;}audio?.uiEffect("03");activePuzzle=target;puzzleReplay=s.finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;beginStoryPuzzle()},allPlates()&&!dawnActivationPending?"powered":"");
      if(allPlates()&&!dawnActivationPending){const light=d.createElement("div");light.style.cssText="position:absolute;pointer-events:none;left:"+75/887*100+"%;top:"+1305/1774*100+"%;width:"+737/887*100+"%;height:"+115/1774*100+"%;border-radius:10px;background:#ffc85d30;mix-blend-mode:screen;box-shadow:0 0 15px 3px #ffc65c88";stage.append(light);}
      w.art(a.nav[0],a.nav[1]);const [x,y,X,Y]=a.nav[0];
      ["archive","journal","scan","inventory","transmissions"].forEach((id,i)=>w.hit([x+(X-x)*i/5,y,x+(X-x)*(i+1)/5,Y],id,()=>switchScreen(id),i===0?"selected":""));
@@ -494,8 +496,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
       const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       const glow=async(b,change,ms=1500)=>{const g=d.createElement("div");g.style.cssText="position:absolute;z-index:999;pointer-events:none;background:#ffe2a0;box-shadow:0 0 20px #ffd78a;border-radius:8px;left:"+b[0]/887*100+"%;top:"+b[1]/1774*100+"%;width:"+(b[2]-b[0])/887*100+"%;height:"+(b[3]-b[1])/1774*100+"%";stage.append(g);await g.animate([{opacity:0},{opacity:.9}],{duration:ms/2,fill:"forwards"}).finished;change?.();stage.append(g);await g.animate([{opacity:.9},{opacity:0}],{duration:ms/2,fill:"forwards"}).finished;g.remove();};
       stage.style.pointerEvents="none";await sleep(1000);
-      if(pending.newPortrait){await glow(a.portraits[i][0],()=>{pending.newPortrait=false;chosen=pending.id;draw();});await sleep(1500);await glow(a.portraits[i][0],null,300);w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');stage.style.pointerEvents="";await sleep(300);while([...d.querySelectorAll('img[alt="Character biography"]')].some(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden"))await sleep(100);stage.style.pointerEvents="none";}
-      chosen=pending.id;persist(s=>{s.navigation.lastViewedCharacterId=pending.id;});draw();await sleep(500);const index=store.read().characters.tiles.filter(t=>t.characterId===pending.id).findIndex(t=>t.puzzleId===pending.puzzleId);if(a.boxes[index])await glow(a.boxes[index],()=>{pendingArchiveReveal=null;draw();});else{pendingArchiveReveal=null;draw();}if(dawnActivationPending){await sleep(2000);dawnActivationPending=false;draw();const flash=d.createElement("div");flash.style.cssText="position:absolute;pointer-events:none;z-index:999;left:"+75/887*100+"%;top:"+1305/1774*100+"%;width:"+737/887*100+"%;height:"+115/1774*100+"%;border-radius:10px;background:#ffe3a0;mix-blend-mode:screen;box-shadow:0 0 28px 9px #ffc65c;opacity:0";stage.append(flash);activationSound();flash.animate([{opacity:.95,offset:0},{opacity:.18,offset:.18},{opacity:.75,offset:.38},{opacity:.15,offset:.57},{opacity:.55,offset:.75},{opacity:0,offset:1}],{duration:2600,fill:"forwards"}).finished.then(()=>flash.remove());}stage.style.pointerEvents="";
+      if(pending.newPortrait){audio?.uiEffect("21");await glow(a.portraits[i][0],()=>{pending.newPortrait=false;chosen=pending.id;draw();});await sleep(1500);await glow(a.portraits[i][0],null,300);w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');stage.style.pointerEvents="";await sleep(300);while([...d.querySelectorAll('img[alt="Character biography"]')].some(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden"))await sleep(100);stage.style.pointerEvents="none";}
+      chosen=pending.id;persist(s=>{s.navigation.lastViewedCharacterId=pending.id;});draw();await sleep(500);const index=store.read().characters.tiles.filter(t=>t.characterId===pending.id).findIndex(t=>t.puzzleId===pending.puzzleId);if(a.boxes[index]){audio?.uiEffect("21");await glow(a.boxes[index],()=>{pendingArchiveReveal=null;draw();});}else{pendingArchiveReveal=null;draw();}if(dawnActivationPending){await sleep(2000);dawnActivationPending=false;draw();const flash=d.createElement("div");flash.style.cssText="position:absolute;pointer-events:none;z-index:999;left:"+75/887*100+"%;top:"+1305/1774*100+"%;width:"+737/887*100+"%;height:"+115/1774*100+"%;border-radius:10px;background:#ffe3a0;mix-blend-mode:screen;box-shadow:0 0 28px 9px #ffc65c;opacity:0";stage.append(flash);activationSound();flash.animate([{opacity:.95,offset:0},{opacity:.18,offset:.18},{opacity:.75,offset:.38},{opacity:.15,offset:.57},{opacity:.55,offset:.75},{opacity:0,offset:1}],{duration:2600,fill:"forwards"}).finished.then(()=>flash.remove());}stage.style.pointerEvents="";
      })().catch(e=>{console.error(e);pendingArchiveReveal=null;draw();d.querySelector("#stage").style.pointerEvents="";});
     }
     if(initialArchiveRevealPending){
@@ -513,14 +515,14 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
       if(i<0)return;
       const stage=d.querySelector("#stage");stage.style.pointerEvents="none";
       await sleep(1000);chosen=id;
-      await flash(a.portraits[i][0],1500,.9,()=>{revealPhase=1;draw();});
+      audio?.uiEffect("21");await flash(a.portraits[i][0],1500,.9,()=>{revealPhase=1;draw();});
       await sleep(1500);await flash(a.portraits[i][0],300,.7);
       w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');
       stage.style.pointerEvents="";
       const waitClose=()=>{
        const img=[...d.querySelectorAll('img[alt="Character biography"]')].find(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden");
        if(img){setTimeout(waitClose,100);return;}
-       (async()=>{await sleep(500);await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
+       (async()=>{await sleep(500);audio?.uiEffect("21");await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
        const [x,y,X,Y]=a.nav[0],navBounds=n=>[x+(X-x)*n/5,y,x+(X-x)*(n+1)/5,Y];
        let notificationAudio;stage.addEventListener("click",()=>{try{notificationAudio=new (window.AudioContext||window.webkitAudioContext)();notificationAudio.resume().catch(()=>{});}catch{}},{capture:true,once:true});
        runInterfaceTour({stage,width:887,height:1774,steps:[
