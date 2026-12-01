@@ -25,18 +25,19 @@ jobs:
           from google.oauth2.service_account import Credentials
           from google.auth.transport.requests import AuthorizedSession
           s=AuthorizedSession(Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'],strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly']))
-          r=s.get('https://www.googleapis.com/drive/v3/files/15RAvCMQwaiLoenmyGt0Pdu7hQfIkByiZ',params={'alt':'media'},timeout=180)
+          r=s.get('https://www.googleapis.com/drive/v3/files/1ycCP_bquTSDxsMdh3ftrL1hqAXdAoHLz',params={'alt':'media'},timeout=180)
           r.raise_for_status()
-          assert hashlib.md5(r.content).hexdigest()=='3565073dcbe68c8a67292ff90fc35caa'
+          assert hashlib.md5(r.content).hexdigest()=='3a7af46b3931ba7365a0672a2f52d958'
           with zipfile.ZipFile(io.BytesIO(r.content)) as z:
               for n in z.namelist():
                   p=pathlib.PurePosixPath(n)
                   assert not p.is_absolute() and '..' not in p.parts
-                  assert n in ('games/lost-observatory/audio/settings-parchment.png','games/lost-observatory/audio/page-turn-single.mp3'),n
+                  assert n in tuple('games/lost-observatory/audio/'+x for x in ('settings-parchment.png','page-turn-single.mp3','dial-tick.mp3','scan-impact.mp3','envelope-short.mp3','inventory-impact.mp3')),n
               z.extractall('.')
           PY
       - name: Syntax checks
         run: |
+          node --check engine/main.js
           node --check engine/audio/controller.js
           node --check engine/audio/controls.js
           node --check engine/ui/shell.js
@@ -63,7 +64,7 @@ jobs:
           git config user.email 'hunt-import[bot]@users.noreply.github.com'
           git add engine/audio engine/ui/shell.js games/lost-observatory/audio service-worker.js
           if ! git diff --cached --quiet; then
-            git commit -m 'Integrate approved Hunt audio Pass 2 assets'
+            git commit -m 'Integrate Hunt audio Pass 3 assets'
             git push origin HEAD:dev/lost-observatory-integration
           fi
 
