@@ -1,0 +1,23 @@
+name: V82 baseline inventory
+on:
+  push:
+    branches: [dev/v82-engine-finalization]
+    paths:
+      - '.github/workflows/v82-inventory.yml'
+      - 'tools/inventory_snapshot.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inventory frozen V82
+        run: python3 tools/inventory_snapshot.py f597a797f936e639b4de5015653feecb88ce1636 > v82-inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v82-inventory
+          path: v82-inventory.json
