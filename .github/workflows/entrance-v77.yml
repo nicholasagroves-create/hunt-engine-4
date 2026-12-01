@@ -1,4 +1,4 @@
-name: Import approved V77 entrance
+name: Apply approved Observatory Entrance title overlay
 on:
   push:
     branches: [dev/lost-observatory-integration]
@@ -7,15 +7,12 @@ on:
 permissions:
   contents: write
 jobs:
-  import:
+  apply-overlay:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - run: pip install google-auth requests
-      - name: Import and validate exact approved packet
+      - name: Fetch approved overlay and patch only entrance artwork
         env:
           GOOGLE_DRIVE_CREDENTIALS: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
         run: |
@@ -23,27 +20,31 @@ jobs:
           import os,json,hashlib,pathlib,re
           from google.oauth2.service_account import Credentials
           from google.auth.transport.requests import AuthorizedSession
-          s=AuthorizedSession(Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'],strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly']))
-          r=s.get('https://www.googleapis.com/drive/v3/files/1IEU_9HdAvXrSmaj0It2zvBFQKom8Iw9b',params={'alt':'media'},timeout=180)
-          r.raise_for_status()
-          assert hashlib.md5(r.content).hexdigest()=='1beb33e636f34d58c33b16414beb4334'
+          sess=AuthorizedSession(Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'],strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly']))
+          response=sess.get('https://www.googleapis.com/drive/v3/files/1jgkt12eIU11ok4DLjbgMOQjGhXMRy2JK',params={'alt':'media'},timeout=120)
+          response.raise_for_status()
+          overlay=response.content
+          assert hashlib.md5(overlay).hexdigest()=='83c6a82015d10685bcbf3796264e6168', 'Overlay checksum mismatch'
+          assert overlay.startswith(b'<style id="top-dome-repair">') and overlay.endswith(b'</style>'), 'Invalid approved overlay'
           p=pathlib.Path('games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html')
-          p.write_bytes(r.content)
-          for i,script in enumerate(re.findall(r'<script[^>]*>(.*?)</script>',p.read_text(),re.S)):
-              pathlib.Path('/tmp/entrance-'+str(i)+'.js').write_text(script)
-          for name in ['engine/main.js','engine/ui/shell.js']:
-              p=pathlib.Path(name); t=p.read_text()
-              pattern=r'd.body.style.backgroundImage=(?:tutorial|packetFrame).contentWindow.getComputedStyle\(stage\).backgroundImage;'
-              t,n=re.subn(pattern,'d.body.style.backgroundImage="none";',t)
-              assert n==1,(name,n)
-              p.write_text(t)
-          p=pathlib.Path('service-worker.js');t=p.read_text();assert 'v75-recovery' in t;p.write_text(t.replace('v75-recovery','v77-entrance-final'))
+          original=p.read_bytes()
+          if b'<style id="top-dome-repair">' in original:
+              original=re.sub(rb'<style id="top-dome-repair">.*?</style>',b'',original,flags=re.S)
+          assert original.count(b'</head>')==1, 'Unexpected packet structure'
+          updated=original.replace(b'</head>',overlay+b'</head>',1)
+          assert len(updated)>len(original), 'Overlay not inserted'
+          p.write_bytes(updated)
+          sw=pathlib.Path('service-worker.js')
+          text=sw.read_text()
+          assert 'hunt-engine-4-dev-shell-v75-recovery' in text, 'Unexpected cache version'
+          sw.write_text(text.replace('hunt-engine-4-dev-shell-v75-recovery','hunt-engine-4-dev-shell-v78-entrance-overlay'))
+          print('Approved overlay applied; gameplay scripts and engine untouched.')
           PY
-          for f in /tmp/entrance-*.js engine/main.js engine/ui/shell.js service-worker.js; do node --check "$f"; done
-      - name: Commit approved entrance
+      - name: Commit final artwork patch
         run: |
           git config user.name 'hunt-import[bot]'
           git config user.email 'hunt-import[bot]@users.noreply.github.com'
-          git add games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html engine/main.js engine/ui/shell.js service-worker.js
-          git commit -m 'V77 approved entrance artwork and remove duplicate background'
+          git add games/lost-observatory/packets/puzzles/00_observatory_entrance_PUZZLE_PACKET_FINAL.html service-worker.js
+          git diff --cached --check
+          git commit -m 'Lock approved entrance title overlay without gameplay changes'
           git push origin HEAD:dev/lost-observatory-integration
