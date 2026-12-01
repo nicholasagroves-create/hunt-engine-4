@@ -11,7 +11,7 @@ try{
  const chains=[...content.storyChains].sort((a,b)=>a.sequence-b.sequence);
  const assignments=content.puzzles.filter(p=>p.advancesStory).map((p,i)=>({puzzleId:p.id,characterId:chains[i]?.archiveAssignment})).filter(t=>t.characterId&&t.puzzleId!=="dawn-protocol");
  const store=review?createCompletedReviewStore(game,content,assignments):createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}});
- const openPlayCheckpoint=game.id==="lost-observatory"&&new URLSearchParams(location.search).get("intro")!=="1";
+ const openPlayCheckpoint=false; // Full audio playthrough starts at opening.
  if(openPlayCheckpoint){
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";s.navigation.lastViewedCharacterId="character-clara";if(!s.journals.read.includes("journal-001"))s.journals.read.push("journal-001");s.transmissions.active.push("transmission-observatory-guide");});
