@@ -96,6 +96,7 @@ try{
    d.body.style.backgroundImage=tutorial.contentWindow.getComputedStyle(stage).backgroundImage;
    d.body.style.minHeight="100dvh";
   }
+  const dial=d.querySelector("#dial");if(dial){const original=dial.onpointermove;dial.onpointerdown&&dial.addEventListener("pointerdown",()=>sharedAudio.unlock());dial.onpointermove=function(e){const before=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");const result=original?.call(this,e);const after=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");for(let i=0;i<Math.abs(after-before);i++)sharedAudio.effect("dialTick");return result;};}
   const unlock=d.querySelector("#unlock");
   if(unlock){const original=unlock.onclick;unlock.onclick=function(event){
    const before=d.querySelector("#success")?.className;
