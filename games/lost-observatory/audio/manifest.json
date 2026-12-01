@@ -1,5 +1,71 @@
 {
   "interactive": {
+    "10": {
+      "file": "interactive-10.mp3",
+      "gain": 0.04,
+      "name": "Heavy gears",
+      "sourceVersion": 2
+    },
+    "11": {
+      "file": "interactive-11.mp3",
+      "gain": 0.0045000000000000005,
+      "name": "Antique pendulum",
+      "sourceVersion": 4
+    },
+    "12": {
+      "file": "interactive-12.mp3",
+      "gain": 0.08,
+      "name": "Electrical contact",
+      "sourceVersion": 2
+    },
+    "14": {
+      "file": "interactive-14.mp3",
+      "gain": 0.02,
+      "name": "Metallic latch",
+      "sourceVersion": 2
+    },
+    "15": {
+      "file": "interactive-15.mp3",
+      "gain": 0.01,
+      "name": "Paper rustle",
+      "sourceVersion": 2
+    },
+    "16": {
+      "file": "interactive-16.mp3",
+      "gain": 0.05,
+      "name": "Paper handling",
+      "sourceVersion": 2
+    },
+    "17": {
+      "file": "page-turn-single.mp3",
+      "gain": 0.03,
+      "name": "Page turn A",
+      "sourceVersion": 2
+    },
+    "18": {
+      "file": "interactive-18.mp3",
+      "gain": 0.03,
+      "name": "Page turn B",
+      "sourceVersion": 2
+    },
+    "19": {
+      "file": "interactive-19.mp3",
+      "gain": 0.01,
+      "name": "Discovery reward",
+      "sourceVersion": 2
+    },
+    "20": {
+      "file": "interactive-20.mp3",
+      "gain": 0.02,
+      "name": "Inventory reward",
+      "sourceVersion": 2
+    },
+    "21": {
+      "file": "interactive-21.mp3",
+      "gain": 0.03,
+      "name": "Character reveal",
+      "sourceVersion": 2
+    },
     "01": {
       "file": "interactive-01.mp3",
       "gain": 0.03,
@@ -51,86 +117,20 @@
     "09A": {
       "file": "interactive-09A.mp3",
       "gain": 0.051100000000000007,
-      "name": "Light gears \u2014 lighter heavy gear excerpt",
+      "name": "Light gears — lighter heavy gear excerpt",
       "sourceVersion": 5
     },
     "09B": {
       "file": "interactive-09B.mp3",
       "gain": 0.0062,
-      "name": "Light gears \u2014 alternate pendulum-labelled source",
+      "name": "Light gears — alternate pendulum-labelled source",
       "sourceVersion": 5
-    },
-    "10": {
-      "file": "interactive-10.mp3",
-      "gain": 0.04,
-      "name": "Heavy gears",
-      "sourceVersion": 2
-    },
-    "11": {
-      "file": "interactive-11.mp3",
-      "gain": 0.0045000000000000005,
-      "name": "Antique pendulum",
-      "sourceVersion": 4
-    },
-    "12": {
-      "file": "interactive-12.mp3",
-      "gain": 0.08,
-      "name": "Electrical contact",
-      "sourceVersion": 2
     },
     "13B": {
       "file": "interactive-13B.mp3",
       "gain": 0.0708,
-      "name": "Rejection \u2014 low mechanical thud",
+      "name": "Rejection — low mechanical thud",
       "sourceVersion": 4
-    },
-    "14": {
-      "file": "interactive-14.mp3",
-      "gain": 0.02,
-      "name": "Metallic latch",
-      "sourceVersion": 2
-    },
-    "15": {
-      "file": "interactive-15.mp3",
-      "gain": 0.01,
-      "name": "Paper rustle",
-      "sourceVersion": 2
-    },
-    "16": {
-      "file": "interactive-16.mp3",
-      "gain": 0.05,
-      "name": "Paper handling",
-      "sourceVersion": 2
-    },
-    "17": {
-      "file": "interactive-17.mp3",
-      "gain": 0.03,
-      "name": "Page turn A",
-      "sourceVersion": 2
-    },
-    "18": {
-      "file": "interactive-18.mp3",
-      "gain": 0.03,
-      "name": "Page turn B",
-      "sourceVersion": 2
-    },
-    "19": {
-      "file": "interactive-19.mp3",
-      "gain": 0.01,
-      "name": "Discovery reward",
-      "sourceVersion": 2
-    },
-    "20": {
-      "file": "interactive-20.mp3",
-      "gain": 0.02,
-      "name": "Inventory reward",
-      "sourceVersion": 2
-    },
-    "21": {
-      "file": "interactive-21.mp3",
-      "gain": 0.03,
-      "name": "Character reveal",
-      "sourceVersion": 2
     }
   },
   "ambienceReferences": {
