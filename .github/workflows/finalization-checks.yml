@@ -1,0 +1,25 @@
+name: Finalization checks
+on:
+  push:
+    branches: [dev/v82-engine-finalization]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          find engine games -name '*.js' -print0 | while IFS= read -r -d '' f; do
+            node --input-type=module --check < "$f" || exit 1
+          done
+          node --check service-worker.js
+      - name: Confirm frozen creative assets unchanged
+        run: |
+          git diff --exit-code f597a797f936e639b4de5015653feecb88ce1636 HEAD -- games/lost-observatory/packets games/lost-observatory/audio games/lost-observatory/content games/lost-observatory/skin.css
