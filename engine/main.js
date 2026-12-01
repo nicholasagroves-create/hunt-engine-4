@@ -4,7 +4,7 @@ import {loadAdventure} from "./core/content.js";
 import {createCompletedReviewStore} from "./core/review-store.js";
 import {createSaveStore} from "./core/state.js";
 import {completeWithStory} from "./core/story-controller.js";
-import {mountShell,installPuzzleInstructions} from "./ui/shell.js";
+import {mountShell} from "./ui/shell.js";
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
@@ -40,18 +40,18 @@ try{
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
-  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 350ms ease;pointer-events:auto";
+  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 2200ms ease;pointer-events:auto";
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
    root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true,sharedAudio});
    const wait=setInterval(()=>{
-    const f=root.querySelector("iframe");
-    if(f?.dataset.readySkin!=="true"&&performance.now()-fadeStarted<5000)return;
-    clearInterval(wait);curtain.style.transition="opacity 550ms ease";curtain.style.opacity="0";
-    setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},600);
+    const f=root.querySelector("iframe");const d=f?.contentDocument;
+    if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
+    const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
+    clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 2400ms ease";curtain.style.opacity="0";setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},2450);},Math.max(0,2220-(performance.now()-fadeStarted)));
    },80);
-  },100);
+  },1220);
  }
  function startEntrance(){
   if(entranceStarted)return;
@@ -125,7 +125,6 @@ try{
  frame.addEventListener("load",()=>{
   const d=frame.contentDocument;
   if(!d||d.URL==="about:blank")return;
-  try{frame.contentWindow.eval(`{let titleIdleTimer=null,titleFadeTimer=null;const oldFinish=finish;finish=function(){oldFinish();clearTimeout(titleIdleTimer);clearInterval(titleFadeTimer);titleIdleTimer=setTimeout(()=>{if(mode!=="title")return;const v=titleLoop.volume,start=performance.now();titleFadeTimer=setInterval(()=>{if(mode!=="title"){clearInterval(titleFadeTimer);return;}const p=Math.min(1,(performance.now()-start)/3000);titleLoop.volume=v*(1-p);if(p===1){titleLoop.pause();clearInterval(titleFadeTimer);}},50);},90000);};}`);}catch(error){console.warn("Optional title fade unavailable",error);}
   d.addEventListener("click",event=>{
    const target=event.target.closest("button,input,[role=button],a");
    if(target&&/^begin adventure$/i.test((target.textContent||target.value||"").trim())){
@@ -137,7 +136,7 @@ try{
    play=[...d.querySelectorAll("button,input,[role=button],a")].find(b=>/play\s+opening/i.test((b.textContent||b.value||"").trim()));
    if(play){button.textContent="Begin Adventure";button.disabled=false;}
    else if(++tries<100)setTimeout(find,100);
-   else {button.textContent="Retry opening";button.disabled=false;button.onclick=()=>location.reload();}
+   else {button.textContent="Unable to load opening";}
   };
   find();
  });
