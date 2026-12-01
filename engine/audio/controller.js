@@ -1,5 +1,4 @@
-const base=new URL('../../games/lost-observatory/audio/',import.meta.url);
-export function createAudioController(){
+export function createAudioController(base){
  let ctx,master,amb,fx,cin,manifest,room=null,ambient=null,epoch=0,whir,creakTimer;const buffers=new Map(),playing=new Set();let uiSource=null,uiEpoch=0;
  const settings={ambience:1,effects:1,cinematic:1,muted:false};try{Object.assign(settings,JSON.parse(localStorage.getItem('hunt-audio-settings')||'{}'))}catch{}
  const ready=fetch(new URL('manifest.json',base)).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>manifest=m);ready.catch(console.warn);
