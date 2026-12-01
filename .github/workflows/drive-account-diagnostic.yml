@@ -1,0 +1,23 @@
+name: Drive account diagnostic
+on:
+  push:
+    branches: [dev/lost-observatory-integration]
+    paths: ['.github/workflows/drive-account-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identify service account
+        env:
+          GOOGLE_DRIVE_CREDENTIALS: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          email=json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'],strict=False)['client_email']
+          assert re.fullmatch(r'[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.iam\.gserviceaccount\.com',email)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('Drive service account: '+email+'\n')
+          PY
