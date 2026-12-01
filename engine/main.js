@@ -40,7 +40,7 @@ try{
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
-  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 2200ms ease;pointer-events:auto";
+  const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 350ms ease;pointer-events:auto";
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
@@ -48,10 +48,10 @@ try{
    const wait=setInterval(()=>{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
-    const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
-    clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 2400ms ease";curtain.style.opacity="0";setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},2450);},Math.max(0,2220-(performance.now()-fadeStarted)));
+    const imgs=[...d.querySelectorAll("#stage img")];if(performance.now()-fadeStarted<1800&&(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth)))return;
+    clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 550ms ease";curtain.style.opacity="0";setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},600);},Math.max(0,350-(performance.now()-fadeStarted)));
    },80);
-  },1220);
+  },100);
  }
  function startEntrance(){
   if(entranceStarted)return;
@@ -93,7 +93,7 @@ try{
    const style=d.createElement("style");
    style.textContent="body{background-color:#090e10;background-position:center;background-size:cover;background-repeat:no-repeat}#letter{position:fixed;inset:auto;left:0;top:calc((100% - 100dvh)/2);width:100%;height:100dvh;overflow-y:auto}"; 
    d.head.append(style);
-   d.body.style.backgroundImage="none";
+   d.body.style.backgroundImage="none";stage.style.setProperty("height","100dvh","important");stage.style.setProperty("max-height","none","important");stage.style.setProperty("background-size","100% 100%","important");
    d.body.style.minHeight="100dvh";
   }
   const dial=d.querySelector("#dial");if(dial){const original=dial.onpointermove;dial.onpointerdown&&dial.addEventListener("pointerdown",()=>sharedAudio.unlock());dial.onpointermove=function(e){const before=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");const result=original?.call(this,e);const after=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");for(let i=0;i<Math.abs(after-before);i++)sharedAudio.effect("dialTick");return result;};}
