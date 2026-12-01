@@ -93,7 +93,7 @@ try{
    const style=d.createElement("style");
    style.textContent="body{background-color:#090e10;background-position:center;background-size:cover;background-repeat:no-repeat}#letter{position:fixed;inset:auto;left:0;top:calc((100% - 100dvh)/2);width:100%;height:100dvh;overflow-y:auto}"; 
    d.head.append(style);
-   d.body.style.backgroundImage="none";stage.style.setProperty("height","100dvh","important");stage.style.setProperty("max-height","none","important");stage.style.setProperty("background-size","100% 100%","important");
+   d.body.style.backgroundImage=tutorial.contentWindow.getComputedStyle(stage).backgroundImage;
    d.body.style.minHeight="100dvh";
   }
   const dial=d.querySelector("#dial");if(dial){const original=dial.onpointermove;dial.onpointerdown&&dial.addEventListener("pointerdown",()=>sharedAudio.unlock());dial.onpointermove=function(e){const before=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");const result=original?.call(this,e);const after=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");for(let i=0;i<Math.abs(after-before);i++)sharedAudio.effect("dialTick");return result;};}
@@ -125,7 +125,7 @@ try{
  frame.addEventListener("load",()=>{
   const d=frame.contentDocument;
   if(!d||d.URL==="about:blank")return;
-  frame.contentWindow.eval(`{let titleIdleTimer=null,titleFadeTimer=null;const oldFinish=finish;finish=function(){oldFinish();clearTimeout(titleIdleTimer);clearInterval(titleFadeTimer);titleIdleTimer=setTimeout(()=>{if(mode!=="title")return;const v=titleLoop.volume,start=performance.now();titleFadeTimer=setInterval(()=>{if(mode!=="title"){clearInterval(titleFadeTimer);return;}const p=Math.min(1,(performance.now()-start)/3000);titleLoop.volume=v*(1-p);if(p===1){titleLoop.pause();clearInterval(titleFadeTimer);}},50);},90000);};}`);
+  try{frame.contentWindow.eval(`{let titleIdleTimer=null,titleFadeTimer=null;const oldFinish=finish;finish=function(){oldFinish();clearTimeout(titleIdleTimer);clearInterval(titleFadeTimer);titleIdleTimer=setTimeout(()=>{if(mode!=="title")return;const v=titleLoop.volume,start=performance.now();titleFadeTimer=setInterval(()=>{if(mode!=="title"){clearInterval(titleFadeTimer);return;}const p=Math.min(1,(performance.now()-start)/3000);titleLoop.volume=v*(1-p);if(p===1){titleLoop.pause();clearInterval(titleFadeTimer);}},50);},90000);};}`);}catch(error){console.warn("Optional title fade unavailable",error);}
   d.addEventListener("click",event=>{
    const target=event.target.closest("button,input,[role=button],a");
    if(target&&/^begin adventure$/i.test((target.textContent||target.value||"").trim())){
