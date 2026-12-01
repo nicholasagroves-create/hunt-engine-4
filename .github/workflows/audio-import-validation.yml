@@ -1,0 +1,68 @@
+name: Validate and import audio integration
+on:
+  push:
+    branches: [dev/lost-observatory-integration]
+    paths: ['.github/workflows/audio-import-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/dev/lost-observatory-integration'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install google-auth requests
+      - name: Fetch verified draft
+        env:
+          GOOGLE_DRIVE_CREDENTIALS: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import os,json,hashlib,io,zipfile,pathlib
+          from google.oauth2.service_account import Credentials
+          from google.auth.transport.requests import AuthorizedSession
+          s=AuthorizedSession(Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_DRIVE_CREDENTIALS'],strict=False),scopes=['https://www.googleapis.com/auth/drive.readonly']))
+          r=s.get('https://www.googleapis.com/drive/v3/files/1UHom7uKeaTBPP3yUpTMOcMs-IW1lrVTI',params={'alt':'media'},timeout=180)
+          r.raise_for_status()
+          assert hashlib.md5(r.content).hexdigest()=='ae4472271fd276665131ca1d17499ed5'
+          with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+              for n in z.namelist():
+                  p=pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts
+                  assert n.startswith(('engine/audio/','games/lost-observatory/audio/')) or n in ('engine/ui/shell.js','service-worker.js'),n
+              z.extractall('.')
+          PY
+      - name: Syntax checks
+        run: |
+          node --check engine/audio/controller.js
+          node --check engine/audio/controls.js
+          node --check engine/ui/shell.js
+          node --check service-worker.js
+      - name: Browser validation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python -m http.server 8000 >/tmp/hunt-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:411,height:891}});
+          const errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
+          await page.waitForTimeout(1500);
+          if(errors.length) throw Error(errors.join('\n'));
+          await browser.close();
+          JS
+      - name: Commit validated draft
+        run: |
+          git config user.name 'hunt-import[bot]'
+          git config user.email 'hunt-import[bot]@users.noreply.github.com'
+          git add engine/audio engine/ui/shell.js games/lost-observatory/audio service-worker.js
+          if ! git diff --cached --quiet; then
+            git commit -m 'Integrate approved Hunt audio draft V3'
+            git push origin HEAD:dev/lost-observatory-integration
+          fi
