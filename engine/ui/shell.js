@@ -139,7 +139,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  function stopScanner(){if(scannerSession){scannerSession.stop();scannerSession=null;}scanning=false;}
  function switchScreen(id){
   if(id==="transmissions")for(const x of store.read().transmissions.active)notificationSeen.add(typeof x==="string"?x:x.id||x.transmissionId);
-  audio?.uiEffect(({archive:"01",journal:"17",scan:"scanNav",inventory:"20",transmissions:"messageNav"})[id]||"01");
+  audio?.uiEffect(({archive:"01",journal:"17",scan:"12",inventory:"20",transmissions:"messageNav"})[id]||"01");
   if(puzzle||onboarding)return;
   stopScanner();manual=false;scanMessage="";
   if(screen==="archive")captureScroll();
