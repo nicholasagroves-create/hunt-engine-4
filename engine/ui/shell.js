@@ -398,7 +398,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   async function revealSkin(frame){
    const d=frame.contentDocument;
    if(!d)return;
-   await Promise.race([(async()=>{await Promise.allSettled([...d.images].map(img=>img.decode()));if(d.fonts)await d.fonts.ready;})(),new Promise(resolve=>setTimeout(resolve,4000))]);
+   await Promise.allSettled([...d.images].map(img=>img.decode()));
+   if(d.fonts)await d.fonts.ready;
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    if(generation!==skinTransition||!frame.isConnected)return;
    if(["journal","scan","inventory","transmissions"].includes(screen)){const stage=d.querySelector("#stage")||d.querySelector("#cabinet")||d.body;const count=unreadCount(store.read());d.querySelectorAll("#hunt-unread-count").forEach(n=>n.remove());if(count){const c=d.createElement("span");c.id="hunt-unread-count";c.textContent=count;c.style.cssText="position:absolute;left:91%;top:87%;background:#9e2119;color:white;border:1px solid gold;border-radius:50%;padding:2px 5px;font:bold 12px sans-serif;pointer-events:none;z-index:999";stage.append(c);}}
