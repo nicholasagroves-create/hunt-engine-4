@@ -139,6 +139,13 @@
       "gain": 0.005,
       "name": "Rotating dial / ratchet",
       "sourceVersion": 4
+    },
+    "messageNav": {
+      "file": "page-turn-single.mp3",
+      "gain": 0.03,
+      "name": "Single quick paper cue for Messages",
+      "sourceVersion": 2,
+      "duration": 0.38
     }
   },
   "ambienceReferences": {
