@@ -1,0 +1,24 @@
+name: V82 master snapshot
+on:
+  push:
+    branches: [dev/v82-engine-finalization]
+    paths: ['.github/workflows/v82-master-snapshot.yml']
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f597a797f936e639b4de5015653feecb88ce1636
+      - name: Export exact tracked baseline
+        run: |
+          git archive --format=zip --output=V82_FROZEN_MASTER.zip HEAD
+          sha256sum V82_FROZEN_MASTER.zip > V82_FROZEN_MASTER.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: V82-frozen-master
+          path: |
+            V82_FROZEN_MASTER.zip
+            V82_FROZEN_MASTER.sha256
