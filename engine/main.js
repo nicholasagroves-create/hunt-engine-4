@@ -1,3 +1,4 @@
+import {createAudioController} from "./audio/controller.js";
 import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
 import {createCompletedReviewStore} from "./core/review-store.js";
@@ -28,13 +29,14 @@ try{
  let tutorialReady=false;
  tutorial.addEventListener("load",()=>{if(tutorial.contentDocument?.URL!=="about:blank")tutorialReady=true;});
  root.append(tutorial);
+ const sharedAudio=createAudioController();button.addEventListener("click",()=>sharedAudio.unlock(),{once:true});
  const entranceAudio=new Audio("./games/lost-observatory/packets/puzzles/00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3");entranceAudio.preload="auto";
  let play=null, entranceStarted=false, archiveEntered=false;
  const controls=d=>[...d.querySelectorAll("button,input,[role=button],a")];
  const label=b=>(b.textContent||b.value||"").trim();
  const visible=b=>b.getClientRects().length>0&&b.ownerDocument.defaultView.getComputedStyle(b).visibility!=="hidden";
  function enterArchive(){
-  if(archiveEntered)return;archiveEntered=true;
+  if(archiveEntered)return;archiveEntered=true;sharedAudio.setRoom("archive");
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
@@ -42,7 +44,7 @@ try{
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
-   root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true});
+   root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true,sharedAudio});
    const wait=setInterval(()=>{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
