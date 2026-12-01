@@ -1,0 +1,292 @@
+{
+  "interactive": {
+    "01": {
+      "file": "interactive-01.mp3",
+      "gain": 0.03,
+      "name": "Standard button click",
+      "sourceVersion": 2
+    },
+    "02": {
+      "file": "interactive-02.mp3",
+      "gain": 0.02,
+      "name": "Metal switch",
+      "sourceVersion": 2
+    },
+    "03": {
+      "file": "interactive-03.mp3",
+      "gain": 0.03,
+      "name": "Heavy breaker",
+      "sourceVersion": 2
+    },
+    "04": {
+      "file": "interactive-04.mp3",
+      "gain": 0.005,
+      "name": "Rotating dial / ratchet",
+      "sourceVersion": 4
+    },
+    "05": {
+      "file": "interactive-05.mp3",
+      "gain": 0.01,
+      "name": "Low mechanical tap",
+      "sourceVersion": 2
+    },
+    "06": {
+      "file": "interactive-06.mp3",
+      "gain": 0.01,
+      "name": "Medium mechanical tap",
+      "sourceVersion": 2
+    },
+    "07": {
+      "file": "interactive-07.mp3",
+      "gain": 0.01,
+      "name": "High mechanical tap",
+      "sourceVersion": 2
+    },
+    "08": {
+      "file": "interactive-08.mp3",
+      "gain": 0.01,
+      "name": "Wooden button",
+      "sourceVersion": 2
+    },
+    "09A": {
+      "file": "interactive-09A.mp3",
+      "gain": 0.051100000000000007,
+      "name": "Light gears \u2014 lighter heavy gear excerpt",
+      "sourceVersion": 5
+    },
+    "09B": {
+      "file": "interactive-09B.mp3",
+      "gain": 0.0062,
+      "name": "Light gears \u2014 alternate pendulum-labelled source",
+      "sourceVersion": 5
+    },
+    "10": {
+      "file": "interactive-10.mp3",
+      "gain": 0.04,
+      "name": "Heavy gears",
+      "sourceVersion": 2
+    },
+    "11": {
+      "file": "interactive-11.mp3",
+      "gain": 0.0045000000000000005,
+      "name": "Antique pendulum",
+      "sourceVersion": 4
+    },
+    "12": {
+      "file": "interactive-12.mp3",
+      "gain": 0.08,
+      "name": "Electrical contact",
+      "sourceVersion": 2
+    },
+    "13B": {
+      "file": "interactive-13B.mp3",
+      "gain": 0.0708,
+      "name": "Rejection \u2014 low mechanical thud",
+      "sourceVersion": 4
+    },
+    "14": {
+      "file": "interactive-14.mp3",
+      "gain": 0.02,
+      "name": "Metallic latch",
+      "sourceVersion": 2
+    },
+    "15": {
+      "file": "interactive-15.mp3",
+      "gain": 0.01,
+      "name": "Paper rustle",
+      "sourceVersion": 2
+    },
+    "16": {
+      "file": "interactive-16.mp3",
+      "gain": 0.05,
+      "name": "Paper handling",
+      "sourceVersion": 2
+    },
+    "17": {
+      "file": "interactive-17.mp3",
+      "gain": 0.03,
+      "name": "Page turn A",
+      "sourceVersion": 2
+    },
+    "18": {
+      "file": "interactive-18.mp3",
+      "gain": 0.03,
+      "name": "Page turn B",
+      "sourceVersion": 2
+    },
+    "19": {
+      "file": "interactive-19.mp3",
+      "gain": 0.01,
+      "name": "Discovery reward",
+      "sourceVersion": 2
+    },
+    "20": {
+      "file": "interactive-20.mp3",
+      "gain": 0.02,
+      "name": "Inventory reward",
+      "sourceVersion": 2
+    },
+    "21": {
+      "file": "interactive-21.mp3",
+      "gain": 0.03,
+      "name": "Character reveal",
+      "sourceVersion": 2
+    }
+  },
+  "ambienceReferences": {
+    "archive": {
+      "file": "ambience-archive.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-archive.ogg"
+    },
+    "entrance": {
+      "file": "ambience-entrance.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-entrance.ogg"
+    },
+    "records": {
+      "file": "ambience-records.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-records.ogg"
+    },
+    "dome": {
+      "file": "ambience-dome.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-dome.ogg"
+    },
+    "laboratory": {
+      "file": "ambience-laboratory.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-laboratory.ogg"
+    },
+    "circuit": {
+      "file": "ambience-circuit.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-circuit.ogg"
+    },
+    "radio": {
+      "file": "ambience-radio.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-radio.ogg"
+    },
+    "dawn": {
+      "file": "ambience-dawn.mp3",
+      "gain": 1,
+      "referenceOnly": true,
+      "loopFile": "loop-dawn.ogg"
+    }
+  },
+  "cinematic": {
+    "U03b_discovery_tone.ogg": "cinematic-U03b_discovery_tone.mp3",
+    "E01_rising_mechanical_whir.ogg": "cinematic-E01_rising_mechanical_whir.mp3",
+    "M02a_metal_switch.ogg": "cinematic-M02a_metal_switch.mp3",
+    "M02b_heavy_breaker.ogg": "cinematic-M02b_heavy_breaker.mp3",
+    "A07_radio_static.ogg": "cinematic-A07_radio_static.mp3",
+    "E03_celestial_harmonic_swell.ogg": "cinematic-E03_celestial_harmonic_swell.mp3",
+    "E06_warm_resonant_burst.ogg": "cinematic-E06_warm_resonant_burst.mp3",
+    "E05_electrical_discharge.ogg": "cinematic-E05_electrical_discharge.mp3",
+    "E02a_electrical_charge.ogg": "cinematic-E02a_electrical_charge.mp3",
+    "M06_electrical_contact.ogg": "cinematic-M06_electrical_contact.mp3",
+    "M01_soft_mechanical_click.ogg": "cinematic-M01_soft_mechanical_click.mp3",
+    "M04a_tap_high.ogg": "cinematic-M04a_tap_high.mp3"
+  },
+  "cinematicSettings": {
+    "keys": {
+      "click": "M01_soft_mechanical_click.ogg",
+      "pulse": "U03b_discovery_tone.ogg",
+      "burst": "E06_warm_resonant_burst.ogg",
+      "swell": "E03_celestial_harmonic_swell.ogg",
+      "whir": "E01_rising_mechanical_whir.ogg",
+      "switch": "M02a_metal_switch.ogg",
+      "breaker": "M02b_heavy_breaker.ogg",
+      "static": "A07_radio_static.ogg",
+      "contact": "M06_electrical_contact.ogg",
+      "charge": "E02a_electrical_charge.ogg",
+      "discharge": "E05_electrical_discharge.ogg",
+      "keytap": "M04a_tap_high.ogg",
+      "gong": "E06_warm_resonant_burst.ogg"
+    },
+    "offsets": {
+      "click": 0.019999999999999997,
+      "pulse": 1.25,
+      "burst": 2.31,
+      "switch": 0.22,
+      "breaker": 0.060000000000000005,
+      "contact": 0.09000000000000001,
+      "discharge": 1.06,
+      "keytap": 0,
+      "gong": 1.86
+    },
+    "levels": [
+      0.8,
+      0.6,
+      0.35,
+      0.3
+    ]
+  },
+  "existingNotification": "retain existing engine sound",
+  "sha256": {
+    "cinematic-E02a_electrical_charge.mp3": "38d1d5872ee8b1bec8cde0e76ffa19a27248f1c2184023bac462336c1619815e",
+    "interactive-17.mp3": "9d01be4b33ac18ae05b27a56c1f35b7e89ff3174efe34a3537641c417107d36d",
+    "loop-entrance.ogg": "5ea10cc92bf4c1be873aade8f72cacce95e523e00c80509b9584904869762f9a",
+    "interactive-12.mp3": "acddcb96e77158956d3b9c40c7ef8462142d1d5e82ca3050754d69bf96e18843",
+    "ambience-archive.mp3": "71cbf17914da8a1b95d245764658078ba2caeb612e8fa327694e4dc15e8deecc",
+    "cinematic-E03_celestial_harmonic_swell.mp3": "58c3e1e02c1efc1e6e35285a285efa41799d787d99d00e18bbc3c3c8b495e487",
+    "interactive-02.mp3": "dbb513437bc4efb8dd660da6233222b6605d1f68d4b9f23e5a9c636b1028cfda",
+    "cinematic-M06_electrical_contact.mp3": "35b702e91b540d9a1b192ce8262b3384d34458c4931ee1de233c676df06b4034",
+    "interactive-03.mp3": "488062335dc0e304449a8ca64c8387a03882b37675eef9a229dd83dc83c78513",
+    "interactive-01.mp3": "2af1c98c8791a521ff287bb8b3a2669fcfd904db2e6303fc054275de8fc26e76",
+    "interactive-18.mp3": "07266ddc715a37798ecff7a1f7696e8e6e570ef0fd7f2bb999b8a8969993af4c",
+    "cinematic-A07_radio_static.mp3": "41f0ed75a28e3761afbfd267189b83b4c56eff27bd6c6369a8647ac0ababd413",
+    "interactive-16.mp3": "47229be6f57b84fcc1154564be4bf57f93d8480260a411a1b4dcd2f6dd5c9964",
+    "cinematic-M02a_metal_switch.mp3": "6c52ebc9da7dbe2cd7b9fce44816136b361d19c947960b6fed3ef12555c54d99",
+    "ambience-records.mp3": "b34ef741e49a8b2d5819d6f3af9d731319cc8dfe1c67bc51225c825ab065353b",
+    "ambience-laboratory.mp3": "4e4b8ad91d176403436de87ece70a36ad096ff683b9e638fb10ba1359b746ee8",
+    "interactive-10.mp3": "4620b496bd3b6be32bfad049dbf86a95b1b9b9df3cf054cf1da88f3c45fe484c",
+    "ambience-entrance.mp3": "1c7f6273641d0f01971ef71a47c2c0b789278b9b04c51937ec290e3373465121",
+    "loop-dawn.ogg": "0ae5c5e303216aeedde2eec168cd8d10c96a2972969a104d33797e67c43fdc44",
+    "ambience-circuit.mp3": "a6fe0a0b078e31dac16a96653c2e7019a6c4b9c96122e3837b96091d921f1290",
+    "ambience-dawn.mp3": "afa9b324973f8026e551f934f7bd2072308e137cccb35dade0b408ca0109b4b3",
+    "interactive-19.mp3": "c00e04896212e59285ac7578d8c2ec1a23ede28e198da6d24c1a78a1f80a5f12",
+    "interactive-09B.mp3": "3945c6815f1c9d73bb7b99f2c6c585490366fae41f9efd721b57ab83d5666b92",
+    "loop-laboratory.ogg": "e31577f3aa6713a0daaa3de4b6f8489b787ed8c42cec4b069c8bf33c8db6f49a",
+    "interactive-04.mp3": "306db4fcbea529f13283c4ed2f4292330a99de61f5bba5ae24b61b822a486e31",
+    "loop-circuit.ogg": "3bec4c5ebf812e1bf7214bd87cd6d2792074a484e051bbcd1f6ce95d64a8580f",
+    "ambience-dome.mp3": "f65736baf688e27d328db9e556f6525b3ab05996a03ec7ac947d4ce340ca5f0b",
+    "interactive-21.mp3": "7b429a65a070a26d3ba685ddf29bfc090c64f78fa96baf392943f5d4f24bbf39",
+    "interactive-08.mp3": "705fee5474b05d9b64cf35d79f450bd4b1e67dc2bc43bf28ec1f3323d2816937",
+    "loop-records.ogg": "23ab4ffec93320461f813251d3b64ad5f0b295c5cb87eacd80c70a5116095595",
+    "loop-archive.ogg": "2102078de8aff6dbd3aa51e0ec1aaff933ffb2be2d68b148c5473db5b0df46d4",
+    "ambience-radio.mp3": "396d532eacf3f8bb1b05698ec1de6e3eb66883802c8c01ae6b611f57805ffe3c",
+    "loop-dome.ogg": "1f49c96181abd2697920e999ca584a5d0ed375fc9025eff3cf3aa5205a2a057f",
+    "interactive-09A.mp3": "8912524684cf7936a60cc51d38e660d31acf841eb8a49e3742c6e295d6ebe8da",
+    "interactive-06.mp3": "ab1b749b064ddb3bad04358a9e153a39fdbe0e5905ea0e200042af713fb8bb85",
+    "archive-creak.ogg": "d00f60542228ea12234e8e21a677a04765d639d3a042a67f4c6e7b786fe5c9ec",
+    "interactive-07.mp3": "65445854cc5bf7fc41d495c0cafec763808a50f1d6518667c310aced7a2bf985",
+    "interactive-15.mp3": "35e7489dfa04d44e55c5f489978f8ae7b1540d54fc0e5ab634e911c19d3830f4",
+    "cinematic-M02b_heavy_breaker.mp3": "8d07133da261dd2cbfe7085cdb382d1a62ce6d8f06b78f480c74b4da38561fd6",
+    "cinematic-M04a_tap_high.mp3": "dc94a3f62151815eb3a28ced50e70f605a9a0dec3275c011e8c7a0eb4f4f814f",
+    "interactive-11.mp3": "6c9b156d0c776dd110cd9c4fe3df2cc51354c113e53e01a1d3f167c1dd602041",
+    "cinematic-M01_soft_mechanical_click.mp3": "2af1c98c8791a521ff287bb8b3a2669fcfd904db2e6303fc054275de8fc26e76",
+    "cinematic-E01_rising_mechanical_whir.mp3": "664c1b9ab72cdeb418d001f2795066e1dfbaedcdc5e5580e42e984b7c72ba787",
+    "interactive-13B.mp3": "c74b0006242318f55de798301a78ab731783ac5ae7fd6aef943a0e48a7de097a",
+    "cinematic-E05_electrical_discharge.mp3": "b30821c7ab92825150251910e35925775efb2e714f05a7102a21bc845b3a3f05",
+    "interactive-20.mp3": "7c9ce91a968bd6a6a63ea8541bffd9fafbf8a6ad40ac38e9ef5e3dfb30e36609",
+    "interactive-14.mp3": "7f9b849088899cfc425dc580d36a8b4dff593c8de441cee791641124d70c3322",
+    "interactive-05.mp3": "e33bd8f698ba3a60bb324f2068369aa5d1063cc77ecef385669b0224bb253363",
+    "cinematic-U03b_discovery_tone.mp3": "123f10f5bea5a0f30348f41aba8d7e36f22f67b68183a4569e257cd4a62ee501",
+    "cinematic-E06_warm_resonant_burst.mp3": "441b69312fa7e260ef362cfcc3ab959b640e7db50da5f31aaf43a5db19b8f264",
+    "loop-radio.ogg": "6eb0b6667189b23b7dbbe2cea46ef7797895aa7df6d53465b33025926c9ca095"
+  },
+  "archiveCreak": {
+    "file": "archive-creak.ogg",
+    "gain": 0.068305197459637
+  }
+}
