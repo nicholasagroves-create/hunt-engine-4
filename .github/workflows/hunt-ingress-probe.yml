@@ -1,0 +1,29 @@
+name: Hunt ingress probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare baseline and spoofed forwarding headers
+        env:
+          PROBE_SECRET: ${{ secrets.HUNT_PROBE_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const secret=process.env.PROBE_SECRET;
+          assert.ok(secret?.length>=32,'Configure dedicated probe secret in GitHub Actions');
+          const base='https://hunt-ingress-probe.onrender.com';
+          const request=async(headers={})=>fetch(base+'/probe',{headers:{authorization:'Bearer '+secret,...headers},signal:AbortSignal.timeout(90000)});
+          const denied=await fetch(base+'/probe',{signal:AbortSignal.timeout(90000)});
+          assert.equal(denied.status,401);
+          const read=async headers=>{const r=await request(headers);assert.equal(r.status,200);return r.json();};
+          const a=await read({});
+          const b=await read({'x-forwarded-for':'192.0.2.11','cf-connecting-ip':'192.0.2.12','true-client-ip':'192.0.2.13'});
+          const c=await read({});
+          const last=x=>x.forwarded.at(-1);
+          console.log(JSON.stringify({baselineStable:{peer:a.peer===c.peer,forwardedLast:last(a)===last(c),cloudflare:a.cloudflare===c.cloudflare,trueClient:a.trueClient===c.trueClient},spoofComparison:{peer:a.peer===b.peer,forwardedLast:last(a)===last(b),cloudflare:a.cloudflare===b.cloudflare,trueClient:a.trueClient===b.trueClient},chainLengths:[a.forwarded.length,b.forwarded.length,c.forwarded.length],present:{peer:!!a.peer,forwardedLast:!!last(a),cloudflare:!!a.cloudflare,trueClient:!!a.trueClient}}));
+          JS
