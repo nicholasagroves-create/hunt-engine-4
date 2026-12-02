@@ -1,0 +1,31 @@
+import {createServer} from 'node:http';
+import {createHmac} from 'node:crypto';
+import {Readable} from 'node:stream';
+import {createAdventurePassApi} from './api.mjs';
+
+// Direct listener only. Forwarded headers are deliberately ignored.
+// A reverse proxy deployment requires a separately reviewed identity adapter.
+export function createHttpHost({passService,progressService,identitySecret,allowedOrigins=[],maxBodyBytes=262144}){
+ if(typeof identitySecret!=='string'||Buffer.byteLength(identitySecret)<32)throw new Error('Identity secret required');
+ const api=createAdventurePassApi({passService,progressService,allowedOrigins,maxBodyBytes,
+ requesterIdentity:(_req,context)=>context.address?createHmac('sha256',identitySecret).update(context.address.replace(/^::ffff:/,'')).digest('hex'):null});
+ const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:8192},async(req,res)=>{
+  const fail=status=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','connection':'close'});res.end('{"ok":false}');};
+  try{
+   if(!req.url?.startsWith('/')||req.url.startsWith('//')||req.url.includes('\\'))return fail(400);
+   if(!['GET','PUT','POST','OPTIONS'].includes(req.method))return fail(405);
+   const hasBody=['PUT','POST'].includes(req.method);
+   if(Number(req.headers['content-length'])>maxBodyBytes)return fail(413);
+   if(!hasBody&&(req.headers['transfer-encoding']||Number(req.headers['content-length'])>0))return fail(400);
+   const headers=new Headers();
+   for(const [key,value] of Object.entries(req.headers))if(value!==undefined)headers.set(key,Array.isArray(value)?value.join(', '):value);
+   const request=new Request('http://hunt.invalid'+req.url,{method:req.method,headers,...(hasBody?{body:Readable.toWeb(req),duplex:'half'}:{})});
+   const response=await api(request,{address:req.socket.remoteAddress});
+   const output=Buffer.from(await response.arrayBuffer());
+   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(output);
+  }catch{if(!res.headersSent)fail(500);else res.destroy();}
+ });
+ server.setTimeout(20000,socket=>socket.destroy());
+ server.keepAliveTimeout=5000;
+ return server;
+}
