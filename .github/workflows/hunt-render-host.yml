@@ -1,0 +1,37 @@
+name: Hunt Render host
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths:
+      - backend/adventure-pass/http-host.mjs
+      - backend/adventure-pass/render-identity.mjs
+      - .github/workflows/hunt-render-host.yml
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHttpHost} from './backend/adventure-pass/http-host.mjs';
+          import {renderIdentityCandidate} from './backend/adventure-pass/render-identity.mjs';
+          for(const identityAdapter of [null,renderIdentityCandidate]){
+            const host=createHttpHost({passService:{},progressService:{},identitySecret:'test-only-secret-'.repeat(3),identityAdapter,health:{ready:async()=>true}});
+            await new Promise(resolve=>host.listen(0,'127.0.0.1',resolve));
+            try{
+              const base='http://127.0.0.1:'+host.address().port;
+              for(const path of ['/healthz?utm_source=test','/readyz'])assert.equal((await fetch(base+path)).status,200);
+              const request=headers=>fetch(base+'/unknown-route',{headers});
+              const valid={'cf-connecting-ip':'192.0.2.1','true-client-ip':'192.0.2.1'};
+              const invalid={...valid,'true-client-ip':'192.0.2.2'};
+              const normal=await request(valid);
+              assert.notEqual(normal.status,403);
+              assert.ok(normal.status<500);
+              assert.equal((await request(invalid)).status,identityAdapter?403:normal.status);
+              assert.equal((await request({})).status,identityAdapter?403:normal.status);
+            }finally{await new Promise(resolve=>host.close(resolve));}
+          }
+          JS
