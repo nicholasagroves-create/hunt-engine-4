@@ -36,6 +36,35 @@ try {
    assert.equal(offline.at(-1).status,503);
  } finally {await page.context().setOffline(false);}
  console.log('Service worker installation, 175 adventure cache entries and offline resource fallback passed');
+
+ // Integrated content/state progression using real engine modules and adventure records.
+ const progression=await page.evaluate(async()=>{
+   const {loadAdventure}=await import('/engine/core/content.js');
+   const {createSaveStore}=await import('/engine/core/state.js');
+   const {openCurrentChain,completeWithStory}=await import('/engine/core/story-controller.js');
+   const {game,content}=await loadAdventure('lost-observatory');
+   const memory=new Map();
+   const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+   const store=createSaveStore(game.id,storage);
+   const order=['observatory-entrance','circuit-chamber','radio-room','records-room','private-laboratory','observation-dome','dawn-protocol'];
+   const steps=[];
+   for(const id of order){
+     const chain=openCurrentChain(store,content.storyChains);
+     const puzzle=content.puzzles.find(p=>p.id===id);
+     const result=completeWithStory(store,puzzle,content.storyChains);
+     const snapshot=store.read();
+     const duplicate=completeWithStory(store,puzzle,content.storyChains);
+     steps.push({id,awarded:result.awarded,chain:result.chain?.id,expected:chain?.id,duplicate:duplicate.awarded,unchanged:JSON.stringify(snapshot)===JSON.stringify(store.read()),journals:[...(chain?.openingEntries||[]),...(chain?.closingEntries||[])].every(j=>snapshot.journals.unlocked.includes(j)),tile:!chain?.archiveAssignment||snapshot.characters.tiles.some(t=>t.puzzleId===id&&t.characterId===chain.archiveAssignment)});
+   }
+   const final=store.read();
+   return {steps,inventory:final.inventory.collected,chains:final.story.completedChains.length,expectedChains:content.storyChains.length,remaining:openCurrentChain(store,content.storyChains),reloadMatches:JSON.stringify(createSaveStore(game.id,storage).read())===JSON.stringify(final)};
+ });
+ assert.ok(progression.steps.every(s=>s.awarded&&s.chain===s.expected&&!s.duplicate&&s.unchanged&&s.journals&&s.tile));
+ assert.deepEqual(progression.inventory.slice().sort(),['inventory-dawn','inventory-echo','inventory-light','inventory-north','inventory-seven']);
+ assert.equal(progression.chains,progression.expectedChains);
+ assert.equal(progression.remaining,null);
+ assert.equal(progression.reloadMatches,true);
+ console.log('Integrated story progression, alternate puzzle order, journal unlocks, shelf assignments, inventory and duplicate reward prevention passed');
  const begin=page.getByRole('button',{name:'Begin Adventure',exact:true});
  await begin.waitFor({timeout:60000});
  await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Begin Adventure'&&!b.disabled),{},{timeout:60000});
