@@ -58,4 +58,35 @@ try {
  console.log('Interface tutorial and five-screen navigation passed');
  assert.deepEqual(errors,[]);
  console.log('Mobile startup, entrance preload and opening cinematic launch passed');
+
+ // Exercise real adventure hooks against the real Records Room packet.
+ // Isolated iframe avoids changing the player's story progression.
+ await page.goto('http://127.0.0.1:8000/games/lost-observatory/content/puzzles.json');
+ await page.evaluate(async()=>{
+   const {presentation}=await import('/games/lost-observatory/presentation.js');
+   const puzzles=await fetch('/games/lost-observatory/content/puzzles.json').then(r=>r.json());
+   const target=puzzles.find(p=>p.id==='records-room');
+   document.body.replaceChildren();
+   const frame=document.createElement('iframe');
+   frame.id='regression-packet';frame.style.cssText='width:100%;height:100vh;border:0';
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src=new URL(target.mechanicConfig.src,location.origin+'/').href;
+   document.body.append(frame);await loaded;
+   window.regressionCues=[];
+   presentation.installPuzzleEffects(frame,target,{cue:(...args)=>window.regressionCues.push(args),speed:()=>{},unlock:()=>{}});
+   presentation.installPuzzleInstructions(frame,target.id);
+ });
+ const records=page.frameLocator('#regression-packet');
+ await records.locator('#begin').click();
+ await records.locator('#hunt-instructions').waitFor({state:'visible'});
+ await records.locator('#hunt-instructions').click();
+ await records.locator('#instructions').waitFor({state:'visible'});
+ await records.locator('#begin').click();
+ await records.locator('#game').waitFor({state:'visible'});
+ // Enter the packet's actual answer through its real dial handler.
+ await records.locator('body').evaluate(b=>b.ownerDocument.defaultView.eval('for(const letter of signal)dial(letter)'));
+ await records.locator('#reward').waitFor({state:'visible',timeout:20000});
+ assert.ok(await page.evaluate(()=>regressionCues.some(c=>c[0]==='gong')));
+ console.log('Records Room instructions, solved dial, reward and audio cue passed');
+ assert.deepEqual(errors,[]);
 } finally {await browser.close();}
