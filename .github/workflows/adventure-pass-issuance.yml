@@ -34,3 +34,5 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/sessions.sql
       - run: python3 supabase/tests/concurrency.py
       - run: node --test backend/adventure-pass/*.test.mjs
+      - run: npm install --no-save --package-lock=false --ignore-scripts pg@8.16.3
+      - run: node backend/adventure-pass/service.integration.mjs
