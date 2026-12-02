@@ -1,0 +1,67 @@
+name: Hunt Staging Service
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['.github/workflows/hunt-staging-service.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hunt-staging-service
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.ref == 'refs/heads/dev/adventure-pass-backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --ignore-scripts pg@8.16.3
+      - name: Run existing composed service regression against staging
+        env:
+          DB_URL: ${{ secrets.HUNT_STAGING_DB_URL }}
+          PGPASSWORD: ${{ secrets.HUNT_STAGING_DB_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$PGPASSWORD"
+          test "$DB_URL" = 'postgresql://postgres.wgfekqnulwrpwlvtqjym@aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require'
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('backend/adventure-pass/service.integration.mjs')
+          s=p.read_text()
+          s=s.replace("const pool=new pg.Pool();", """const pool=new pg.Pool({connectionString:process.env.DB_URL,password:process.env.PGPASSWORD,connectionTimeoutMillis:15000,statement_timeout:20000});
+          const fixture='staging-service-'+randomUUID();
+          const prefix=Array.from(randomUUID().replace(/-/g,'').slice(0,8),c=>'ABCDEFGHIJKLMNOP'[parseInt(c,16)]).join('');
+          const admin=pool;
+          const db={query:async (...args)=>{const c=await admin.connect();try{await c.query('SET ROLE service_role');return await c.query(...args);}finally{c.release(true);}},connect:async()=>{const c=await admin.connect();try{await c.query('SET ROLE service_role');}catch(e){c.release(true);throw e;}return c;}};
+          """)
+          s=s.replace("const pepper='integration-only-secret-not-for-production';","const pepper=randomUUID()+randomUUID();")
+          s=s.replace("db:pool","db:db")
+          s=s.replace("'integration'", "fixture")
+          s=s.replace("requesterKey:'integration-requester'","requesterKey:fixture+'-requester'")
+          s=s.replace("values (fixture,", "values ('\u0024{fixture}',")
+          # SQL strings containing fixture interpolation must be template literals.
+          s=s.replace('pool.query("insert into hunt_private.adventures', 'pool.query(`insert into hunt_private.adventures').replace("true)\");","true)`);")
+          s=s.replace('pool.query("insert into hunt_private.campaigns','pool.query(`insert into hunt_private.campaigns').replace("'complimentary')\",[","'complimentary')`,[")
+          s=s.replace("prefix:'IT'","prefix:prefix").replace("assert.match(pass.publicId,/^IT-\\d{6}$/);","assert.ok(pass.publicId.startsWith(prefix+'-'));")
+          s=s.replace("'integration-payment'","fixture+'-payment'")
+          s=s.replace("}finally{await pool.end();}", """}finally{
+            try{
+              await pool.query('BEGIN;'); 
+              const c=await pool.connect();
+              try{await c.query('BEGIN');
+              for(const t of ['redemptions','sessions','progress']) await c.query('DELETE FROM hunt_private.'+t+' WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id=$1)',[fixture]);
+              for(const t of ['passes','campaigns']) await c.query('DELETE FROM hunt_private.'+t+' WHERE adventure_id=$1',[fixture]);
+              await c.query('DELETE FROM hunt_private.adventures WHERE id=$1',[fixture]);
+              await c.query('COMMIT');
+              }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release(true);}
+            }finally{await pool.end();}
+          }""".replace("await pool.query('BEGIN;');",""))
+          p.with_name('service.staging.generated.mjs').write_text(s)
+          PY
+          node backend/adventure-pass/service.staging.generated.mjs
