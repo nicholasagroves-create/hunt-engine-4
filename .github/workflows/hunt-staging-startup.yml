@@ -23,7 +23,7 @@ jobs:
           import {startStaging} from './backend/adventure-pass/staging-startup.mjs';
           const env={HUNT_ENV:'staging',HUNT_PASS_PEPPER:'a'.repeat(32),HUNT_IDENTITY_SECRET:'b'.repeat(32),HUNT_ALLOWED_ORIGINS:'https://example.invalid',PORT:'18080'};
           let healthy=true;
-          const db={query:async()=>{if(!healthy)throw Error('Unavailable');return {rows:[{role:'service_role'}]};},connect:async()=>{throw Error('Unexpected connection')}};
+          const db={query:async()=>{if(!healthy)throw Error('Unavailable');return {rows:[{role:'hunt_staging_runtime'}]};},connect:async()=>{throw Error('Unexpected connection')}};
           await assert.rejects(startStaging({env}));
           await assert.rejects(startStaging({env:{...env,HUNT_ENV:'production'},db}));
           await assert.rejects(startStaging({env:{...env,HUNT_ALLOWED_ORIGINS:''},db}));
