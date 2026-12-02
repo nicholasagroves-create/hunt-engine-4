@@ -2,7 +2,7 @@ name: Hunt Staging Startup
 on:
   push:
     branches: [dev/adventure-pass-backend]
-    paths: ['backend/adventure-pass/staging-startup.mjs', 'backend/adventure-pass/staging-db*.mjs', '.github/workflows/hunt-staging-startup.yml']
+    paths: ['backend/adventure-pass/staging-startup.mjs', 'backend/adventure-pass/health.mjs', 'backend/adventure-pass/http-host.mjs', 'backend/adventure-pass/staging-db*.mjs', '.github/workflows/hunt-staging-startup.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,8 @@ jobs:
           import assert from 'node:assert/strict';
           import {startStaging} from './backend/adventure-pass/staging-startup.mjs';
           const env={HUNT_ENV:'staging',HUNT_PASS_PEPPER:'a'.repeat(32),HUNT_IDENTITY_SECRET:'b'.repeat(32),HUNT_ALLOWED_ORIGINS:'https://example.invalid',PORT:'18080'};
-          const db={query:async()=>({rows:[{role:'service_role'}]}),connect:async()=>{throw Error('Unexpected connection')}};
+          let healthy=true;
+          const db={query:async()=>{if(!healthy)throw Error('Unavailable');return {rows:[{role:'service_role'}]};},connect:async()=>{throw Error('Unexpected connection')}};
           await assert.rejects(startStaging({env}));
           await assert.rejects(startStaging({env:{...env,HUNT_ENV:'production'},db}));
           await assert.rejects(startStaging({env:{...env,HUNT_ALLOWED_ORIGINS:''},db}));
@@ -33,7 +34,15 @@ jobs:
             assert.equal(host.address().port,18080);
             const response=await fetch('http://127.0.0.1:18080/v1/progress');
             assert.equal(response.status,401);
-          }finally{host.closeAllConnections();await new Promise(resolve=>host.close(resolve));}
+            const get=path=>fetch('http://127.0.0.1:18080'+path);
+            assert.equal((await get('/healthz')).status,200);
+            assert.equal((await get('/readyz')).status,200);
+            healthy=false;
+            assert.equal((await get('/readyz')).status,503);
+            assert.equal((await get('/healthz')).status,200);
+            healthy=true;
+            assert.equal((await get('/readyz')).status,200);
+          }finally{await host.shutdown();assert.equal(host.listening,false);}
           JS
 
       - run: node --test backend/adventure-pass/staging-db.test.mjs
