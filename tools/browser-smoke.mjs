@@ -89,4 +89,38 @@ try {
  assert.ok(await page.evaluate(()=>regressionCues.some(c=>c[0]==='gong')));
  console.log('Records Room instructions, solved dial, reward and audio cue passed');
  assert.deepEqual(errors,[]);
+
+ // Observation Dome: exercise real alignment validation and full reward effect.
+ await page.evaluate(async()=>{
+   const {presentation}=await import('/games/lost-observatory/presentation.js');
+   const puzzles=await fetch('/games/lost-observatory/content/puzzles.json').then(r=>r.json());
+   const target=puzzles.find(p=>p.id==='observation-dome');
+   const frame=document.createElement('iframe');
+   frame.id='regression-packet';frame.style.cssText='width:100%;height:100vh;border:0';
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src=new URL(target.mechanicConfig.src,location.origin+'/').href;
+   document.body.replaceChildren(frame);await loaded;
+   window.regressionCues=[];
+   presentation.installPuzzleEffects(frame,target,{cue:(...args)=>window.regressionCues.push(args),speed:()=>{},unlock:()=>{}});
+   presentation.installPuzzleInstructions(frame,target.id);
+ });
+ const dome=page.frameLocator('#regression-packet');
+ await dome.locator('#beginPuzzle').click();
+ await dome.locator('#hunt-instructions').click();
+ await dome.locator('#instructionStage').waitFor({state:'visible'});
+ await dome.locator('#beginPuzzle').click();
+ await dome.locator('#game').waitFor({state:'visible'});
+ // Center the actual target using the packet's own quaternion math.
+ const aligned=await dome.locator('body').evaluate(b=>b.ownerDocument.defaultView.eval(`
+   orientation=[1,0,0,0];
+   {const c=atlas.find(c=>c.name==='Orion'),d=c.lon-1.05,k=Math.cos(c.lat),s=Math.sin(c.lat);
+   orientation=arcRotation([k*Math.sin(d),s*Math.cos(.16)-k*Math.cos(d)*Math.sin(.16),s*Math.sin(.16)+k*Math.cos(d)*Math.cos(.16)],[0,0,1]);}
+   update();current()?.name
+ `));
+ assert.equal(aligned,'Orion');
+ await dome.locator('#confirm').click();
+ await dome.locator('#rewardStage').waitFor({state:'visible',timeout:25000});
+ assert.ok(await page.evaluate(()=>['swell','pulse','whir','burst'].every(name=>regressionCues.some(c=>c[0]===name))));
+ console.log('Observation Dome instructions, alignment, reward and audio cues passed');
+ assert.deepEqual(errors,[]);
 } finally {await browser.close();}
