@@ -56,3 +56,4 @@ jobs:
           END $$;
           ROLLBACK;
           SQL
+# Post-migration-eight staging regression checkpoint.
