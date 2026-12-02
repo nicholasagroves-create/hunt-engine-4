@@ -26,6 +26,7 @@ jobs:
           const read=async headers=>{const r=await request(headers);assert.equal(r.status,200);return r.json();};
           const a=await read({});
           const last=x=>x.forwarded.at(-1);
+          console.log(JSON.stringify({baselineMatches:{cloudflareTrueClient:a.cloudflare===a.trueClient,cloudflareChainPositions:a.forwarded.map(v=>!!v&&v===a.cloudflare),trueClientChainPositions:a.forwarded.map(v=>!!v&&v===a.trueClient),peerChainPositions:a.forwarded.map(v=>!!v&&v===a.peer)}}));
           for(const [name,value] of Object.entries({'x-forwarded-for':'192.0.2.11','cf-connecting-ip':'192.0.2.12','true-client-ip':'192.0.2.13'})){
             const r=await request({[name]:value});
             const c=await read({});
