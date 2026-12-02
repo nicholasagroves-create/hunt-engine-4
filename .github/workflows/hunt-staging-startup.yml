@@ -2,7 +2,7 @@ name: Hunt Staging Startup
 on:
   push:
     branches: [dev/adventure-pass-backend]
-    paths: ['backend/adventure-pass/staging-startup.mjs', '.github/workflows/hunt-staging-startup.yml']
+    paths: ['backend/adventure-pass/staging-startup.mjs', 'backend/adventure-pass/staging-db*.mjs', '.github/workflows/hunt-staging-startup.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,3 +35,5 @@ jobs:
             assert.equal(response.status,401);
           }finally{host.closeAllConnections();await new Promise(resolve=>host.close(resolve));}
           JS
+
+      - run: node --test backend/adventure-pass/staging-db.test.mjs
