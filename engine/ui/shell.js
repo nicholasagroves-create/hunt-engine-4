@@ -51,7 +51,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  const scrolls={...(save.navigation.archiveScroll||{})};
  let screenScroll=0;
  const wrapper=el("div","app-shell");
- const audio=game.id==="lost-observatory"?(sharedAudio||createAudioController(new URL('../../games/'+game.id+'/audio/',import.meta.url))):null;
+ const audio=presentation?.useAdventureAudio?(sharedAudio||createAudioController(new URL('../../games/'+game.id+'/audio/',import.meta.url))):null;
  const roomMap=presentation?.roomMap||{};
  const audioControls=audio?mountAudioControls(audio):null;
  if(audio){document.addEventListener("load",e=>{if(e.target instanceof HTMLIFrameElement)bindAudioFrame(e.target,audio)},true);}
@@ -112,7 +112,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  let notificationSeen=new Set();
  const unreadCount=s=>s.transmissions.active.filter(x=>!notificationSeen.has(typeof x==="string"?x:x.id||x.transmissionId)).length;
  const exitParchmentArt=new Image();
- if(game.id==="lost-observatory")exitParchmentArt.src=(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_PUZZLE_EXIT_PARCHMENT_FINAL.png";
+ if(presentation?.usePacketScreens)exitParchmentArt.src=(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_PUZZLE_EXIT_PARCHMENT_FINAL.png";
  function confirmPuzzleExit(){
   if(wrapper.querySelector("[data-exit-confirm]"))return;
   const shade=el("div");shade.dataset.exitConfirm="true";shade.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000a;display:grid;place-items:center;padding:24px";
@@ -120,7 +120,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   panel.append(el("h2","","Leave this puzzle?"),el("p","","Your unfinished attempt will reset. You may return to this puzzle later."));
   const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
   for(const b of [keep,leave]){b.style.cssText="display:block;width:100%;margin-top:12px;padding:14px 8px;border:3px double #cda65e;border-radius:7px;background:#173c30;color:#ffe1a0;font:bold 15px Georgia,serif";panel.append(b);}leave.style.background="#674326";shade.append(panel);wrapper.append(shade);keep.focus();
-  if(game.id==="lost-observatory"){
+  if(presentation?.usePacketScreens){
    panel.style.visibility="hidden";
    const art=exitParchmentArt.cloneNode();
    const showArt=()=>{if(!shade.isConnected)return;
@@ -143,7 +143,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   if(puzzle||onboarding)return;
   stopScanner();manual=false;scanMessage="";
   if(screen==="archive")captureScroll();
-  screen=id;detail=null;remember();render();if(id==="scan"&&game.id!=="lost-observatory")startScanner();
+  screen=id;detail=null;remember();render();if(id==="scan"&&!presentation?.usePacketScreens)startScanner();
  }
  function captureScroll(){
   const pane=wrapper.querySelector(".screen-body");
@@ -319,7 +319,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   }else if(t.layout==="characters"){
    const revealed=new Set(store.read().characters.revealed);
    const items=(content.characters||[]).filter(c=>revealed.has(c.id)).map(c=>({id:c.id,title:c.name||c.title||c.id}));
-   if(game.id==="lost-observatory"){
+   if(presentation?.usePacketScreens){
     const portraits=el("div","observatory-portraits");
     for(const character of content.characters){const known=revealed.has(character.id),done=store.read().characters.completed.includes(character.id);const card=btn("",()=>{if(known)openItem({id:character.id,title:character.name});},"observatory-portrait");card.disabled=!known;const img=el("img");img.src=done?character.completedPortrait:known?character.portrait:character.unknownPortrait;img.alt=known?character.name:"Unknown character";card.append(img,el("span","",img.alt));portraits.append(card);}pane.append(portraits);
    }else pane.append(listPanel("Your characters","Characters and their puzzle tiles appear here as the story unfolds.",items,openItem));
@@ -385,7 +385,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   const nextAudioRoom=endingStage>=0||onboarding&&!puzzle?null:puzzle?roomMap[activePuzzle?.id]||null:"archive";if(nextAudioRoom!==audioRoom){audioRoom=nextAudioRoom;audio?.stopCinematic();audio?.setRoom(nextAudioRoom);}
   if(puzzle&&activePuzzle?.id==='dawn-protocol')prepareClosing();else if(endingStage<0)disposeClosing();
   const generation=++skinTransition;
-  const isSkin=game.id==="lost-observatory"&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory","transmissions","scan"].includes(screen);
+  const isSkin=presentation?.usePacketScreens&&!puzzle&&!onboarding&&!replayOpening&&endingStage<0&&["archive","journal","inventory","transmissions","scan"].includes(screen);
   const outgoingJournal=storyJournalFrame?.isConnected?storyJournalFrame:null;storyJournalFrame=null;
   const previous=isSkin?(outgoingJournal||wrapper.querySelector("iframe[data-ready-skin]")):null;
   if(previous){for(const child of [...wrapper.children])if(child!==previous)child.remove();}
@@ -414,7 +414,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    else {mountHtmlPacket(stage,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/cinematics/"+endingPackets[0]});stage.append(btn("Continue",()=>{endingStage=1;render();},"primary-button"));}
    wrapper.append(stage);return;
   }
-  wrapper.className="app-shell "+(game.id==="lost-observatory"?"observatory-skin ":"")+"transition-"+(isSkin||transition==="none"?"none":"fade");
+  wrapper.className="app-shell "+(presentation?.shellClass?presentation.shellClass+" ":"")+"transition-"+(isSkin||transition==="none"?"none":"fade");
   if(puzzle){
    const full=el("main","puzzle-screen");
    const top=el("header","puzzle-header");
@@ -466,7 +466,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    wrapper.append(full);return;
   }
   if(onboarding||replayOpening){renderOpening();return;}
-  if(game.id==="lost-observatory"&&screen==="archive"){
+  if(presentation?.usePacketScreens&&screen==="archive"){
    const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/archive-v1/lost_observatory_ARCHIVE_SKIN_FINAL.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";
    prepareSkin(frame);
@@ -543,7 +543,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     }
    });return;
   }
-  if(game.id==="lost-observatory"&&screen==="journal"){
+  if(presentation?.usePacketScreens&&screen==="journal"){
    const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/archive-v1/lost_observatory_JOURNAL_SKIN_FINAL.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";
    prepareSkin(frame);
@@ -567,7 +567,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
    });return;
   }
-  if(game.id==="lost-observatory"&&screen==="scan"){
+  if(presentation?.usePacketScreens&&screen==="scan"){
    const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_SCANNER_SKIN_FINAL.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";frame.allow="camera; autoplay";prepareSkin(frame);
    frame.addEventListener("load",()=>{
@@ -587,7 +587,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     revealSkin(frame);
    });return;
   }
-  if(game.id==="lost-observatory"&&screen==="transmissions"){
+  if(presentation?.usePacketScreens&&screen==="transmissions"){
    const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_TRANSMISSION_READER_SKIN_FINAL.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";prepareSkin(frame);
    frame.addEventListener("load",async()=>{
@@ -622,7 +622,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     revealSkin(frame);
    });return;
   }
-  if(game.id==="lost-observatory"&&screen==="inventory"){
+  if(presentation?.usePacketScreens&&screen==="inventory"){
    const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_INVENTORY_SKIN_FINAL.html"});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";
    prepareSkin(frame);
@@ -664,7 +664,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     }else revealSkin(frame);
    });return;
   }
-  if(game.id==="lost-observatory"&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions","scan"].includes(screen)){
+  if(presentation?.usePacketScreens&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions","scan"].includes(screen)){
    const name=screen==="transmissions"?"messages":screen;
    const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_"+(name==="scan"?"SCANNER_SKIN_FINAL.html":name.toUpperCase()+"_SKIN_FINAL.html"),inventory:()=>store.read().inventory.collected});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";frame.allow="camera; autoplay";
@@ -714,7 +714,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  }
  if(activationTest){activePuzzle=content.puzzles.find(p=>p.id==="circuit-chamber");store.discoverPuzzle(activePuzzle.id);puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:false});puzzle=true;const chain=currentChain(content.storyChains,store.read());if(chain)persist(s=>{if(!s.story.openedChains.includes(chain.id))s.story.openedChains.push(chain.id);s.story.activeChainId=chain.id;for(const id of chain.openingEntries||[])if(!s.journals.unlocked.includes(id))s.journals.unlocked.push(id);});}
  render();
- if(!onboarding&&screen==="scan"&&game.id!=="lost-observatory")requestAnimationFrame(startScanner);
+ if(!onboarding&&screen==="scan"&&!presentation?.usePacketScreens)requestAnimationFrame(startScanner);
  const params=new URL(location.href).searchParams;
  const incoming=params.get("code");
  if(incoming){history.replaceState(null,"",location.pathname+location.hash);if(!onboarding){screen="scan";remember();render();handleDiscovery(incoming);}else{const parsed=parseDiscoveryInput(incoming,game.id,location.href);if(parsed.ok)persist(s=>{s.onboarding.pendingInitialQr=parsed.code;});}}
