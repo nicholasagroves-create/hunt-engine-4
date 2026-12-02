@@ -7,7 +7,8 @@ const port=Number(process.env.PORT||10000);
 const digest=value=>createHmac('sha256',secret).update(value).digest('hex');
 const fingerprint=value=>typeof value==='string'&&isIP(value.trim().replace(/^::ffff:/,''))?digest(value.trim().replace(/^::ffff:/,'')):null;
 createServer({requestTimeout:5000,headersTimeout:5000,maxHeaderSize:8192},(req,res)=>{
- const send=(status,body)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(body));};
+ const route=req.url==='/healthz'?'health':req.url==='/probe'?'probe':req.url==='/'?'root':'other';
+ const send=(status,body)=>{console.log(JSON.stringify({event:'probe-request',route,method:req.method,status}));res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(body));};
  if(req.method==='GET'&&req.url==='/healthz')return send(200,{ok:true});
  if(req.method!=='GET'||req.url!=='/probe')return send(404,{ok:false});
  if(!timingSafeEqual(Buffer.from(digest(req.headers.authorization||'')),Buffer.from(digest('Bearer '+secret))))return send(401,{ok:false});
