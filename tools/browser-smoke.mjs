@@ -369,4 +369,27 @@ try {
  assert.deepEqual(errors,[]);
  console.log('Dawn Protocol inventory gating, riddle review, rejection, reorder, activation tones and completion handoff passed');
 
+
+ // Closing packet: actual playback controls and archive-return signal.
+ await page.evaluate(async()=>{
+   const frame=document.createElement('iframe');
+   frame.id='regression-closing';frame.style.cssText='width:100%;height:100vh;border:0';
+   window.closingMessages=[];
+   window.addEventListener('message',e=>{if(e.source===frame.contentWindow)closingMessages.push(e.data);});
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src='/games/lost-observatory/packets/cinematics/07_closing_cinematic_CINEMATIC_PACKET_FINAL.html';
+   document.body.replaceChildren(frame);await loaded;
+ });
+ const closing=page.frameLocator('#regression-closing');
+ await closing.locator('#play').waitFor({state:'visible',timeout:60000});
+ await closing.locator('#play').click({timeout:60000});
+ await closing.locator('#skip').waitFor({state:'visible'});
+ await closing.locator('#words').click();
+ await closing.locator('#skip').click();
+ await closing.locator('#begin').waitFor({state:'visible'});
+ await closing.locator('#begin').click();
+ await page.waitForFunction(()=>closingMessages.some(m=>m?.type==='observatory:closing-complete'&&m.next==='archive'&&m.journal==='journal-017'));
+ assert.deepEqual(errors,[]);
+ console.log('Closing cinematic playback, captions, skip and archive-return packet signal passed');
+
 } finally {await browser.close();}
