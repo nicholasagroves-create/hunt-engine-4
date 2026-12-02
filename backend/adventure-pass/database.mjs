@@ -7,6 +7,7 @@ export function databaseAdapter(db){
  async consumeAttempt(bucket,limit,window){const r=await db.query('select hunt_private.consume_recovery_attempt($1,$2,$3) as allowed',[bucket,limit,window]);return r.rows[0].allowed;},
  async findPass(id){const r=await db.query('select id,pin_hash as "pinHash",device_epoch as "deviceEpoch",revoked_at as "revokedAt" from hunt_private.passes where public_id=$1',[id]);return r.rows[0]??null;},
  async createSession({passId,expectedEpoch,tokenDigest}){const r=await db.query('select hunt_private.create_session($1,$2,$3) as "expiresAt"',[passId,expectedEpoch,tokenDigest]);return r.rows[0].expiresAt?r.rows[0]:null;},
+ async transferSession({passId,expectedEpoch,tokenDigest}){const r=await db.query('select hunt_private.transfer_device($1,$2,$3) as "expiresAt"',[passId,expectedEpoch,tokenDigest]);return r.rows[0].expiresAt?r.rows[0]:null;},
  async validateSession(digest){const r=await db.query('select * from hunt_private.validate_session($1)',[digest]);return r.rows[0]??null;}
  };
 }
