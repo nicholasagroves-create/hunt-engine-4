@@ -210,4 +210,50 @@ try {
  console.log('Radio Room instructions, rejection, three transmissions, switch inputs, reward cues and completion passed');
  assert.deepEqual(errors,[]);
 
+
+ // Circuit Chamber: independently solved full-coverage routes, actual packet extension validation.
+ await page.evaluate(async()=>{
+   const {presentation}=await import('/games/lost-observatory/presentation.js');
+   const puzzles=await fetch('/games/lost-observatory/content/puzzles.json').then(r=>r.json());
+   const target=puzzles.find(p=>p.id==='circuit-chamber');
+   const frame=document.createElement('iframe');
+   frame.id='regression-packet';frame.style.cssText='width:100%;height:100vh;border:0';
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src=new URL(target.mechanicConfig.src,location.origin+'/').href;
+   document.body.replaceChildren(frame);await loaded;
+   window.regressionCues=[];
+   presentation.installPuzzleEffects(frame,target,{cue:(...args)=>window.regressionCues.push(args),speed:()=>{},unlock:()=>{}});
+   presentation.installPuzzleInstructions(frame,target.id);
+   window.circuitCompletion=null;
+   window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.type==='hunt:puzzle-completed')window.circuitCompletion=e.data;});
+ });
+ const circuit=page.frameLocator('#regression-packet');
+ await circuit.locator('#begin').click();
+ await circuit.locator('#hunt-instructions').click();
+ await circuit.locator('#begin').waitFor({state:'visible'});
+ await circuit.locator('#begin').click();
+ const routes=[
+ [[2,1,0,6,12,18,24,30,31,25],[7,13,19,20,26,27],[8,14,15,21],[11,5,4,3,9,10,16],[17,23,22],[32,33,34,28,29,35]],
+ [[0,10,20,30,40,41,42,43,53,63,64,65],[5,4,3,2,1,11,21,31,32,33,23,24,25,26],[22,12,13,14,15,16,6,7,8,9,19,29,39,49],[17,27,37,36,35,34,44,54,55,56,66,76,75,74,73,72,62,52,51,50,60,70,80,90,91,92,93,94,95,96,97,98,99,89,79,69,59],[18,28,38,48,58,68,78,88,87,86,85,84,83,82,81,71,61],[45,46,47,57,67,77]],
+ [[5,6,7,8,17,26,35,44,53,52,51,42,43],[19,10,1,0,9,18,27,36,45,46,47,48,49,40,31,22,23],[20,21,12,11,2,3,4,13,14,15,24,33,32,41,50,59,58,57,56,55,54,63,72,73,74,75,66,65,64],[37,28,29,38,39,30],[16,25,34],[68,67,76,77,78,79,80,71,62,61,60,69,70]]
+ ];
+ // Reject nonadjacent and wrong-color terminal moves; clear via actual button.
+ assert.equal(await circuit.locator('body').evaluate(b=>b.ownerDocument.defaultView.eval('drag=0;paths[0]=[2];extend(8);extend(35);paths[0].length')),1);
+ await circuit.locator('#action').click();
+ for(let i=0;i<3;i++){
+   const result=await circuit.locator('body').evaluate((b,rs)=>{
+     const w=b.ownerDocument.defaultView;
+     return w.eval('(()=>{const routes='+JSON.stringify(rs)+';for(let c=0;c<routes.length;c++){drag=c;paths[c]=[routes[c][0]];for(const cell of routes[c].slice(1))extend(cell);}return {solved,coverage:new Set(Object.values(paths).flat()).size,connected:cur().pairs.every((_,c)=>connected(c))};})()');
+   },routes[i]);
+   assert.deepEqual(result,{solved:true,coverage:[36,100,81][i],connected:true});
+   if(i<2)await circuit.locator('#action').click();
+ }
+ await circuit.locator('#claim').waitFor({state:'visible',timeout:20000});
+ assert.ok(await page.evaluate(()=>['contact','charge','discharge'].every(name=>regressionCues.some(c=>c[0]===name))));
+ await circuit.locator('#claim').click();
+ await page.waitForFunction(()=>window.circuitCompletion?.solution==='DAWN');
+ assert.deepEqual(await page.evaluate(()=>circuitCompletion.rewardIds),['inventory-dawn']);
+ console.log('Circuit Chamber instructions, invalid moves, three full boards, reward cues and completion passed');
+ assert.deepEqual(errors,[]);
+
 } finally {await browser.close();}
