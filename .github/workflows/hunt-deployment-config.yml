@@ -28,3 +28,5 @@ jobs:
           assert.equal(await c.verifyPayment('anything'),null);
           for(const overrides of [{HUNT_ENV:'production'},{HUNT_PASS_PEPPER:''},{HUNT_IDENTITY_SECRET:env.HUNT_PASS_PEPPER},{PORT:'0'},{HUNT_ALLOWED_ORIGINS:'*'},{HUNT_ALLOWED_ORIGINS:'http://example.invalid'}])assert.throws(()=>config({...env,...overrides}));
           JS
+
+# Trigger deployment configuration regression after workflow registration delay.
