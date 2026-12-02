@@ -1,4 +1,5 @@
 export const presentation = {
+  reviewSkinPaths: Object.fromEntries(["archive","journal","inventory","messages","scan"].map(name=>[name,"./games/lost-observatory/packets/skins/lost_observatory_"+(name==="scan"?"SCANNER_SKIN_FINAL.html":name.toUpperCase()+"_SKIN_FINAL.html")])),
   characterOrder: ["character-vale","character-clara","character-bell"],
   badgeOrder: ["observatory-entrance","records-room","observation-dome","private-laboratory","radio-room","circuit-chamber"],
   entrancePuzzleId: "observatory-entrance",
