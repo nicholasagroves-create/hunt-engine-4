@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {issuePurchasedPass} from './issuance.mjs';
+import {verifyPin} from './credentials.mjs';
+const pepper='test-only-secret-not-for-production-123456';
+const args={adventureId:'lo',prefix:'LO',paymentRef:'p1'};
+const verifyPayment=async()=>({verified:true,adventureId:'lo',reference:'p1'});
+test('unverified payment never writes',async()=>{await assert.rejects(issuePurchasedPass(args,{verifyPayment:async()=>null,insertPass:()=>assert.fail(),pepper}));});
+test('collision retries and only hash is stored',async()=>{let calls=0;const result=await issuePurchasedPass(args,{verifyPayment,pepper,insertPass:async row=>{calls++;assert.equal(row.pin,undefined);if(calls===1)throw Object.assign(new Error(),{code:'23505',constraint:'passes_public_id_key'});assert.equal(row.source,'purchase');return 'id';}});assert.equal(calls,2);assert.match(result.pin,/^\d{4}$/);});
+test('duplicate payment is not retried',async()=>{let calls=0;await assert.rejects(issuePurchasedPass(args,{verifyPayment,pepper,insertPass:async()=>{calls++;throw Object.assign(new Error(),{code:'23505',constraint:'passes_payment_ref_key'});}}));assert.equal(calls,1);});
