@@ -49,3 +49,4 @@ jobs:
               sql(f"BEGIN; DELETE FROM hunt_private.redemptions WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id='{a}'); DELETE FROM hunt_private.sessions WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id='{a}'); DELETE FROM hunt_private.progress WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id='{a}'); DELETE FROM hunt_private.passes WHERE adventure_id='{a}'; DELETE FROM hunt_private.campaigns WHERE adventure_id='{a}'; DELETE FROM hunt_private.adventures WHERE id='{a}'; COMMIT;")
               assert sql(f"SELECT count(*) FROM hunt_private.adventures WHERE id='{a}'")=='0'
           PY
+# Post-migration-eight staging regression checkpoint.
