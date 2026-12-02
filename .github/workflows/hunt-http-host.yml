@@ -2,7 +2,7 @@ name: Hunt HTTP Host
 on:
   push:
     branches: [dev/adventure-pass-backend]
-    paths: ['backend/adventure-pass/http-host*.mjs', '.github/workflows/hunt-http-host.yml']
+    paths: ['backend/adventure-pass/http-host*.mjs', 'backend/adventure-pass/deployment-config.mjs', '.github/workflows/hunt-http-host.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,3 +18,15 @@ jobs:
         with:
           node-version: '22'
       - run: node --test backend/adventure-pass/http-host.test.mjs
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {deploymentConfig as config} from './backend/adventure-pass/deployment-config.mjs';
+          const env={HUNT_ENV:'staging',HUNT_PASS_PEPPER:'a'.repeat(32),HUNT_IDENTITY_SECRET:'b'.repeat(32),HUNT_ALLOWED_ORIGINS:'https://example.invalid'};
+          const c=config(env);
+          assert.equal(c.host,'127.0.0.1');
+          assert.equal(c.port,8080);
+          assert.deepEqual(c.allowedOrigins,['https://example.invalid']);
+          assert.equal(await c.verifyPayment('anything'),null);
+          for(const overrides of [{HUNT_ENV:'production'},{HUNT_PASS_PEPPER:''},{HUNT_IDENTITY_SECRET:env.HUNT_PASS_PEPPER},{PORT:'0'},{HUNT_ALLOWED_ORIGINS:'*'},{HUNT_ALLOWED_ORIGINS:'http://example.invalid'}])assert.throws(()=>config({...env,...overrides}));
+          JS
