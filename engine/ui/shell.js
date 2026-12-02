@@ -37,7 +37,7 @@ function listPanel(title,description,entries,open){
  for(const item of entries)section.append(btn(item.title,()=>open(item),"collection-item"));
  return section;
 }
-export function mountShell(root,{game,content,store,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null,presentation=null}){
+export function mountShell(root,{game,content,store,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null,presentation=null,developerControls=false}){
  const nav=resolveTabs(game.navigation,DEFAULT_NAV,game.modules||{});
  const archive=resolveTabs(game.archiveTabs,DEFAULT_ARCHIVE,game.modules||{});
  if(!nav.length)throw Error("Adventure needs at least one navigation destination");
@@ -98,7 +98,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    const listener=e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||!["journal-reader:next","journal-reader:continue"].includes(e.data?.type))return;
     window.removeEventListener("message",listener);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.style.pointerEvents="none";showStoryJournals(queue,done);
    };
-   window.addEventListener("message",listener);frame.src=(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/archive-v1/lost_observatory_JOURNAL_READER_SKIN_FINAL.html";wrapper.append(frame);
+   window.addEventListener("message",listener);frame.src=presentation.storyJournalReader;wrapper.append(frame);
   }catch(e){console.error(e);window.alert("Unable to open journal. Please try again.");}
  }
  function beginStoryPuzzle(){
@@ -223,7 +223,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    stage.append(btn(step.type==="launch"?"Enter adventure":step.type==="access"?"Continue":"Continue",()=>{if(replayOpening){if(replayIndex<opening.length-1){replayIndex++;render();}else{replayOpening=false;render();}}else advanceOpening(step);},"primary-button"));
    if(!replayOpening&&canSkipOpeningStep(step))stage.append(btn("Skip this screen",()=>advanceOpening(step,true),"opening-skip"));
   }
-  if(!replayOpening)stage.append(btn("Skip opening (DEV)",skipOpeningForDev,"opening-skip"));
+  if(developerControls&&!replayOpening)stage.append(btn("Skip opening (DEV)",skipOpeningForDev,"opening-skip"));
   if(replayOpening)stage.append(btn("Exit preview",()=>{replayOpening=false;render();},"opening-skip"));
   wrapper.append(stage);
  }
@@ -700,8 +700,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   const top=el("header","app-topbar");
   const identity=el("div","brand");identity.append(el("span","brand-mark","✦"),el("span","",game.name));top.append(identity);
   top.append(btn("Replay opening",()=>{stopScanner();replayIndex=0;replayOpening=true;render();},"dev-replay"));
-  top.append(btn("Reset test run",resetDevProgress,"dev-replay"));
-  if(game.tutorial?.enabled)top.append(btn("Complete tutorial",()=>{const step=opening.find(s=>s.type==="tutorial-puzzle");if(!step)return;stopScanner();activePuzzle=(content.puzzles||[]).find(p=>p.id===step.puzzleId);if(!activePuzzle)return;tutorialStep=step;tutorialPreview=false;puzzleReplay=store.read().puzzles.completed.includes(activePuzzle.id);puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:puzzleReplay,tutorialShelfCharacterId:(content.storyChains||[])[0]?.archiveAssignment});puzzle=true;render();},"dev-replay"));
+  if(developerControls)top.append(btn("Reset test run",resetDevProgress,"dev-replay"));
+  if(developerControls&&game.tutorial?.enabled)top.append(btn("Complete tutorial",()=>{const step=opening.find(s=>s.type==="tutorial-puzzle");if(!step)return;stopScanner();activePuzzle=(content.puzzles||[]).find(p=>p.id===step.puzzleId);if(!activePuzzle)return;tutorialStep=step;tutorialPreview=false;puzzleReplay=store.read().puzzles.completed.includes(activePuzzle.id);puzzleController=createPuzzleController({puzzle:activePuzzle,store,storyChains:content.storyChains||[],replay:puzzleReplay,tutorialShelfCharacterId:(content.storyChains||[])[0]?.archiveAssignment});puzzle=true;render();},"dev-replay"));
   wrapper.append(top);
   const body=el("main","app-content");body.id="main-content";renderContent(body);wrapper.append(body);
   const bottom=el("nav","bottom-nav");bottom.setAttribute("aria-label","Main navigation");
