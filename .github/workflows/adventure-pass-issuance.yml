@@ -1,0 +1,33 @@
+name: Adventure Pass Issuance
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['supabase/**', 'backend/adventure-pass/**', '.github/workflows/adventure-pass-issuance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  issuance:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: test-only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;'
+      - run: for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$f" || exit 1; done
+      - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/schema.sql
+      - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/issuance.sql
+      - run: node --test backend/adventure-pass/*.test.mjs
