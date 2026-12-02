@@ -1,6 +1,9 @@
 name: Hunt ingress probe
 on:
   workflow_dispatch:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['.github/workflows/hunt-ingress-probe.yml']
 permissions:
   contents: read
 jobs:
