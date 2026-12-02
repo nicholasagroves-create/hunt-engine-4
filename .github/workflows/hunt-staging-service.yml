@@ -91,3 +91,4 @@ jobs:
           p.with_name('service.staging.generated.mjs').write_text(s)
           PY
           node backend/adventure-pass/service.staging.generated.mjs
+# Post-migration-eight staging regression checkpoint.
