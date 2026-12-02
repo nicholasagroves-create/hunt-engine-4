@@ -46,7 +46,7 @@ jobs:
               IF p.prosecdef OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) x WHERE replace(x,' ','')='search_path=pg_catalog,hunt_private') THEN RAISE EXCEPTION 'Unsafe function configuration: %',p.proname; END IF;
               IF has_function_privilege('anon',p.oid,'EXECUTE') OR has_function_privilege('authenticated',p.oid,'EXECUTE') OR NOT has_function_privilege('service_role',p.oid,'EXECUTE') THEN RAISE EXCEPTION 'Unexpected function grants: %',p.proname; END IF;
             END LOOP;
-            IF (SELECT count(*) FROM hunt_private.migration_history) <> 7 THEN RAISE EXCEPTION 'Unexpected migration count'; END IF;
+            IF (SELECT count(*) FROM hunt_private.migration_history) <> 8 THEN RAISE EXCEPTION 'Unexpected migration count'; END IF;
             IF EXISTS (SELECT 1 FROM hunt_private.migration_history WHERE sha256 !~ '^[a-f0-9]{64}$') THEN RAISE EXCEPTION 'Invalid migration checksum'; END IF;
             IF NOT (SELECT rolbypassrls FROM pg_roles WHERE rolname='service_role') THEN RAISE EXCEPTION 'Service role RLS behavior differs from expected'; END IF;
           END $$;

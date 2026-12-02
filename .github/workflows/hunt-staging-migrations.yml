@@ -30,7 +30,7 @@ jobs:
           python3 - <<'PY' > "$RUNNER_TEMP/hunt-migrate.sql"
           import pathlib, hashlib, re
           files=sorted(pathlib.Path('supabase/migrations').glob('*.sql'))
-          assert len(files)==7
+          assert len(files)==8
           print("BEGIN; SET LOCAL statement_timeout='60s'; SELECT pg_advisory_xact_lock(72819021);")
           print("""DO $$ BEGIN
           IF current_database() <> 'postgres' OR current_user <> 'postgres' THEN RAISE EXCEPTION 'Unexpected database identity'; END IF;
@@ -55,11 +55,9 @@ jobs:
               print(sql)
               print(f"INSERT INTO hunt_private.migration_history(filename,sha256) VALUES ('{f.name}','{digest}');")
               print(r'\endif')
-          print("""ALTER FUNCTION hunt_private.transfer_device(uuid,bigint,text) SECURITY INVOKER;
-          ALTER FUNCTION hunt_private.transfer_device(uuid,bigint,text) SET search_path=pg_catalog,hunt_private;
-          REVOKE ALL ON hunt_private.migration_history FROM PUBLIC, anon, authenticated, service_role;
+          print("""REVOKE ALL ON hunt_private.migration_history FROM PUBLIC, anon, authenticated, service_role;
           DO $$ BEGIN
-          IF (SELECT count(*) FROM hunt_private.migration_history)<>7 THEN RAISE EXCEPTION 'Unexpected migration history'; END IF;
+          IF (SELECT count(*) FROM hunt_private.migration_history)<>8 THEN RAISE EXCEPTION 'Unexpected migration history'; END IF;
           IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='hunt_private' AND c.relkind='r' AND c.relrowsecurity)<>8 THEN RAISE EXCEPTION 'Unexpected table or RLS count'; END IF;
           IF EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') AND (has_schema_privilege(r.oid,'hunt_private','USAGE') OR EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='hunt_private' AND has_function_privilege(r.oid,p.oid,'EXECUTE')))) THEN RAISE EXCEPTION 'Unexpected client access'; END IF;
           END $$;
