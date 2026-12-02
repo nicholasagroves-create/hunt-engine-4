@@ -1,0 +1,29 @@
+name: Hunt Render identity
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths:
+      - backend/adventure-pass/render-identity.mjs
+      - .github/workflows/hunt-render-identity.yml
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {renderIdentityCandidate as identity} from './backend/adventure-pass/render-identity.mjs';
+          const h=(a,b)=>({'cf-connecting-ip':a,'true-client-ip':b});
+          assert.equal(identity(h('192.0.2.1','192.0.2.1')),'192.0.2.1');
+          assert.equal(identity(h('::ffff:192.0.2.1','192.0.2.1')),'192.0.2.1');
+          assert.equal(identity(h('2001:0db8:0:0:0:0:0:1','2001:db8::1')),'2001:db8::1');
+          for(const v of [undefined,null,[],['192.0.2.1'],'','bad','192.0.2.1,192.0.2.2','fe80::1%eth0','192.0.2.2','192.0.2.1:80']){
+            assert.throws(()=>identity(h(v,'192.0.2.1')));
+            assert.throws(()=>identity(h('192.0.2.1',v)));
+          }
+          assert.equal(identity({...h('192.0.2.1','192.0.2.1'),'x-forwarded-for':'192.0.2.99'}),'192.0.2.1');
+          console.log('Identity validation regression passed');
+          JS
