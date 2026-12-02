@@ -435,7 +435,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     inner.replaceChildren();inner.style.cssText="display:flex;flex-direction:column;flex:1;min-height:0;padding:0;max-width:none;width:100%";
     full.style.cssText="display:flex;flex-direction:column;height:100dvh";
     const target=activePuzzle;
-    const entranceReplay=puzzleReplay&&target.id==="observatory-entrance";
+    const entranceReplay=puzzleReplay&&target.id===presentation?.entrancePuzzleId;
     const replaying=puzzleReplay;
     const replayAudio=entranceReplay?new Audio(adventureAsset("asset5")):null;
     if(replayAudio)replayAudio.preload="auto";
@@ -461,7 +461,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     inner.append(form,status,el("p","fine-print","Exit discards your unfinished answer."));
    }else inner.append(el("p","muted","This mechanic is not installed yet. Exit without recording a completion."));
    full.append(inner);
-   if(!onboarding&&!tutorialStep&&activePuzzle?.id!=="observatory-entrance"&&!(immersiveIds.includes(activePuzzle?.id)&&!puzzleController?.completed)){
+   if(!onboarding&&!tutorialStep&&activePuzzle?.id!==presentation?.entrancePuzzleId&&!(immersiveIds.includes(activePuzzle?.id)&&!puzzleController?.completed)){
     const bottom=el("nav","bottom-nav");bottom.style.cssText="position:relative;flex:none;display:flex;min-height:56px";
     for(const [id,label] of [["archive","Archive"],["journal","Journal"],["scan","Scan"],["inventory","Inventory"],["transmissions","Messages"]]){
      bottom.append(btn(label,()=>{if(!store.read().puzzles.completed.includes(activePuzzle?.id)||puzzleReplay){confirmPuzzleExit();return;}puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;switchScreen(id);},"nav-item"));
@@ -477,7 +477,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    frame.addEventListener("load",()=>{
     const w=frame.contentWindow,d=frame.contentDocument;
     if(!d.querySelector("#stage")){frame.remove();const body=el("main","app-content");renderArchive(body);wrapper.append(body);return;}
-    const ids=["character-vale","character-clara","character-bell"],pids=["observatory-entrance","records-room","observation-dome","private-laboratory","radio-room","circuit-chamber"];
+    const ids=presentation?.characterOrder,pids=presentation?.badgeOrder;
     let chosen=pendingArchiveReveal?.id||store.read().navigation.lastViewedCharacterId||store.read().navigation.latestTileCharacterId||ids[0];
     d.querySelector("#review")?.remove();
     let revealPhase=initialArchiveRevealPending?0:3;
@@ -489,7 +489,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
      if(!revealedIds.includes(chosen))chosen=revealedIds[0]||ids[0];
      a.portraits.forEach(([b,u,v],i)=>{const id=ids[i],revealed=revealedIds.includes(id);w.art(b,revealed?v:u);if(revealed)w.hit(b,content.characters.find(c=>c.id===id)?.name||id,()=>{if(chosen===id){w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');return;}chosen=id;persist(x=>{x.navigation.lastViewedCharacterId=id});draw();},chosen===id?"selected":"")});
      const tiles=visibleTiles.filter(t=>t.characterId===chosen);
-     a.boxes.forEach((b,j)=>{const tile=tiles[j],i=pids.indexOf(tile?.puzzleId);if(i>=0){w.art(b,a.badges[i]);w.hit(b,content.puzzles.find(p=>p.id===tile.puzzleId)?.title||tile.puzzleId,()=>replayTile(tile.puzzleId))}else{w.art(b,new URL("lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png",frame.src).href)}});
+     a.boxes.forEach((b,j)=>{const tile=tiles[j],i=pids.indexOf(tile?.puzzleId);if(i>=0){w.art(b,a.badges[i]);w.hit(b,content.puzzles.find(p=>p.id===tile.puzzleId)?.title||tile.puzzleId,()=>replayTile(tile.puzzleId))}else{w.art(b,new URL(presentation?.unknownBadge,frame.src).href)}});
      const count=pids.filter(id=>s.puzzles.completed.includes(id)).length;
      w.hit([75,1305,812,1420],"Dawn Protocol",()=>{const target=content.puzzles.find(p=>p.id===finaleId);if(!target)return;if(!allPlates()||dawnActivationPending){showDormantDawn(target);return;}audio?.uiEffect("03");activePuzzle=target;puzzleReplay=s.finale.completed;puzzleController=createPuzzleController({puzzle:target,store,storyChains:content.storyChains||[],replay:puzzleReplay});puzzle=true;beginStoryPuzzle()},allPlates()&&!dawnActivationPending?"powered":"");
      if(allPlates()&&!dawnActivationPending){const light=d.createElement("div");light.style.cssText="position:absolute;pointer-events:none;left:"+75/887*100+"%;top:"+1305/1774*100+"%;width:"+737/887*100+"%;height:"+115/1774*100+"%;border-radius:10px;background:#ffc85d30;mix-blend-mode:screen;box-shadow:0 0 15px 3px #ffc65c88";stage.append(light);}
@@ -539,7 +539,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
         {bounds:navBounds(3),text:"Items and clues you acquire during your adventure are stored here."},
         {bounds:navBounds(4),text:"Characters may send you messages to help guide your adventure. Check here when you receive one."},
         {bounds:navBounds(2),text:"Discover new puzzles by scanning their QR codes or manually entering their discovery codes."}
-       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{const guide=content.transmissions.find(t=>t.id==="transmission-observatory-guide");if(!guide)return;if(store.read().transmissions.active.some(x=>(typeof x==="string"?x:x.id||x.transmissionId)===guide.id))return;if(!persist(s=>s.transmissions.active.push(guide.id)))return;try{if(notificationAudio){const ctx=notificationAudio,t=ctx.currentTime;[659.25,880].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.13;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.13,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.32);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.34);});}}catch{}if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=unreadCount(store.read());badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.append(badge);const navHit=[...stage.querySelectorAll("button,[role=button],.hit")].find(n=>/transmissions|messages/i.test((n.getAttribute("aria-label")||"")+" "+n.textContent));if(navHit){const glow=d.createElement("div");glow.style.cssText="position:absolute;pointer-events:none;z-index:998;left:81%;top:"+a.nav[0][1]/1774*100+"%;width:17%;height:"+((a.nav[0][3]-a.nav[0][1])/1774*100)+"%;background:radial-gradient(ellipse,#ffd66a99,transparent 72%);mix-blend-mode:screen";stage.append(glow);glow.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100}).finished.then(()=>glow.remove());}badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})();
+       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{const guide=content.transmissions.find(t=>t.id===presentation?.guideTransmissionId);if(!guide)return;if(store.read().transmissions.active.some(x=>(typeof x==="string"?x:x.id||x.transmissionId)===guide.id))return;if(!persist(s=>s.transmissions.active.push(guide.id)))return;try{if(notificationAudio){const ctx=notificationAudio,t=ctx.currentTime;[659.25,880].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.13;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.13,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.32);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.34);});}}catch{}if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=unreadCount(store.read());badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.append(badge);const navHit=[...stage.querySelectorAll("button,[role=button],.hit")].find(n=>/transmissions|messages/i.test((n.getAttribute("aria-label")||"")+" "+n.textContent));if(navHit){const glow=d.createElement("div");glow.style.cssText="position:absolute;pointer-events:none;z-index:998;left:81%;top:"+a.nav[0][1]/1774*100+"%;width:17%;height:"+((a.nav[0][3]-a.nav[0][1])/1774*100)+"%;background:radial-gradient(ellipse,#ffd66a99,transparent 72%);mix-blend-mode:screen";stage.append(glow);glow.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100}).finished.then(()=>glow.remove());}badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})();
       };
       setTimeout(waitClose,300);
      };
@@ -580,9 +580,9 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     if(!main||!nav||!status||!camera||!video||!form||!input){revealSkin(frame);return;}
     main.style.cssText="position:relative;width:min(100vw,50dvh);height:min(200vw,100dvh);margin:auto;grid-template-rows:15% minmax(0,1fr) 24% 15.7%;overflow:hidden";
     const root=new URL(adventureAsset("asset11"),location.href);
-    d.querySelector(".middle").style.background="linear-gradient(#30180e,#24150d)";d.querySelector(".view").style.height="94%";d.querySelector("header").style.background="url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center top/100% 666.667% no-repeat";
-    const footer=d.createElement("div");footer.style.cssText="position:absolute;inset:84.3% 0 0;background:url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center bottom/100% 636.943% no-repeat";main.append(footer);
-    nav.style.cssText="position:absolute;left:2.593%;top:87.204%;width:94.701%;height:8.286%;display:grid;grid-template-columns:repeat(5,1fr);background:url("+new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",root).href+") center/100% 100% no-repeat;z-index:5";
+    d.querySelector(".middle").style.background="linear-gradient(#30180e,#24150d)";d.querySelector(".view").style.height="94%";d.querySelector("header").style.background="url("+new URL(presentation?.journalBackdrop,root).href+") center top/100% 666.667% no-repeat";
+    const footer=d.createElement("div");footer.style.cssText="position:absolute;inset:84.3% 0 0;background:url("+new URL(presentation?.journalBackdrop,root).href+") center bottom/100% 636.943% no-repeat";main.append(footer);
+    nav.style.cssText="position:absolute;left:2.593%;top:87.204%;width:94.701%;height:8.286%;display:grid;grid-template-columns:repeat(5,1fr);background:url("+new URL(presentation?.bottomNavArt,root).href+") center/100% 100% no-repeat;z-index:5";
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id!=="scan")switchScreen(id);};if(i===2){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.setAttribute("aria-current","page");}});
     input.inputMode="text";input.pattern="[A-Za-z0-9]{5}";input.placeholder="00000";const cleanInput=input.cloneNode(true);input.replaceWith(cleanInput);cleanInput.addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);});
     status.style.cssText="position:absolute;left:8%;right:8%;top:39%;text-align:center;font-size:clamp(11px,3.2vw,17px);background:#24150d;color:#f8dfa0;padding:4px;z-index:3";const setStatus=message=>{status.textContent=message;status.style.display=message?"block":"none";if(message){status.style.top="32%";status.style.minHeight="24%";} };setStatus(scanMessage||"");
@@ -600,8 +600,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     if(typeof w.renderMessages!=="function"){frame.style.visibility="visible";return;}
     const root=new URL(adventureAsset("asset11"),location.href);
     const app=d.querySelector("#app"),nav=d.querySelector(".nav"),base=d.querySelector(".base");
-    if(base)base.style.background="url("+new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",root).href+") center bottom/100% 636.943% no-repeat";
-    nav.style.background="url("+new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",root).href+") center/100% 100% no-repeat";
+    if(base)base.style.background="url("+new URL(presentation?.journalBackdrop,root).href+") center bottom/100% 636.943% no-repeat";
+    nav.style.background="url("+new URL(presentation?.bottomNavArt,root).href+") center/100% 100% no-repeat";
     nav.style.zIndex="5";
     // Read the exact approved portrait assets from the Archive skin, not generic packet silhouettes.
     const portraitSource=document.createElement("iframe");portraitSource.style.cssText="position:fixed;width:1px;height:1px;visibility:hidden;pointer-events:none";portraitSource.setAttribute("aria-hidden","true");
@@ -609,10 +609,10 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     if(!frame.isConnected||generation!==skinTransition)return;
     const state=store.read();
     const active=new Set((state.transmissions.active||[]).map(x=>typeof x==="string"?x:x.id||x.transmissionId));
-    const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.id!=="transmission-observatory-guide"&&t.presentation?.persistent&&state.onboarding.completed).map(t=>{
+    const items=(content.transmissions||[]).filter(t=>active.has(t.id)||t.id!==presentation?.guideTransmissionId&&t.presentation?.persistent&&state.onboarding.completed).map(t=>{
      const c=content.characters.find(c=>c.id===(t.sender?.characterId||t.sender)),known=state.finale.completed||(state.characters.revealed||[]).includes(t.sender?.characterId||t.sender)||(state.characters.completed||[]).includes(t.sender?.characterId||t.sender);
      const body=(t.contentBlocks||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n\n");
-     return {id:t.id,sender:known?c?.name||"Undiscovered":"Undiscovered",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:archivePortraits?.[["character-vale","character-clara","character-bell"].indexOf(c?.id)]?.[known?1:0]||(known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait),unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id==="transmission-observatory-guide"};
+     return {id:t.id,sender:known?c?.name||"Undiscovered":"Undiscovered",title:t.title,preview:body.replace(/\s+/g," ").slice(0,72)+"…",body,portrait:archivePortraits?.[presentation?.characterOrder.indexOf(c?.id)]?.[known?1:0]||(known?(c?.portrait||c?.completedPortrait):c?.unknownPortrait),unread:active.has(t.id)&&!readMessages.has(t.id),guide:t.id===presentation?.guideTransmissionId};
     });
     w.closeMessage?.();
     d.addEventListener("click",e=>{const b=e.target.closest("button,[role=button]");if(b&&!b.closest("nav,.nav")&&!/close|exit|dismiss|back|cancel|messages|script|print|readable|letter/i.test((b.getAttribute("aria-label")||"")+" "+b.textContent))audio?.uiEffect("17");},true);
@@ -639,8 +639,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     d.body.style.cssText="margin:0;background:#30180e;display:block;min-height:100dvh";
     wrap.style.cssText="position:relative;width:min(100vw,50dvh);height:min(200vw,100dvh);margin:auto;overflow:hidden;background:#30180e";
     const sharedRoot=new URL(adventureAsset("asset11"),location.href);
-    const sharedBackdrop=new URL("lost_observatory_JOURNAL_BACKGROUND_FINAL.png",sharedRoot).href;
-    const sharedNav=new URL("lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",sharedRoot).href;
+    const sharedBackdrop=new URL(presentation?.journalBackdrop,sharedRoot).href;
+    const sharedNav=new URL(presentation?.bottomNavArt,sharedRoot).href;
     const frameArt=(clip)=>{const img=d.createElement("img");img.alt="";img.src=sharedBackdrop;img.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;clip-path:"+clip;wrap.append(img);};
     frameArt("inset(0 0 85% 0)");
     frameArt("inset(84.3% 0 0 0)");
@@ -676,8 +676,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     const w=frame.contentWindow,d=frame.contentDocument;
     const go=id=>{if(id==="messages")id="transmissions";if(["archive","journal","scan","inventory","transmissions","finale"].includes(id))switchScreen(id)};
     if(name==="archive"){
-     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.cssText="width:min(100vw,76dvh);height:100dvh;margin:auto";d.body.style.cssText="margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center";w.stage(0);const doorArt=d.querySelector("#shelf button").style.backgroundImage;const paperArt="linear-gradient(135deg,#f4dfad,#bd8c4f)";const badgePhotos={"records-room":2,"observation-dome":3,"private-laboratory":5,"radio-room":6,"circuit-chamber":9};const photoSource=d.createElement("iframe");photoSource.style.display="none";photoSource.src="lost_observatory_JOURNAL_SKIN_FINAL.html";d.body.append(photoSource);photoSource.onload=()=>{const photos=photoSource.contentWindow.eval("previewPhotos");d.querySelectorAll("[data-badge-photo]").forEach(img=>img.src=photos[Number(img.dataset.badgePhoto)]);};w.stage(5);d.querySelector(".header").style.flex="220";d.querySelector(".portraits").style.flex="250";d.querySelector(".shelf").style.flex="590";d.querySelector(".base").style.flex="180";d.querySelector(".nav").style.cssText+=";flex:0 0 auto;aspect-ratio:1024/150";
-     const state=store.read(), characters=["character-vale","character-clara","character-bell"];
+     w.stage(5);d.querySelector("#review").style.display="none";d.querySelector("#cabinet").style.cssText="width:min(100vw,76dvh);height:100dvh;margin:auto";d.body.style.cssText="margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center";w.stage(0);const doorArt=d.querySelector("#shelf button").style.backgroundImage;const paperArt="linear-gradient(135deg,#f4dfad,#bd8c4f)";const badgePhotos=presentation?.badgePhotos||{};const photoSource=d.createElement("iframe");photoSource.style.display="none";photoSource.src=presentation?.journalSkinFilename;d.body.append(photoSource);photoSource.onload=()=>{const photos=photoSource.contentWindow.eval("previewPhotos");d.querySelectorAll("[data-badge-photo]").forEach(img=>img.src=photos[Number(img.dataset.badgePhoto)]);};w.stage(5);d.querySelector(".header").style.flex="220";d.querySelector(".portraits").style.flex="250";d.querySelector(".shelf").style.flex="590";d.querySelector(".base").style.flex="180";d.querySelector(".nav").style.cssText+=";flex:0 0 auto;aspect-ratio:1024/150";
+     const state=store.read(), characters=presentation?.characterOrder;
      let chosen=state.navigation.latestTileCharacterId||characters[0];
      const draw=()=>{
       const character=content.characters.find(c=>c.id===chosen);
@@ -688,7 +688,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
        button.onclick=()=>{if(chosen===c.id){w.show(c.name,[c.biography,...(c.biographySections||[]).flatMap(x=>[x.content,...(x.contentBlocks||[]).map(b=>b.text)]).filter(Boolean)].filter(Boolean).join("\\n\\n"));}else{chosen=c.id;draw();}};
       });
       const shelf=d.querySelector("#shelf");shelf.replaceChildren();
-      state.characters.tiles.filter(t=>t.characterId===chosen).forEach((tile,i)=>{const p=content.puzzles.find(x=>x.id===tile.puzzleId);if(!p)return;const button=d.createElement("button");button.className="hit tile";button.style.left=(i?52.5:14)+"%";button.style.backgroundImage=p.id==="observatory-entrance"?doorArt:paperArt;button.setAttribute("aria-label",p.title);if(p.id!=="observatory-entrance"){const label=d.createElement("span");label.className="label";label.textContent=p.title;const img=d.createElement("img");img.dataset.badgePhoto=badgePhotos[p.id];img.alt="";img.style.cssText="position:absolute;left:7%;top:9%;width:86%;height:68%;object-fit:cover;border:3px double #94642f;filter:sepia(.2)";try{img.src=photoSource.contentWindow.eval("previewPhotos")[badgePhotos[p.id]]}catch{}button.append(img,label);}button.onclick=()=>replayTile(p.id);shelf.append(button);});
+      state.characters.tiles.filter(t=>t.characterId===chosen).forEach((tile,i)=>{const p=content.puzzles.find(x=>x.id===tile.puzzleId);if(!p)return;const button=d.createElement("button");button.className="hit tile";button.style.left=(i?52.5:14)+"%";button.style.backgroundImage=p.id===presentation?.entrancePuzzleId?doorArt:paperArt;button.setAttribute("aria-label",p.title);if(p.id!==presentation?.entrancePuzzleId){const label=d.createElement("span");label.className="label";label.textContent=p.title;const img=d.createElement("img");img.dataset.badgePhoto=badgePhotos[p.id];img.alt="";img.style.cssText="position:absolute;left:7%;top:9%;width:86%;height:68%;object-fit:cover;border:3px double #94642f;filter:sepia(.2)";try{img.src=photoSource.contentWindow.eval("previewPhotos")[badgePhotos[p.id]]}catch{}button.append(img,label);}button.onclick=()=>replayTile(p.id);shelf.append(button);});
      };
      d.querySelectorAll("#nav button").forEach((button,i)=>button.onclick=()=>go(["archive","journal","scan","inventory","messages"][i]));
      d.querySelector(".base button").onclick=()=>replayTile(finaleId);draw();
