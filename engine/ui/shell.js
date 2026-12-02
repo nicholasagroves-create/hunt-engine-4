@@ -67,7 +67,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
  const storyJournalMetadata=presentation?.storyJournalMetadata||{};
  let dawnActivationPending=false,activationAudio=null;
  function allPlates(){const required=(content.puzzles||[]).filter(p=>prerequisites.includes(p.id)).flatMap(p=>p.rewards||[]);return required.length===prerequisites.length&&required.length>0&&required.every(id=>store.read().inventory.collected.includes(id));}
- const activationBytes=fetch(adventureAsset("asset0")).then(r=>{if(!r.ok)throw Error("Activation audio unavailable");return r.arrayBuffer();}).catch(()=>null);
+ const activationBytes=adventureAsset("asset0")?fetch(adventureAsset("asset0")).then(r=>{if(!r.ok)throw Error("Activation audio unavailable");return r.arrayBuffer();}).catch(()=>null):Promise.resolve(null);
  let activationBuffer=null;
  function armActivationAudio(){try{activationAudio ||= new (window.AudioContext||window.webkitAudioContext)();activationAudio.resume().catch(()=>{});activationBytes.then(b=>{if(b&&!activationBuffer)return activationAudio.decodeAudioData(b.slice(0)).then(v=>activationBuffer=v);}).catch(console.warn);}catch{}}
  function activationSound(){try{if(!activationAudio||!activationBuffer)return;const source=activationAudio.createBufferSource();source.buffer=activationBuffer;source.connect(activationAudio.destination);source.start();}catch(e){console.warn(e);}}
@@ -668,9 +668,9 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     }else revealSkin(frame);
    });return;
   }
-  if(presentation?.usePacketScreens&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions","scan"].includes(screen)){
+  if(presentation?.usePacketScreens&&presentation.reviewSkinPaths&&new URLSearchParams(location.search).get("review")==="completed"&&["archive","journal","inventory","transmissions","scan"].includes(screen)){
    const name=screen==="transmissions"?"messages":screen;
-   const frame=mountHtmlPacket(wrapper,{src:(presentation?.assetRoot||"./games/"+game.id+"/")+"packets/skins/lost_observatory_"+(name==="scan"?"SCANNER_SKIN_FINAL.html":name.toUpperCase()+"_SKIN_FINAL.html"),inventory:()=>store.read().inventory.collected});
+   const frame=mountHtmlPacket(wrapper,{src:presentation.reviewSkinPaths[name],inventory:()=>store.read().inventory.collected});
    frame.style.cssText="width:100%;height:100dvh;border:0;display:block";frame.allow="camera; autoplay";
    frame.addEventListener("load",()=>{
     const w=frame.contentWindow,d=frame.contentDocument;
