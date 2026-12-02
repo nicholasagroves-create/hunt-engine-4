@@ -1,3 +1,4 @@
+import {createHealth,gracefulShutdown} from './health.mjs';
 import {deploymentConfig} from './deployment-config.mjs';
 import {createPassService} from './service.mjs';
 import {createProgressService} from './progress-service.mjs';
@@ -12,10 +13,12 @@ export async function startStaging({env=process.env,db}={}){
  if(result.rows?.[0]?.role!=='service_role')throw new Error('Staging service role required');
  const passService=createPassService({db,pepper:config.pepper,verifyPayment:config.verifyPayment});
  const progressService=createProgressService({db,pepper:config.pepper});
- const host=createHttpHost({passService,progressService,identitySecret:config.identitySecret,allowedOrigins:config.allowedOrigins});
+ const health=createHealth({check:async()=> (await db.query('select current_user as role')).rows?.[0]?.role==='service_role'});
+ const host=createHttpHost({health,passService,progressService,identitySecret:config.identitySecret,allowedOrigins:config.allowedOrigins});
  await new Promise((resolve,reject)=>{
   host.once('error',reject);
   host.listen(config.port,config.host,()=>{host.removeListener('error',reject);resolve();});
  });
+ host.shutdown=gracefulShutdown(host,health);
  return host;
 }
