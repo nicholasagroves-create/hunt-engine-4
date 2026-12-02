@@ -1,0 +1,44 @@
+name: Hunt Staging Preflight
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['.github/workflows/hunt-staging-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/dev/adventure-pass-backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect staging prerequisites without writes
+        env:
+          DB_URL: ${{ secrets.HUNT_STAGING_DB_URL }}
+          PGPASSWORD: ${{ secrets.HUNT_STAGING_DB_PASSWORD }}
+          PGCONNECT_TIMEOUT: '15'
+          PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=10000'
+        run: |
+          set -eu
+          test -n "$PGPASSWORD"
+          test "$DB_URL" = 'postgresql://postgres.wgfekqnulwrpwlvtqjym@aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require'
+          psql "$DB_URL" -X -w -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF current_database() <> 'postgres' OR current_user <> 'postgres' THEN
+              RAISE EXCEPTION 'Unexpected database or role';
+            END IF;
+            IF current_setting('server_version_num')::integer < 150000 THEN
+              RAISE EXCEPTION 'Unsupported PostgreSQL version';
+            END IF;
+            IF (SELECT count(*) FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')) <> 3 THEN
+              RAISE EXCEPTION 'Missing Supabase roles';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname='hunt_private') THEN
+              RAISE EXCEPTION 'Hunt schema already exists; inspect before migration';
+            END IF;
+          END $$;
+          SELECT rolname, rolbypassrls FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') ORDER BY rolname;
+          SELECT current_setting('server_version') AS postgres_version;
+          SELECT count(*) AS explicit_default_acl_entries FROM pg_default_acl WHERE defaclrole=(SELECT oid FROM pg_roles WHERE rolname=current_user);
+          SQL
