@@ -1,0 +1,54 @@
+name: Hunt Staging Verification
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['.github/workflows/hunt-staging-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/dev/adventure-pass-backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify installed schema and effective privileges
+        env:
+          DB_URL: ${{ secrets.HUNT_STAGING_DB_URL }}
+          PGPASSWORD: ${{ secrets.HUNT_STAGING_DB_PASSWORD }}
+          PGCONNECT_TIMEOUT: '15'
+          PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=10000'
+        run: |
+          set -eu
+          test -n "$PGPASSWORD"
+          test "$DB_URL" = 'postgresql://postgres.wgfekqnulwrpwlvtqjym@aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require'
+          psql "$DB_URL" -X -w -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE t text; f text; r text; p record;
+          BEGIN
+            IF current_database() <> 'postgres' OR current_user <> 'postgres' THEN RAISE EXCEPTION 'Wrong database identity'; END IF;
+            FOREACH t IN ARRAY ARRAY['adventures','campaigns','passes','progress','sessions','redemptions','recovery_limits','migration_history'] LOOP
+              IF NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='hunt_private' AND c.relname=t AND c.relkind='r' AND c.relrowsecurity) THEN RAISE EXCEPTION 'Missing table or RLS: %',t; END IF;
+              FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+                IF has_table_privilege(r,'hunt_private.'||t,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR has_any_column_privilege(r,'hunt_private.'||t,'SELECT,INSERT,UPDATE,REFERENCES') THEN RAISE EXCEPTION 'Unexpected client table access: % %',r,t; END IF;
+              END LOOP;
+              IF t <> 'migration_history' AND NOT (has_table_privilege('service_role','hunt_private.'||t,'SELECT') AND has_table_privilege('service_role','hunt_private.'||t,'INSERT') AND has_table_privilege('service_role','hunt_private.'||t,'UPDATE') AND has_table_privilege('service_role','hunt_private.'||t,'DELETE')) THEN RAISE EXCEPTION 'Missing service privileges: %',t; END IF;
+            END LOOP;
+            IF has_table_privilege('service_role','hunt_private.migration_history','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') THEN RAISE EXCEPTION 'Service can access migration history'; END IF;
+            IF NOT has_schema_privilege('service_role','hunt_private','USAGE') THEN RAISE EXCEPTION 'Missing service schema usage'; END IF;
+            FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+              IF has_schema_privilege(r,'hunt_private','USAGE,CREATE') THEN RAISE EXCEPTION 'Unexpected client schema access'; END IF;
+            END LOOP;
+            FOREACH f IN ARRAY ARRAY['issue_pass(text,text,text,text,text)','consume_recovery_attempt(text,integer,integer)','create_session(uuid,bigint,text)','validate_session(text)','load_progress(text)','save_progress(text,bigint,jsonb)','transfer_device(uuid,bigint,text)','redeem_campaign(text,text,text,text,uuid)'] LOOP
+              IF to_regprocedure('hunt_private.'||f) IS NULL THEN RAISE EXCEPTION 'Missing function: %',f; END IF;
+            END LOOP;
+            FOR p IN SELECT q.* FROM pg_proc q JOIN pg_namespace n ON n.oid=q.pronamespace WHERE n.nspname='hunt_private' LOOP
+              IF p.prosecdef OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) x WHERE replace(x,' ','')='search_path=pg_catalog,hunt_private') THEN RAISE EXCEPTION 'Unsafe function configuration: %',p.proname; END IF;
+              IF has_function_privilege('anon',p.oid,'EXECUTE') OR has_function_privilege('authenticated',p.oid,'EXECUTE') OR NOT has_function_privilege('service_role',p.oid,'EXECUTE') THEN RAISE EXCEPTION 'Unexpected function grants: %',p.proname; END IF;
+            END LOOP;
+            IF (SELECT count(*) FROM hunt_private.migration_history) <> 7 THEN RAISE EXCEPTION 'Unexpected migration count'; END IF;
+            IF EXISTS (SELECT 1 FROM hunt_private.migration_history WHERE sha256 !~ '^[a-f0-9]{64}$') THEN RAISE EXCEPTION 'Invalid migration checksum'; END IF;
+            IF NOT (SELECT rolbypassrls FROM pg_roles WHERE rolname='service_role') THEN RAISE EXCEPTION 'Service role RLS behavior differs from expected'; END IF;
+          END $$;
+          SELECT 'Staging schema and effective privilege checks passed' AS result;
+          SQL
