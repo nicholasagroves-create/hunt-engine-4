@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {createHealth,gracefulShutdown} from './health.mjs';
+test('hung probe fails closed and concurrent checks share it',async()=>{
+ let calls=0,finish;
+ const health=createHealth({timeoutMs:20,check:()=>{calls++;return new Promise(r=>finish=r);}});
+ assert.deepEqual(await Promise.all([health.ready(),health.ready()]),[false,false]);
+ assert.equal(await health.ready(),false);
+ assert.equal(calls,1);
+ finish(true);
+ await new Promise(r=>setImmediate(r));
+ const next=health.ready();
+ await new Promise(r=>setImmediate(r));
+ finish(true);
+ assert.equal(await next,true);
+});
+test('drain overrides pending readiness',async()=>{
+ let finish;
+ const health=createHealth({check:()=>new Promise(r=>finish=r)});
+ const pending=health.ready();
+ await new Promise(r=>setImmediate(r));
+ health.drain();finish(true);
+ assert.equal(await pending,false);
+ assert.equal(await health.ready(),false);
+});
+test('shutdown drains active request and is idempotent',async()=>{
+ let entered,release;
+ const started=new Promise(r=>entered=r);
+ const server=createServer(async(req,res)=>{entered();await new Promise(r=>release=r);res.end('done');});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const health=createHealth({check:async()=>true});
+ const stop=gracefulShutdown(server,health,{timeoutMs:2000});
+ const response=fetch('http://127.0.0.1:'+server.address().port);
+ await started;
+ const stopping=stop();
+ assert.equal(stop(),stopping);
+ assert.equal(await health.ready(),false);
+ release();
+ assert.equal(await (await response).text(),'done');
+ await stopping;
+ assert.equal(server.listening,false);
+});
