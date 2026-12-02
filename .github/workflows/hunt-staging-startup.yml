@@ -1,0 +1,37 @@
+name: Hunt Staging Startup
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['backend/adventure-pass/staging-startup.mjs', '.github/workflows/hunt-staging-startup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {startStaging} from './backend/adventure-pass/staging-startup.mjs';
+          const env={HUNT_ENV:'staging',HUNT_PASS_PEPPER:'a'.repeat(32),HUNT_IDENTITY_SECRET:'b'.repeat(32),HUNT_ALLOWED_ORIGINS:'https://example.invalid',PORT:'18080'};
+          const db={query:async()=>({rows:[{role:'service_role'}]}),connect:async()=>{throw Error('Unexpected connection')}};
+          await assert.rejects(startStaging({env}));
+          await assert.rejects(startStaging({env:{...env,HUNT_ENV:'production'},db}));
+          await assert.rejects(startStaging({env:{...env,HUNT_ALLOWED_ORIGINS:''},db}));
+          await assert.rejects(startStaging({env,db:{...db,query:async()=>({rows:[{role:'postgres'}]})}}));
+          const host=await startStaging({env,db});
+          try{
+            assert.equal(host.address().address,'127.0.0.1');
+            assert.equal(host.address().port,18080);
+            const response=await fetch('http://127.0.0.1:18080/v1/progress');
+            assert.equal(response.status,401);
+          }finally{host.closeAllConnections();await new Promise(resolve=>host.close(resolve));}
+          JS
