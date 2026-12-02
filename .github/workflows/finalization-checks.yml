@@ -23,3 +23,12 @@ jobs:
       - name: Confirm frozen creative assets unchanged
         run: |
           git diff --exit-code f597a797f936e639b4de5015653feecb88ce1636 HEAD -- games/lost-observatory/packets games/lost-observatory/audio games/lost-observatory/content games/lost-observatory/skin.css
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Mobile browser startup smoke test
+        run: |
+          python3 -m http.server 8000 > /tmp/hunt-server.log 2>&1 &
+          node tools/browser-smoke.mjs
