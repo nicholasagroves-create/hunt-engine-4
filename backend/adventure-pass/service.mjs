@@ -1,3 +1,4 @@
+import {redeemCampaign} from './campaign.mjs';
 import {databaseAdapter} from './database.mjs';
 import {authenticate} from './authentication.mjs';
 import {issuePurchasedPass} from './issuance.mjs';
@@ -8,6 +9,7 @@ export function createPassService({db,pepper,verifyPayment}){
  const dummyHash=hashPin('0000',pepper);
  const deps={...adapter,pepper,dummyHash,verifyPayment};
  return {
+ redeem:args=>redeemCampaign(args,{db,pepper,consumeAttempt:adapter.consumeAttempt}),
  issue:args=>issuePurchasedPass(args,deps),
  recover:args=>authenticate(args,{...deps,createSession:adapter.transferSession}),
  async authorize(token){
