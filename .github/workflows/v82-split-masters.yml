@@ -1,0 +1,53 @@
+name: V82 split master packages
+on:
+  push:
+    branches: [dev/v82-engine-finalization]
+    paths: ['.github/workflows/v82-split-masters.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eb8f997d9aafed9e2b1249e4d2b9899cdfa284f2
+      - name: Package and verify exact tracked files
+        run: |
+          python - <<'PY'
+          import subprocess, pathlib, hashlib, zipfile, json
+          sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          paths=subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
+          groups={'ENGINE':[], 'LO':[]}
+          for p in paths:
+              groups['LO' if p.startswith('games/lost-observatory/') else 'ENGINE'].append(p)
+          out=pathlib.Path('/tmp/masters'); out.mkdir()
+          for group, files in groups.items():
+              batches=[[]]; size=0
+              for p in files:
+                  n=pathlib.Path(p).stat().st_size
+                  if size+n>75*1024**2 and batches[-1]: batches.append([]); size=0
+                  batches[-1].append(p); size+=n
+              manifest={'commit':sha,'group':group,'files':[],'limitations':'Overlay both packages at repository root. ENGINE includes shared registry, legacy Home Edition and development tooling; cross-adventure independence not yet validated. No deployment.'}
+              for i,batch in enumerate(batches,1):
+                  name=f'{group}_MASTER_V1_V82_PART_{i:02d}.zip'
+                  with zipfile.ZipFile(out/name,'w',zipfile.ZIP_DEFLATED) as z:
+                      for p in batch:
+                          data=pathlib.Path(p).read_bytes()
+                          z.writestr(p,data)
+                          manifest['files'].append({'path':p,'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'archive':name})
+                  with zipfile.ZipFile(out/name) as z:
+                      for p in batch: assert z.read(p)==pathlib.Path(p).read_bytes()
+                  assert (out/name).stat().st_size < 100*1024**2
+              (out/f'{group}_MASTER_V1_MANIFEST.json').write_text(json.dumps(manifest,indent=2))
+              print(group,len(files),len(batches))
+          assert sum(map(len,groups.values()))==len(paths)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-master-v1
+          path: /tmp/masters/ENGINE_*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lo-master-v1
+          path: /tmp/masters/LO_*
