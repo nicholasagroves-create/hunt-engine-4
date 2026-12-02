@@ -5,7 +5,7 @@ import {createAdventurePassApi} from './api.mjs';
 
 // Direct listener only. Forwarded headers are deliberately ignored.
 // A reverse proxy deployment requires a separately reviewed identity adapter.
-export function createHttpHost({passService,progressService,identitySecret,allowedOrigins=[],maxBodyBytes=262144}){
+export function createHttpHost({passService,progressService,identitySecret,allowedOrigins=[],health=null,maxBodyBytes=262144}){
  if(typeof identitySecret!=='string'||Buffer.byteLength(identitySecret)<32)throw new Error('Identity secret required');
  const api=createAdventurePassApi({passService,progressService,allowedOrigins,maxBodyBytes,
  requesterIdentity:(_req,context)=>context.address?createHmac('sha256',identitySecret).update(context.address.replace(/^::ffff:/,'')).digest('hex'):null});
@@ -17,6 +17,12 @@ export function createHttpHost({passService,progressService,identitySecret,allow
    const hasBody=['PUT','POST'].includes(req.method);
    if(Number(req.headers['content-length'])>maxBodyBytes)return fail(413);
    if(!hasBody&&(req.headers['transfer-encoding']||Number(req.headers['content-length'])>0))return fail(400);
+   if(health&&req.method==='GET'&&['/healthz','/readyz'].includes(req.url)){
+    const ok=req.url==='/healthz'||await health.ready();
+    res.writeHead(ok?200:503,{'content-type':'application/json','cache-control':'no-store'});
+    return res.end(JSON.stringify({ok}));
+   }
+   if(health?.draining)return fail(503);
    const headers=new Headers();
    for(const [key,value] of Object.entries(req.headers))if(value!==undefined)headers.set(key,Array.isArray(value)?value.join(', '):value);
    const request=new Request('http://hunt.invalid'+req.url,{method:req.method,headers,...(hasBody?{body:Readable.toWeb(req),duplex:'half'}:{})});
