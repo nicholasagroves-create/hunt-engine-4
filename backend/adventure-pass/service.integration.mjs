@@ -1,3 +1,5 @@
+import {randomUUID} from 'node:crypto';
+import {campaignDigest} from './campaign.mjs';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import {createProgressService} from './progress-service.mjs';
@@ -41,5 +43,10 @@ try{
  assert.equal(await service.authorize(c.token),null);
  assert.equal(await progress.load(c.token),null);
  assert.equal((await service.recover(args)).ok,false);
+ await pool.query("insert into hunt_private.campaigns(adventure_id,name,code_digest,max_redemptions,billing_mode) values ('integration','Beta',$1,1,'complimentary')",[campaignDigest('BETA',pepper)]);
+ const campaignArgs={adventureId:'integration',prefix:'IT',code:' beta ',requestId:randomUUID(),requesterKey:'campaign-integration'};
+ const redeemed=await service.redeem(campaignArgs);assert.equal(redeemed.ok,true);
+ assert.equal((await service.redeem({...campaignArgs,requestId:randomUUID()})).ok,false);
+ assert.equal((await service.recover({publicId:redeemed.publicId,pin:redeemed.pin,requesterKey:'campaign-recovery'})).ok,true);
  console.log('Composed service, progress and recovery safeguards passed');
 }finally{await pool.end();}
