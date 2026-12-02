@@ -123,4 +123,44 @@ try {
  assert.ok(await page.evaluate(()=>['swell','pulse','whir','burst'].every(name=>regressionCues.some(c=>c[0]===name))));
  console.log('Observation Dome instructions, alignment, reward and audio cues passed');
  assert.deepEqual(errors,[]);
+
+ // Private Laboratory: deterministic generated pattern, real pad clicks and native tone calls.
+ await page.evaluate(async()=>{
+   const {presentation}=await import('/games/lost-observatory/presentation.js');
+   const puzzles=await fetch('/games/lost-observatory/content/puzzles.json').then(r=>r.json());
+   const target=puzzles.find(p=>p.id==='private-laboratory');
+   const frame=document.createElement('iframe');
+   frame.id='regression-packet';frame.style.cssText='width:100%;height:100vh;border:0';
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src=new URL(target.mechanicConfig.src,location.origin+'/').href;
+   document.body.replaceChildren(frame);await loaded;
+   presentation.installPuzzleEffects(frame,target,{cue:()=>{},speed:()=>{},unlock:()=>{}});
+   presentation.installPuzzleInstructions(frame,target.id);
+   const w=frame.contentWindow;
+   let n=0;w.Math.random=()=>((n++%4)+.5)/4;
+   w.regressionTones=[];
+   const start=w.OscillatorNode.prototype.start;
+   w.OscillatorNode.prototype.start=function(...args){w.regressionTones.push(this.frequency.value);return start.apply(this,args);};
+   window.labCompletion=null;
+   window.addEventListener('message',e=>{if(e.source===w&&e.data?.type==='hunt:puzzle-completed')window.labCompletion=e.data;});
+ });
+ const lab=page.frameLocator('#regression-packet');
+ await lab.locator('#enterLab').click();
+ await lab.locator('#hunt-instructions').click();
+ await lab.locator('#packetIntro').waitFor({state:'visible'});
+ await lab.locator('#enterLab').click();
+ await lab.locator('#game').waitFor({state:'visible'});
+ await lab.locator('#start').click();
+ for(let round=1;round<=10;round++){
+   await page.waitForFunction(r=>{const d=document.querySelector('#regression-packet').contentDocument;return d.querySelector('#cycle').textContent.trim()===r+' OF 10'&&d.querySelector('#status').textContent.trim()==='AWAITING INPUT';},round,{timeout:20000});
+   for(let i=0;i<round;i++)await lab.locator('.tube').nth(i%4).click();
+ }
+ await lab.locator('#packetReward').waitFor({state:'visible',timeout:15000});
+ assert.ok(await lab.locator('body').evaluate(b=>[330,440,554,659].every(f=>b.ownerDocument.defaultView.regressionTones.includes(f))));
+ await lab.locator('#claimLabReward').click();
+ await page.waitForFunction(()=>window.labCompletion?.solution==='SEVEN');
+ assert.deepEqual(await page.evaluate(()=>labCompletion.rewardIds),['inventory-seven']);
+ console.log('Private Laboratory instructions, ten rounds, tone calls, reward and completion message passed');
+ assert.deepEqual(errors,[]);
+
 } finally {await browser.close();}
