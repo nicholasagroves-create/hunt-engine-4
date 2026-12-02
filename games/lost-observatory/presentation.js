@@ -4,4 +4,6 @@ export const presentation = {
   stylesheet: "./games/lost-observatory/skin.css",
   assetRoot: "./games/lost-observatory/",
   shellClass: "observatory-skin",
+  usePacketScreens: true,
+  useAdventureAudio: true,
 };
