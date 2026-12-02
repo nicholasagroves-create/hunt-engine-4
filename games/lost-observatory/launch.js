@@ -1,3 +1,4 @@
+import {presentation} from "./presentation.js";
 import {createAudioController} from "../../engine/audio/controller.js";
 import {completeWithStory} from "../../engine/core/story-controller.js";
 import {mountShell} from "../../engine/ui/shell.js";
@@ -27,7 +28,7 @@ export function launchAdventure(root,{game,content,store}){
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
-   root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true,sharedAudio});
+   root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true,sharedAudio,presentation});
    const wait=setInterval(()=>{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
