@@ -9,7 +9,7 @@ export function createPassService({db,pepper,verifyPayment}){
  const deps={...adapter,pepper,dummyHash,verifyPayment};
  return {
  issue:args=>issuePurchasedPass(args,deps),
- recover:args=>authenticate(args,deps),
+ recover:args=>authenticate(args,{...deps,createSession:adapter.transferSession}),
  async authorize(token){
  if(typeof token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(token))return null;
  return adapter.validateSession(digestToken(token,pepper));
