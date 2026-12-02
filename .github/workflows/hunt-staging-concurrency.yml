@@ -1,0 +1,51 @@
+name: Hunt Staging Concurrency
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['.github/workflows/hunt-staging-concurrency.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hunt-staging-concurrency
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.ref == 'refs/heads/dev/adventure-pass-backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Race independent staging connections against campaign cap
+        env:
+          DB_URL: ${{ secrets.HUNT_STAGING_DB_URL }}
+          PGPASSWORD: ${{ secrets.HUNT_STAGING_DB_PASSWORD }}
+          PGCONNECT_TIMEOUT: '15'
+          PGOPTIONS: '-c statement_timeout=20000'
+        run: |
+          set -eu
+          test -n "$PGPASSWORD"
+          test "$DB_URL" = 'postgresql://postgres.wgfekqnulwrpwlvtqjym@aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require'
+          python3 - <<'PY'
+          import subprocess, os, uuid, secrets, string, concurrent.futures
+          a='staging-race-'+str(uuid.uuid4())
+          digest=uuid.uuid4().hex
+          prefix=''.join(secrets.choice(string.ascii_uppercase) for _ in range(8))
+          pin='v1:'+'a'*32+':'+'b'*64
+          def sql(q):
+              return subprocess.check_output(['psql',os.environ['DB_URL'],'-X','-w','-qAt','-v','ON_ERROR_STOP=1','-c','SET ROLE service_role; '+q],text=True).strip()
+          try:
+              sql(f"INSERT INTO hunt_private.adventures VALUES ('{a}','Temporary race test',true); INSERT INTO hunt_private.campaigns(adventure_id,name,code_digest,max_redemptions,billing_mode) VALUES ('{a}','Race','{digest}',1,'complimentary');")
+              def redeem(i):
+                  return sql(f"SELECT hunt_private.redeem_campaign('{a}','{digest}','{prefix}-{i:06d}','{pin}','{uuid.uuid4()}');")
+              with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                  results=list(pool.map(redeem,range(1,7)))
+              assert sum(bool(x) for x in results)==1, 'Expected exactly one successful redemption'
+              assert sql(f"SELECT count(*) FROM hunt_private.passes WHERE adventure_id='{a}'")=='1'
+              assert sql(f"SELECT count(*) FROM hunt_private.redemptions r JOIN hunt_private.passes p ON p.id=r.pass_id WHERE p.adventure_id='{a}'")=='1'
+              sql(f"UPDATE hunt_private.campaigns SET enabled=false,max_redemptions=2 WHERE adventure_id='{a}';")
+              assert not redeem(7), 'Paused campaign accepted redemption'
+              print('Concurrent cap and pause checks passed')
+          finally:
+              sql(f"BEGIN; DELETE FROM hunt_private.redemptions WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id='{a}'); DELETE FROM hunt_private.sessions WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id='{a}'); DELETE FROM hunt_private.progress WHERE pass_id IN (SELECT id FROM hunt_private.passes WHERE adventure_id='{a}'); DELETE FROM hunt_private.passes WHERE adventure_id='{a}'; DELETE FROM hunt_private.campaigns WHERE adventure_id='{a}'; DELETE FROM hunt_private.adventures WHERE id='{a}'; COMMIT;")
+              assert sql(f"SELECT count(*) FROM hunt_private.adventures WHERE id='{a}'")=='0'
+          PY
