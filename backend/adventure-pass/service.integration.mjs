@@ -48,5 +48,12 @@ try{
  const redeemed=await service.redeem(campaignArgs);assert.equal(redeemed.ok,true);
  assert.equal((await service.redeem({...campaignArgs,requestId:randomUUID()})).ok,false);
  assert.equal((await service.recover({publicId:redeemed.publicId,pin:redeemed.pin,requesterKey:'campaign-recovery'})).ok,true);
+ await pool.query("insert into hunt_private.campaigns(adventure_id,name,code_digest,max_redemptions,billing_mode) values ('integration','Race',$1,3,'complimentary')",[campaignDigest('RACE',pepper)]);
+ const race=await Promise.all(Array.from({length:8},(_,i)=>service.redeem({...campaignArgs,code:'RACE',requestId:randomUUID(),requesterKey:'race-'+i})));
+ assert.equal(race.filter(r=>r.ok).length,3);
+ await pool.query("update hunt_private.campaigns set enabled=false,max_redemptions=null where code_digest=$1",[campaignDigest('RACE',pepper)]);
+ assert.equal((await service.redeem({...campaignArgs,code:'RACE',requestId:randomUUID()})).ok,false);
+ const winner=race.find(r=>r.ok);
+ assert.equal((await service.recover({publicId:winner.publicId,pin:winner.pin,requesterKey:'paused-campaign-recovery'})).ok,true);
  console.log('Composed service, progress and recovery safeguards passed');
 }finally{await pool.end();}
