@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {startRuntime} from './staging-runtime.mjs';
 const env={HUNT_ENV:'staging',HUNT_PASS_PEPPER:'a'.repeat(32),HUNT_IDENTITY_SECRET:'b'.repeat(32),HUNT_ALLOWED_ORIGINS:'https://example.invalid',PORT:'18081'};
-function fixture(role='service_role'){
+function fixture(role='hunt_staging_runtime'){
  let closed=0;
- return {pool:{connect:async()=>({query:async()=>({rows:[{role}]}),release(){}}),end:async()=>{closed++;}},closed:()=>closed};
+ return {pool:{connect:async()=>({query:async()=>({rows:[{role,login:role}]}),release(){}}),end:async()=>{closed++;}},closed:()=>closed};
 }
 test('runtime owns listener and pool',async()=>{
  const f=fixture(),signals=new EventEmitter();
