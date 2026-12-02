@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import {createProgressService} from './progress-service.mjs';
+import {newSave} from '../../engine/core/state.js';
 import {createPassService} from './service.mjs';
 const pool=new pg.Pool();
 const pepper='integration-only-secret-not-for-production';
@@ -16,5 +18,16 @@ try{
  assert.equal(await service.authorize(a.token),null);
  assert.equal((await service.authorize(b.token)).pass_id,pass.id);
  assert.equal(await service.authorize('invalid'),null);
- console.log('Composed service integration passed');
+ const progress=createProgressService({db:pool,pepper});
+ const state=newSave('integration');state.puzzles.completed.push('p1');state.revision=1;
+ assert.deepEqual(await progress.save({token:b.token,revision:0,state}),{ok:true,revision:1});
+ assert.deepEqual(await progress.save({token:b.token,revision:0,state}),{ok:false});
+ await assert.rejects(progress.save({token:b.token,revision:1,state:newSave('integration')}));
+ const c=await service.recover(args);assert.equal(c.ok,true);
+ assert.equal(await progress.load(b.token),null);
+ assert.deepEqual((await progress.load(c.token)).state,state);
+ const next=structuredClone(state);next.revision=2;next.puzzles.completed.push('p2');
+ const writes=await Promise.all([progress.save({token:c.token,revision:1,state:next}),progress.save({token:c.token,revision:1,state:next})]);
+ assert.equal(writes.filter(w=>w.ok).length,1);
+ console.log('Composed service and progress integration passed');
 }finally{await pool.end();}
