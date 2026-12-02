@@ -308,4 +308,58 @@ try {
  console.log('Dawn Protocol inventory gating, rejection, riddle review, keyboard ordering, activation tones and completion passed');
  assert.deepEqual(errors,[]);
 
+
+ // Dawn Protocol: inventory bridge, riddle review, rejection, keyboard reorder and completion handoff.
+ await page.evaluate(async()=>{
+   const puzzles=await fetch('/games/lost-observatory/content/puzzles.json').then(r=>r.json());
+   const target=puzzles.find(p=>p.id==='dawn-protocol');
+   const frame=document.createElement('iframe');
+   frame.id='regression-packet';frame.style.cssText='width:100%;height:100vh;border:0';
+   window.dawnMessages=[];
+   window.addEventListener('message',e=>{if(e.source===frame.contentWindow)window.dawnMessages.push(e.data);});
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src=new URL(target.mechanicConfig.src,location.origin+'/').href;
+   document.body.replaceChildren(frame);await loaded;
+   const w=frame.contentWindow;
+   w.regressionTones=[];
+   const start=w.OscillatorNode.prototype.start;
+   w.OscillatorNode.prototype.start=function(...args){w.regressionTones.push(this.type);return start.apply(this,args);};
+ });
+ const dawn=page.frameLocator('#regression-packet');
+ await page.waitForFunction(()=>dawnMessages.some(m=>m?.type==='hunt:inventory-request'));
+ await dawn.locator('.next').click();
+ await dawn.locator('.next').click();
+ assert.equal(await dawn.locator('.activate').isDisabled(),true);
+ const supply=async ids=>page.evaluate(ids=>document.querySelector('#regression-packet').contentWindow.postMessage({type:'hunt:inventory-updated',rewardIds:ids},'*'),ids);
+ await supply(['inventory-light','inventory-north','inventory-seven','inventory-echo']);
+ await page.waitForFunction(()=>document.querySelector('#regression-packet').contentDocument.querySelectorAll('.card[data-word]:not([data-word=""])').length===4);
+ assert.equal(await dawn.locator('.activate').isDisabled(),true);
+ await supply(['inventory-light','inventory-north','inventory-seven','inventory-echo','inventory-dawn','inventory-light','invalid']);
+ await page.waitForFunction(()=>!document.querySelector('#regression-packet').contentDocument.querySelector('.activate').disabled);
+ await dawn.locator('.activate').click();
+ await dawn.locator('.feedback').waitFor({state:'visible'});
+ assert.match(await dawn.locator('.feedback').textContent(),/Sequence rejected/);
+ assert.equal(await page.evaluate(()=>dawnMessages.some(m=>m?.type==='hunt:puzzle-completed')),false);
+ await dawn.locator('.review').click();
+ await dawn.locator('.next').click();
+ const answer=['LIGHT','NORTH','SEVEN','ECHO','DAWN'];
+ for(let i=0;i<answer.length;i++){
+   const card=dawn.locator('.card[data-word="'+answer[i]+'"]');
+   let pos=(await dawn.locator('.card').evaluateAll(bs=>bs.map(b=>b.dataset.word))).indexOf(answer[i]);
+   while(pos>i){await card.press('ArrowUp');pos--;}
+ }
+ assert.deepEqual(await dawn.locator('.card').evaluateAll(bs=>bs.map(b=>b.dataset.word)),answer);
+ await dawn.locator('.activate').click();
+ await dawn.locator('main.running').waitFor();
+ assert.equal(await dawn.locator('.activate').isDisabled(),true);
+ await page.waitForFunction(()=>dawnMessages.some(m=>m?.type==='hunt:puzzle-completed'),{},{timeout:15000});
+ const completion=await page.evaluate(()=>dawnMessages.filter(m=>m?.type==='hunt:puzzle-completed'));
+ assert.equal(completion.length,1);
+ assert.equal(completion[0].puzzleId,'dawn-protocol');
+ assert.equal(completion[0].solution,answer.join(' '));
+ assert.deepEqual(completion[0].rewardIds,[]);
+ assert.deepEqual(await dawn.locator('body').evaluate(b=>b.ownerDocument.defaultView.regressionTones),['triangle','triangle','triangle','triangle','triangle','sine']);
+ assert.deepEqual(errors,[]);
+ console.log('Dawn Protocol inventory gating, riddle review, rejection, reorder, activation tones and completion handoff passed');
+
 } finally {await browser.close();}
