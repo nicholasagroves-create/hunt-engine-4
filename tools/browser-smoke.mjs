@@ -163,4 +163,51 @@ try {
  console.log('Private Laboratory instructions, ten rounds, tone calls, reward and completion message passed');
  assert.deepEqual(errors,[]);
 
+
+ // Radio Room: actual transmission playback, switch clicks, rejection and final effect.
+ await page.evaluate(async()=>{
+   const {presentation}=await import('/games/lost-observatory/presentation.js');
+   const puzzles=await fetch('/games/lost-observatory/content/puzzles.json').then(r=>r.json());
+   const target=puzzles.find(p=>p.id==='radio-room');
+   const frame=document.createElement('iframe');
+   frame.id='regression-packet';frame.style.cssText='width:100%;height:100vh;border:0';
+   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+   frame.src=new URL(target.mechanicConfig.src,location.origin+'/').href;
+   document.body.replaceChildren(frame);await loaded;
+   window.regressionCues=[];
+   presentation.installPuzzleEffects(frame,target,{cue:(...args)=>window.regressionCues.push(args),speed:()=>{},unlock:()=>{}});
+   presentation.installPuzzleInstructions(frame,target.id);
+   const w=frame.contentWindow;
+   w.regressionTones=[];
+   const start=w.OscillatorNode.prototype.start;
+   w.OscillatorNode.prototype.start=function(...args){w.regressionTones.push(this.frequency.value);return start.apply(this,args);};
+   window.radioCompletion=null;
+   window.addEventListener('message',e=>{if(e.source===w&&e.data?.type==='hunt:puzzle-completed')window.radioCompletion=e.data;});
+ });
+ const radio=page.frameLocator('#regression-packet');
+ await radio.locator('#begin').click();
+ await radio.locator('#hunt-instructions').click();
+ await radio.locator('#intro').waitFor({state:'visible'});
+ await radio.locator('#begin').click();
+ await radio.locator('#check').click();
+ await page.waitForFunction(()=>document.querySelector('#regression-packet').contentDocument.querySelector('#status').textContent==='SIGNAL MISMATCH');
+ const radioAnswers=[[1,0,1,1,0,0,1],[2,0,1,2,1,0,2],[3,1,2,0,3,2,1]];
+ const radioFrequencies=[[330,710],[310,500,790],[280,410,570,820]];
+ for(let round=0;round<3;round++){
+   await page.waitForFunction(r=>document.querySelector('#regression-packet').contentDocument.querySelector('#cycle').textContent==='TRANSMISSION '+(r+1)+' OF 3',round);
+   await radio.locator('#listen').click();
+   await page.waitForFunction(()=>!document.querySelector('#regression-packet').contentDocument.querySelector('#listen').disabled,{},{timeout:15000});
+   const tones=await radio.locator('body').evaluate(b=>b.ownerDocument.defaultView.regressionTones.slice(-7));
+   assert.deepEqual(tones,radioAnswers[round].map(v=>radioFrequencies[round][v]));
+   for(let i=0;i<7;i++)for(let j=0;j<radioAnswers[round][i];j++)await radio.locator('.switch').nth(i).click();
+   await radio.locator('#check').click();
+ }
+ await radio.locator('#reward').waitFor({state:'visible',timeout:20000});
+ assert.ok(await page.evaluate(()=>['switch','breaker','static','burst'].every(name=>regressionCues.some(c=>c[0]===name))));
+ await radio.locator('#claim').click();
+ await page.waitForFunction(()=>window.radioCompletion?.solution==='ECHO');
+ assert.deepEqual(await page.evaluate(()=>radioCompletion.rewardIds),['inventory-echo']);
+ console.log('Radio Room instructions, rejection, three transmissions, switch inputs, reward cues and completion passed');
+ assert.deepEqual(errors,[]);
+
 } finally {await browser.close();}
