@@ -31,4 +31,5 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/schema.sql
       - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/issuance.sql
       - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/auth_limits.sql
+      - run: psql -v ON_ERROR_STOP=1 -f supabase/tests/sessions.sql
       - run: node --test backend/adventure-pass/*.test.mjs
