@@ -1,0 +1,57 @@
+name: Hunt Restricted Runtime
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['supabase/migrations/**', 'backend/adventure-pass/**', '.github/workflows/hunt-restricted-runtime.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: disposable-ci-only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --ignore-scripts pg@8.16.3
+      - name: Apply migrations to disposable database
+        run: |
+          set -eu
+          psql -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;"
+          for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$f"; done
+          psql -v ON_ERROR_STOP=1 -f backend/adventure-pass/restricted-runtime-check.sql
+          psql -v ON_ERROR_STOP=1 -c "ALTER ROLE hunt_staging_runtime LOGIN PASSWORD 'disposable-runtime-ci-only';"
+      - name: Exercise all application operations as restricted login
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('backend/adventure-pass/service.integration.mjs')
+          s=p.read_text()
+          s="import {stagingDatabase} from './staging-db.mjs';\n"+s
+          s=s.replace("const pool=new pg.Pool();","const pool=new pg.Pool();\nconst runtimePool=new pg.Pool({user:'hunt_staging_runtime',password:'disposable-runtime-ci-only'});\nconst db=stagingDatabase(runtimePool);")
+          s=s.replace("db:pool","db:db").replace("await pool.end();","await runtimePool.end();await pool.end();")
+          p.with_name('restricted.generated.mjs').write_text(s)
+          PY
+          node backend/adventure-pass/restricted.generated.mjs
