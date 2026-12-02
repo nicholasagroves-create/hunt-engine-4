@@ -4,9 +4,8 @@ export function stagingDatabase(pool){
  async function connect(){
   const client=await pool.connect();
   try{
-   await client.query('SET ROLE service_role');
-   const result=await client.query('SELECT current_user AS role');
-   if(result.rows[0]?.role!=='service_role')throw new Error('Role mismatch');
+   const result=await client.query('SELECT current_user AS role, session_user AS login');
+   if(result.rows[0]?.role!=='hunt_staging_runtime'||result.rows[0]?.login!=='hunt_staging_runtime')throw new Error('Role mismatch');
    return {query:(...args)=>client.query(...args),release:()=>client.release(true)};
   }catch(error){client.release(true);throw error;}
  }
