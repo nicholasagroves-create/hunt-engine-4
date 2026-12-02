@@ -1,4 +1,14 @@
 export const presentation = {
+  characterOrder: ["character-vale","character-clara","character-bell"],
+  badgeOrder: ["observatory-entrance","records-room","observation-dome","private-laboratory","radio-room","circuit-chamber"],
+  entrancePuzzleId: "observatory-entrance",
+  guideTransmissionId: "transmission-observatory-guide",
+  unknownBadge: "lost_observatory_UNDISCOVERED_PUZZLE_BADGE_FINAL.png",
+  journalBackdrop: "lost_observatory_JOURNAL_BACKGROUND_FINAL.png",
+  bottomNavArt: "lost_observatory_BOTTOM_NAV_SKIN_FINAL.png",
+  badgePhotos: {"records-room":2,"observation-dome":3,"private-laboratory":5,"radio-room":6,"circuit-chamber":9},
+  journalSkinFilename: "lost_observatory_JOURNAL_SKIN_FINAL.html",
+
   finalePuzzleId: "dawn-protocol",
   finalePrerequisitePuzzles: ["records-room","observation-dome","private-laboratory","radio-room","circuit-chamber"],
   immersivePuzzleIds: ["records-room","observation-dome","private-laboratory","radio-room","circuit-chamber","dawn-protocol"],
