@@ -17,6 +17,7 @@ try{
  const b=await service.recover(args);assert.equal(b.ok,true);
  assert.equal(await service.authorize(a.token),null);
  assert.equal((await service.authorize(b.token)).pass_id,pass.id);
+ assert.equal(Number((await service.authorize(b.token)).device_epoch),2);
  assert.equal(await service.authorize('invalid'),null);
  const progress=createProgressService({db:pool,pepper});
  const state=newSave('integration');state.puzzles.completed.push('p1');state.revision=1;
@@ -25,6 +26,8 @@ try{
  await assert.rejects(progress.save({token:b.token,revision:1,state:newSave('integration')}));
  const c=await service.recover(args);assert.equal(c.ok,true);
  assert.equal(await progress.load(b.token),null);
+ assert.equal(Number((await service.authorize(c.token)).device_epoch),3);
+ assert.deepEqual(await progress.save({token:b.token,revision:1,state}),{ok:false});
  assert.deepEqual((await progress.load(c.token)).state,state);
  const next=structuredClone(state);next.revision=2;next.puzzles.completed.push('p2');
  const writes=await Promise.all([progress.save({token:c.token,revision:1,state:next}),progress.save({token:c.token,revision:1,state:next})]);
