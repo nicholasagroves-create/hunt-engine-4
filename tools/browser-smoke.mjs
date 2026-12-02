@@ -29,6 +29,33 @@ try {
  await page.waitForFunction(()=>document.querySelector('iframe[title="Observatory Entrance"]')?.style.visibility==='hidden');
  await page.waitForFunction(()=>[...document.querySelectorAll('iframe')].some(f=>f.src.includes('ARCHIVE_SKIN_FINAL.html')&&f.contentDocument?.querySelector('#stage')),{},{timeout:180000});
  console.log('Entrance unlock and archive handoff passed');
+
+ const skin = name => page.frameLocator('iframe[data-ready-skin][src*="'+name+'_SKIN_FINAL.html"]');
+ const archive = skin('ARCHIVE');
+ await archive.locator('#close').waitFor({state:'visible',timeout:90000});
+ await archive.locator('#close').click();
+ const tour=archive.getByRole('button',{name:'Continue interface tutorial'});
+ await tour.waitFor({timeout:60000});
+ for(let i=0;i<6;i++){
+   await tour.click();
+   await page.waitForTimeout(400);
+ }
+ await tour.waitFor({state:'detached'});
+ await archive.getByRole('button',{name:'journal',exact:true}).click();
+ await skin('JOURNAL').locator('body').waitFor({timeout:60000});
+ // Return through the actual journal navigation control.
+ const journal=skin('JOURNAL');
+ await journal.getByRole('button',{name:/^archive$/i}).click();
+ await archive.getByRole('button',{name:'scan',exact:true}).click();
+ const scanner=skin('SCANNER');
+ await scanner.locator('#code').waitFor({timeout:60000});
+ await scanner.locator('nav button').nth(3).click();
+ const inventory=skin('INVENTORY');
+ await inventory.locator('.nav button').nth(4).click({timeout:60000});
+ const messages=skin('TRANSMISSION_READER');
+ await messages.locator('.nav button').nth(0).click({timeout:60000});
+ await archive.getByRole('button',{name:'archive',exact:true}).waitFor({timeout:60000});
+ console.log('Interface tutorial and five-screen navigation passed');
  assert.deepEqual(errors,[]);
  console.log('Mobile startup, entrance preload and opening cinematic launch passed');
 } finally {await browser.close();}
