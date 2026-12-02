@@ -1,0 +1,58 @@
+name: Hunt Staging Functional Tests
+on:
+  push:
+    branches: [dev/adventure-pass-backend]
+    paths: ['.github/workflows/hunt-staging-functional.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/dev/adventure-pass-backend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exercise real staging functions with rollback
+        env:
+          DB_URL: ${{ secrets.HUNT_STAGING_DB_URL }}
+          PGPASSWORD: ${{ secrets.HUNT_STAGING_DB_PASSWORD }}
+          PGCONNECT_TIMEOUT: '15'
+        run: |
+          set -eu
+          test -n "$PGPASSWORD"
+          test "$DB_URL" = 'postgresql://postgres.wgfekqnulwrpwlvtqjym@aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require'
+          psql "$DB_URL" -X -w -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          SET LOCAL statement_timeout='30s';
+          SET LOCAL ROLE service_role;
+          DO $$
+          DECLARE
+            a text := 'staging-test-'||gen_random_uuid();
+            c uuid; p uuid; q uuid;
+            pin text := 'v1:'||repeat('a',32)||':'||repeat('b',64);
+            d1 text := replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
+            d2 text := replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
+            cd text := gen_random_uuid()::text;
+            prefix text := upper(substr(translate(gen_random_uuid()::text,'0123456789-','ABCDEFGHIJK'),1,8));
+          BEGIN
+            INSERT INTO hunt_private.adventures(id,title,active) VALUES(a,'Temporary staging test',true);
+            p:=hunt_private.issue_pass(a,prefix||'-000001',pin,'internal');
+            IF p IS NULL THEN RAISE EXCEPTION 'Issuance failed'; END IF;
+            IF hunt_private.create_session(p,0,d1) IS NULL THEN RAISE EXCEPTION 'Session failed'; END IF;
+            IF NOT EXISTS(SELECT 1 FROM hunt_private.validate_session(d1) v WHERE v.pass_id=p) THEN RAISE EXCEPTION 'Authorization failed'; END IF;
+            IF hunt_private.save_progress(d1,0,'{"test":true}'::jsonb) IS DISTINCT FROM 1::bigint THEN RAISE EXCEPTION 'Save failed'; END IF;
+            IF hunt_private.save_progress(d1,0,'{}'::jsonb) IS NOT NULL THEN RAISE EXCEPTION 'Stale save accepted'; END IF;
+            IF hunt_private.transfer_device(p,0,d2) IS NULL THEN RAISE EXCEPTION 'Transfer failed'; END IF;
+            IF EXISTS(SELECT 1 FROM hunt_private.validate_session(d1)) THEN RAISE EXCEPTION 'Old session valid'; END IF;
+            IF NOT EXISTS(SELECT 1 FROM hunt_private.load_progress(d2) WHERE revision=1 AND state='{"test":true}'::jsonb) THEN RAISE EXCEPTION 'Recovery failed'; END IF;
+            IF hunt_private.consume_recovery_attempt(cd,1,60) IS DISTINCT FROM true OR hunt_private.consume_recovery_attempt(cd,1,60) IS DISTINCT FROM false THEN RAISE EXCEPTION 'Rate limit failed'; END IF;
+            INSERT INTO hunt_private.campaigns(adventure_id,name,code_digest,max_redemptions,billing_mode) VALUES(a,'Temporary campaign',cd,1,'complimentary') RETURNING id INTO c;
+            q:=hunt_private.redeem_campaign(a,cd,prefix||'-000002',pin,gen_random_uuid());
+            IF q IS NULL THEN RAISE EXCEPTION 'Redemption failed'; END IF;
+            IF hunt_private.redeem_campaign(a,cd,prefix||'-000003',pin,gen_random_uuid()) IS NOT NULL THEN RAISE EXCEPTION 'Cap failed'; END IF;
+            UPDATE hunt_private.campaigns SET enabled=false,max_redemptions=2 WHERE id=c;
+            IF hunt_private.redeem_campaign(a,cd,prefix||'-000004',pin,gen_random_uuid()) IS NOT NULL THEN RAISE EXCEPTION 'Pause failed'; END IF;
+            IF hunt_private.create_session(q,0,replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','')) IS NULL THEN RAISE EXCEPTION 'Existing campaign pass recovery failed'; END IF;
+          END $$;
+          ROLLBACK;
+          SQL
