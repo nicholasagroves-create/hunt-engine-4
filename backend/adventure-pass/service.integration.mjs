@@ -32,5 +32,14 @@ try{
  const next=structuredClone(state);next.revision=2;next.puzzles.completed.push('p2');
  const writes=await Promise.all([progress.save({token:c.token,revision:1,state:next}),progress.save({token:c.token,revision:1,state:next})]);
  assert.equal(writes.filter(w=>w.ok).length,1);
- console.log('Composed service and progress integration passed');
+ const wrongPin=pass.pin==='0000'?'0001':'0000';
+ const denied=await service.recover({...args,pin:wrongPin});
+ assert.equal(denied.ok,false);
+ assert.equal(Number((await service.authorize(c.token)).device_epoch),3);
+ assert.deepEqual((await progress.load(c.token)).state,next);
+ await pool.query('update hunt_private.passes set revoked_at=now() where id=$1',[pass.id]);
+ assert.equal(await service.authorize(c.token),null);
+ assert.equal(await progress.load(c.token),null);
+ assert.equal((await service.recover(args)).ok,false);
+ console.log('Composed service, progress and recovery safeguards passed');
 }finally{await pool.end();}
