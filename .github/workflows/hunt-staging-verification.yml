@@ -4,6 +4,7 @@ on:
     branches: [dev/adventure-pass-backend]
     paths: ['.github/workflows/hunt-staging-verification.yml']
   workflow_dispatch:
+# Fresh read-only verification after migration installation.
 permissions:
   contents: read
 jobs:
