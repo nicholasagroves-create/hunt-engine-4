@@ -2,7 +2,7 @@ name: Hunt Staging Startup
 on:
   push:
     branches: [dev/adventure-pass-backend]
-    paths: ['backend/adventure-pass/staging-startup.mjs', 'backend/adventure-pass/health.mjs', 'backend/adventure-pass/http-host.mjs', 'backend/adventure-pass/staging-db*.mjs', '.github/workflows/hunt-staging-startup.yml']
+    paths: ['backend/adventure-pass/staging-startup.mjs', 'backend/adventure-pass/health*.mjs', 'backend/adventure-pass/http-host.mjs', 'backend/adventure-pass/staging-db*.mjs', '.github/workflows/hunt-staging-startup.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,3 +46,5 @@ jobs:
           JS
 
       - run: node --test backend/adventure-pass/staging-db.test.mjs
+
+      - run: node --test backend/adventure-pass/health.test.mjs
