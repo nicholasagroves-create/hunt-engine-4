@@ -6,6 +6,36 @@ try {
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8000/',{waitUntil:'domcontentloaded'});
+ // Verify actual worker installation and every declared adventure cache entry.
+ await page.evaluate(async()=>{
+   await navigator.serviceWorker.register('/service-worker.js');
+ });
+ await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',{}, {timeout:180000});
+ const cacheAudit=await page.evaluate(async()=>{
+   const cache=await caches.open('hunt-engine-4-finalization-v82-asset-extraction');
+   const manifest=await fetch('/games/cache-assets.js').then(r=>r.text());
+   const paths=JSON.parse(manifest.slice(manifest.indexOf('['),manifest.lastIndexOf(']')+1));
+   const missing=[];
+   for(const path of [...paths,'./index.html','./engine/main.js','./games/cache-assets.js']){
+     if(!await cache.match(new URL(path,location.origin+'/').href))missing.push(path);
+   }
+   return {count:paths.length,missing};
+ });
+ assert.equal(cacheAudit.count,175);
+ assert.deepEqual(cacheAudit.missing,[]);
+ await page.context().setOffline(true);
+ try {
+   const offline=await page.evaluate(async()=>{
+     const urls=['/index.html','/engine/main.js','/games/lost-observatory/game.json','/games/lost-observatory/packets/puzzles/06_dawn_protocol_finale_PUZZLE_PACKET_FINAL.html','/games/lost-observatory/audio/interactive-17.mp3','/regression-uncached-resource'];
+     return Promise.all(urls.map(async url=>{
+       const response=await fetch(url);
+       return {status:response.status,bytes:(await response.arrayBuffer()).byteLength};
+     }));
+   });
+   assert.ok(offline.slice(0,-1).every(r=>r.status===200&&r.bytes>0));
+   assert.equal(offline.at(-1).status,503);
+ } finally {await page.context().setOffline(false);}
+ console.log('Service worker installation, 175 adventure cache entries and offline resource fallback passed');
  const begin=page.getByRole('button',{name:'Begin Adventure',exact:true});
  await begin.waitFor({timeout:60000});
  await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Begin Adventure'&&!b.disabled),{},{timeout:60000});
