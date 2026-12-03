@@ -16,7 +16,7 @@ try {
    const manifest=await fetch('/games/cache-assets.js').then(r=>r.text());
    const paths=JSON.parse(manifest.slice(manifest.indexOf('['),manifest.lastIndexOf(']')+1));
    const missing=[];
-   for(const path of [...paths,'./index.html','./engine/main.js','./games/cache-assets.js']){
+   for(const path of [...paths,'./index.html','./engine/main.js','./engine/ui/interface-tour.js','./engine/ui/html-packet.js','./games/cache-assets.js']){
      if(!await cache.match(new URL(path,location.origin+'/').href))missing.push(path);
    }
    return {count:paths.length,missing};

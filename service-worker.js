@@ -9,6 +9,8 @@ const SHELL=[
   "./icon-512.png",
   "./engine/main.js",
   "./engine/ui/shell.js",
+  "./engine/ui/interface-tour.js",
+  "./engine/ui/html-packet.js",
   "./engine/ui/scanner.js",
   "./engine/ui/compass.js",
   "./engine/core/discovery.js",
