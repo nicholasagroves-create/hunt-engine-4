@@ -1,3 +1,4 @@
+import {captureInstallation} from './ui/pwa-install.js';
 import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
 import {createSaveStore} from "./core/state.js";
@@ -7,10 +8,19 @@ function hasStagingSession(){
  try{return localStorage.getItem("hunt4:staging:session:"+activeGame)!==null;}catch{return false;}
 }
 const root=document.querySelector("#app");
+const installation=staging?captureInstallation(window):null;
+if(staging){
+ document.querySelector('link[rel="manifest"]').href=new URL("../manifest.staging.webmanifest",import.meta.url);
+ const style=document.createElement("link");
+ style.rel="stylesheet";
+ style.href=new URL("./styles/pwa-install.css",import.meta.url);
+ document.head.append(style);
+}
+if("serviceWorker" in navigator && params.get("review")!=="completed")navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url)).catch(console.error);
 try{
  const {game,content}=await loadAdventure(activeGame);
  const {store,analytics}=staging
-  ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game)
+  ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game,installation)
   : {store:createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}})};
  const {launchAdventure}=await import(new URL("../games/"+game.id+"/launch.js",import.meta.url));
  launchAdventure(root,{game,content,store,analytics,resume:staging});
@@ -21,4 +31,3 @@ try{
  const p=document.createElement("p");p.setAttribute("role","alert");p.textContent=error.message;
  main.append(h,p);root.append(main);console.error("Hunt adventure loading failed",error);
 }
-if("serviceWorker" in navigator && new URLSearchParams(location.search).get("review")!=="completed")navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url)).catch(console.error);
