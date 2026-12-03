@@ -1,3 +1,4 @@
+import {campaignDigest} from './campaign.mjs';
 import pg from 'pg';
 import http from 'node:http';
 import {stagingPoolConfig} from './staging-pool-config.mjs';
@@ -10,6 +11,11 @@ import {hostedE2eEnabled, runHostedE2e} from './staging-hosted-e2e.mjs';
 const renderPort=process.env.PORT;
 async function main(){
  const config=stagingPoolConfig(process.env);
+ const internalCode=process.env.HUNT_INTERNAL_CAMPAIGN_CODE;
+ if(internalCode && process.env.RENDER==='true' && process.env.RENDER_EXTERNAL_URL==='https://hunt-staging.onrender.com'){
+  if(!/^[A-F0-9]{32}$/.test(internalCode))throw Error('Invalid internal campaign bootstrap');
+  console.info('Internal campaign digest '+campaignDigest(internalCode,process.env.HUNT_PASS_PEPPER));
+ }
  const hostedE2e=hostedE2eEnabled(process.env);
  if(hostedE2e && process.argv.includes('--smoke')) throw new Error('Hosted E2E is incompatible with smoke mode');
  if(process.argv.includes('--smoke')&&process.env.RENDER==='true') process.env.PORT='18080';
