@@ -22,13 +22,19 @@ export async function connectStagingPass(root, game, installation) {
   let release;
   let finish;
   const acquired = new Promise(resolve => { finish = resolve; });
-  const lock = locks.request(key, {ifAvailable: true}, async entry => {
-    finish(Boolean(entry));
-    if (entry) await new Promise(resolve => { release = resolve; });
+  const waitForLock = new AbortController();
+  const deadline = setTimeout(() => waitForLock.abort(), 1500);
+  const lock = locks.request(key, {signal:waitForLock.signal}, async () => {
+    clearTimeout(deadline);
+    finish(true);
+    await new Promise(resolve => { release = resolve; });
   });
-  if (!await Promise.race([acquired, lock])) {
-    throw new Error('This adventure is already open in another tab.');
-  }
+  try {
+    await Promise.race([acquired, lock]);
+  } catch (error) {
+    if (waitForLock.signal.aborted) throw new Error('This adventure is already open in another tab.');
+    throw error;
+  } finally { clearTimeout(deadline); }
 
   const notice = document.createElement('p');
   notice.setAttribute('role', 'status');
