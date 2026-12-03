@@ -1,7 +1,7 @@
 import {mountApprovedAccess} from './approved-access.js';
 import {externalBrowserGuide, recommendInstallation} from './pwa-install.js';
 import {startPassAnalytics, observeProgress} from '../core/analytics.js';
-import {passRequest} from '../core/staging-pass.js';
+import {passRequest, warmStaging} from '../core/staging-pass.js';
 import {activePass, openStagingPass, recoverPass} from '../core/staging-pass.js';
 
 export async function connectStagingPass(root, game, installation) {
@@ -78,6 +78,7 @@ export async function connectStagingPass(root, game, installation) {
     previousError = error.message;
   }
 
+  warmStaging();
   return new Promise(resolve => {
     const pendingKey = key + ':beta-request';
     async function authorize(publicId, pin) {

@@ -6,6 +6,12 @@ const endpoint = 'https://hunt-staging.onrender.com';
 const passPattern = /^[A-Z]{2,8}-\d{6}$/;
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
+export function warmStaging() {
+  void fetch(endpoint + '/readyz', {
+    cache:'no-store', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(75000),
+  }).catch(() => {});
+}
+
 export async function passRequest(path, {method = 'GET', token, body} = {}) {
   const headers = {};
   if (token) headers.authorization = 'Bearer ' + token;
@@ -14,7 +20,7 @@ export async function passRequest(path, {method = 'GET', token, body} = {}) {
   try {
     response = await fetch(endpoint + path, {
       method, headers, body: body && JSON.stringify(body), cache: 'no-store',
-      credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000),
+      credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(path.startsWith('/v1/pass/') ? 75000 : 8000),
     });
   } catch {
     throw new Error('Could not reach adventure storage.');
