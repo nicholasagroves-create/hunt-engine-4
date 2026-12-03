@@ -1,9 +1,12 @@
 import pg from 'pg';
+import http from 'node:http';
 import {stagingPoolConfig} from './staging-pool-config.mjs';
 import {startRuntime} from './staging-runtime.mjs';
 
+const renderPort=process.env.PORT;
 async function main(){
  const config=stagingPoolConfig(process.env);
+ if(process.argv.includes('--smoke')&&process.env.RENDER==='true') process.env.PORT='18080';
  const runtime=await startRuntime({createPool:async()=>new pg.Pool(config),onError:()=>{process.exitCode=1;}});
  if(process.argv.includes('--smoke')){
   try{
@@ -17,6 +20,7 @@ async function main(){
    console.log('Staging TLS connection, identity and HTTP readiness passed');
   }finally{await runtime.stop();}
   console.log('Staging shutdown passed');
+  if(process.env.RENDER==='true') http.createServer((req,res)=>{res.statusCode=req.url==='/healthz'?200:404;res.end();}).listen(Number(renderPort||10000),'0.0.0.0');
  }else console.log('Staging runtime listening');
 }
-main().catch(()=>{console.error('Staging runtime failed; inspect configuration and provider connectivity privately');process.exitCode=1;});
+main().catch(error=>{const code=String(error?.code||''); const safe=/^(?:[0-9A-Z_]{3,50})$/.test(code)?code:'UNKNOWN'; console.error('Staging runtime failed; code='+safe);process.exitCode=1;});
