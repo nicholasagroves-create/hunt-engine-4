@@ -1,5 +1,5 @@
 // Framework-neutral Fetch API adapter. Host must supply trusted requester identity.
-export function createAdventurePassApi({passService,progressService,requesterIdentity,allowedOrigins=[],maxBodyBytes=262144}){
+export function createAdventurePassApi({passService,progressService,requesterIdentity,ingestAnalytics,allowedOrigins=[],maxBodyBytes=262144}){
  if(!passService||!progressService||typeof requesterIdentity!=='function')throw new Error('Trusted API dependencies required');
  if(!Number.isSafeInteger(maxBodyBytes)||maxBodyBytes<1)throw new Error('Invalid body limit');
  const origins=new Set(allowedOrigins);
@@ -24,8 +24,9 @@ export function createAdventurePassApi({passService,progressService,requesterIde
   try{
    const path=new URL(req.url).pathname;
    const recovery=path==='/v1/pass/recover',progress=path==='/v1/progress',beta=path==='/v1/pass/redeem-beta';
-   if(!recovery&&!progress&&!beta)return reply(404,{ok:false});
-   const methods=recovery||beta?['POST']:['GET','PUT'];
+   const analytics=path==='/v1/analytics'&&typeof ingestAnalytics==='function';
+   if(!recovery&&!progress&&!beta&&!analytics)return reply(404,{ok:false});
+   const methods=recovery||beta||analytics?['POST']:['GET','PUT'];
    if(req.method==='OPTIONS'){
     if(!origin||!methods.includes(req.headers.get('access-control-request-method')))return reply(405,{ok:false});
     return new Response(null,{status:204,headers:{...headers,'access-control-allow-methods':methods.join(', '),'access-control-allow-headers':'Authorization, Content-Type'}});
@@ -52,6 +53,10 @@ export function createAdventurePassApi({passService,progressService,requesterIde
    const match=/^Bearer ([A-Za-z0-9_-]{43})$/i.exec(req.headers.get('authorization')||'');
    if(!match)return reply(401,{ok:false});
    const token=match[1];
+   if(analytics){
+    const status=await ingestAnalytics(token,await body(req));
+    return reply(status,{ok:status===200});
+   }
    if(req.method==='GET'){
     const result=await progressService.load(token);
     return result?reply(200,{ok:true,state:result.state,revision:Number(result.revision),adventureId:result.adventure_id}):reply(401,{ok:false});

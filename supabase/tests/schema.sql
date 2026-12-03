@@ -13,7 +13,7 @@ for r in select c.oid,c.relname,c.relrowsecurity from pg_class c join pg_namespa
  if has_schema_privilege(role_name,'hunt_private','USAGE') or has_table_privilege(role_name,r.oid,'SELECT,INSERT,UPDATE,DELETE') then raise exception 'Client privilege: % %',role_name,r.relname; end if;
  end loop;
 end loop;
-if (select count(*) from pg_tables where schemaname='hunt_private') <> 7 then raise exception 'Wrong table count'; end if;
+if (select count(*) from pg_tables where schemaname='hunt_private' and tablename not in ('analytics_events','analytics_tester_labels')) <> 7 then raise exception 'Wrong table count'; end if;
 begin
  insert into hunt_private.passes(adventure_id,public_id,pin_hash,source) values ('test','TEST-2','hash','purchase');
  raise exception 'Missing payment accepted';

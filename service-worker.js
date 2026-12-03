@@ -1,4 +1,4 @@
-const CACHE="hunt-engine-4-staging-pass-v2";
+const CACHE="hunt-engine-4-staging-pass-v3";
 const ROOT=new URL("./",self.location.href);
 importScripts("./games/cache-assets.js");
 const SHELL=[
@@ -19,6 +19,10 @@ const SHELL=[
   "./engine/core/story-controller.js",
   "./engine/core/state.js",
   "./engine/core/staging-pass.js",
+  "./engine/core/analytics.js",
+  "./engine/core/analytics-protocol.js",
+  "./engine/ui/analytics-packet.js",
+  "./games/lost-observatory/analytics-config.js",
   "./engine/core/pass-storage.js",
   "./engine/core/cloud-sync.js",
   "./engine/core/sync-recovery.js",

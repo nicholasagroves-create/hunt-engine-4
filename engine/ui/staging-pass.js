@@ -1,6 +1,9 @@
+import {startPassAnalytics, observeProgress} from '../core/analytics.js';
+import {passRequest} from '../core/staging-pass.js';
 import {activePass, openStagingPass, recoverPass, redeemBetaPass} from '../core/staging-pass.js';
 
-export async function connectStagingPass(root, gameId) {
+export async function connectStagingPass(root, game) {
+  const gameId = game.id;
   const key = 'hunt4:staging:session:' + gameId;
   const storage = globalThis.localStorage;
   const locks = navigator.locks;
@@ -23,6 +26,12 @@ export async function connectStagingPass(root, gameId) {
   notice.hidden = true;
   document.body.append(notice);
   let runtime;
+  const withAnalytics = (session, recovered = false) => {
+    const analytics = startPassAnalytics({game, passId:session.passId, token:session.token, storage,
+      send:(batch, token) => passRequest('/v1/analytics', {method:'POST', body:batch, token})});
+    if (recovered) analytics.event('session_recover');
+    return {store:observeProgress(runtime.store, analytics), analytics};
+  };
   const open = session => openStagingPass({
     gameId, session, storage,
     onStatus(status) {
@@ -47,7 +56,7 @@ export async function connectStagingPass(root, gameId) {
     const session = activePass(storage, key);
     if (session) {
       runtime = await open(session);
-      return runtime.store;
+      return withAnalytics(session);
     }
   } catch (error) {
     previousError = error.message;
@@ -78,14 +87,14 @@ export async function connectStagingPass(root, gameId) {
     status.textContent = previousError ?? '';
     form.append(submit, status);
     let activating = false;
-    const activate = async (publicId, passPin) => {
+    const activate = async (publicId, passPin, recovered = true) => {
       if (activating) throw new Error('An Adventure Pass is already being activated.');
       activating = true;
       try {
         const session = await recoverPass(publicId, passPin);
         runtime = await open(session);
         storage.setItem(key, JSON.stringify(session));
-        return runtime.store;
+        return withAnalytics(session, recovered);
       } catch (error) {
         runtime?.stop();
         activating = false;
@@ -157,7 +166,7 @@ function betaAccess({storage, key, activate, resolve}) {
         begin.disabled = true;
         message.textContent = 'Activating pass…';
         try {
-          const store = await activate(publicId, pin);
+          const store = await activate(publicId, pin, false);
           try { storage.removeItem(pendingKey); } catch {}
           pass.textContent = '';
           resolve(store);

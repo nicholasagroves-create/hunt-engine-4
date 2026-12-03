@@ -1,7 +1,8 @@
 import {mountAudioControls,bindAudioFrame} from "../audio/controls.js";
 import {createAudioController} from "../audio/controller.js";
 import {runInterfaceTour} from "./interface-tour.js";
-import {mountHtmlPacket} from "./html-packet.js";
+import {mountHtmlPacket as mountPacket} from "./html-packet.js";
+import {observeAnalyticsPacket,packetAnalyticsEvent} from "./analytics-packet.js";
 import {completeWithStory} from "../core/story-controller.js";
 import {mountCompass} from "./compass.js";
 import {openCurrentChain,currentChain} from "../core/story-controller.js";
@@ -37,7 +38,7 @@ function listPanel(title,description,entries,open){
  for(const item of entries)section.append(btn(item.title,()=>open(item),"collection-item"));
  return section;
 }
-export function mountShell(root,{game,content,store,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null,presentation=null,developerControls=false}){
+export function mountShell(root,{game,content,store,analytics,puzzleAnalytics,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null,presentation=null,developerControls=false}){
  const nav=resolveTabs(game.navigation,DEFAULT_NAV,game.modules||{});
  const archive=resolveTabs(game.archiveTabs,DEFAULT_ARCHIVE,game.modules||{});
  if(!nav.length)throw Error("Adventure needs at least one navigation destination");
@@ -63,6 +64,11 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
 
  if(presentation?.stylesheet){const link=document.createElement("link");link.rel="stylesheet";link.href=presentation.stylesheet;document.head.append(link);}
  root.replaceChildren(wrapper);
+ const mountHtmlPacket=(target,options)=>{
+  const frame=mountPacket(target,options);
+  if(analytics)frame.addEventListener("load",()=>observeAnalyticsPacket(frame,analytics,puzzleAnalytics?.[options.puzzleId]));
+  return frame;
+ };
  const persist=mutator=>{try{store.transact(mutator);return true;}catch(e){window.alert(e.message);return false;}};
  const storyJournalMetadata=presentation?.storyJournalMetadata||{};
  let dawnActivationPending=false,activationAudio=null;
@@ -98,9 +104,9 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
    if(!text.trim())throw Error("Empty journal");
    const frame=document.createElement("iframe");frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:99999;background:#201008";
    frame.style.opacity="0";frame.style.pointerEvents="none";
-   frame.onload=async()=>{frame.contentWindow.setJournalReader({...storyJournalMetadata[id.slice(-3)],text,mode:queue.length?"next":"continue"});await Promise.allSettled([...frame.contentDocument.images].map(i=>i.decode()));const old=storyJournalFrame;storyJournalFrame=frame;frame.style.opacity="1";await fadeIn(frame);if(old&&old!==frame)old.remove();frame.style.pointerEvents="auto";};
+   frame.onload=async()=>{analytics?.observe(frame.contentDocument);analytics?.event("journal_open",id);frame.contentWindow.setJournalReader({...storyJournalMetadata[id.slice(-3)],text,mode:queue.length?"next":"continue"});await Promise.allSettled([...frame.contentDocument.images].map(i=>i.decode()));const old=storyJournalFrame;storyJournalFrame=frame;frame.style.opacity="1";await fadeIn(frame);if(old&&old!==frame)old.remove();frame.style.pointerEvents="auto";};
    const listener=e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||!["journal-reader:next","journal-reader:continue"].includes(e.data?.type))return;
-    window.removeEventListener("message",listener);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.style.pointerEvents="none";showStoryJournals(queue,done);
+    window.removeEventListener("message",listener);analytics?.event("journal_read",id);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.style.pointerEvents="none";showStoryJournals(queue,done);
    };
    window.addEventListener("message",listener);frame.src=presentation.storyJournalReader;wrapper.append(frame);
   }catch(e){console.error(e);window.alert("Unable to open journal. Please try again.");}
@@ -122,7 +128,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   const shade=el("div");shade.dataset.exitConfirm="true";shade.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000a;display:grid;place-items:center;padding:24px";
   const panel=el("section");panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.style.cssText="width:min(100%,420px);padding:24px;color:#40250e;background:#e6c18b;border:4px double #9d6a2d;border-radius:10px;box-shadow:0 8px 35px #000;font-family:Georgia,serif;text-align:center";
   panel.append(el("h2","","Leave this puzzle?"),el("p","","Your unfinished attempt will reset. You may return to this puzzle later."));
-  const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
+  const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();analytics?.finish(true);puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
   for(const b of [keep,leave]){b.style.cssText="display:block;width:100%;margin-top:12px;padding:14px 8px;border:3px double #cda65e;border-radius:7px;background:#173c30;color:#ffe1a0;font:bold 15px Georgia,serif";panel.append(b);}leave.style.background="#674326";shade.append(panel);wrapper.append(shade);keep.focus();
   if(presentation?.usePacketScreens){
    panel.style.visibility="hidden";
@@ -157,6 +163,8 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   captureScroll();tab=id;selected=null;detail=null;remember();render();
  }
  function openItem(item){
+  if((content.journals||[]).includes(item))analytics?.event("journal_open",item.id);
+  if((content.transmissions||[]).includes(item))analytics?.event("transmission_open",item.id);
   selected=item.id;detail=item;remember();render();
  }
  function advanceOpening(step,skipped=false){
@@ -368,6 +376,9 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   const play=controls.find(b=>/play closing/i.test(b.textContent+" "+(b.value||"")+" "+(b.getAttribute("aria-label")||"")));
   if(!play)return;
   closingStarted=true;
+  analytics?.event("cinematic_open","closing");
+  d.addEventListener("ended",()=>analytics?.event("cinematic_complete","closing"),true);
+  d.addEventListener("click",event=>{if(/skip/i.test(event.target.closest("button")?.textContent||""))analytics?.event("cinematic_skip","closing");},true);
   d.addEventListener("click",event=>{
    const button=event.target.closest("button,[role=button],a,input[type=button]");
    if(!button||!/^return to archive$/i.test((button.textContent||button.value||"").trim()))return;
@@ -420,6 +431,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
   }
   wrapper.className="app-shell "+(presentation?.shellClass?presentation.shellClass+" ":"")+"transition-"+(isSkin||transition==="none"?"none":"fade");
   if(puzzle){
+   if(activePuzzle&&!puzzleController?.completed)analytics?.open(activePuzzle.id,puzzleReplay);
    const full=el("main","puzzle-screen");
    const top=el("header","puzzle-header");
    top.append(btn("✕ Exit",()=>confirmPuzzleExit(),"exit-button"),el("span","puzzle-label",activePuzzle?.title||"Puzzle"));
@@ -441,7 +453,9 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     if(replayAudio)replayAudio.preload="auto";
     const immersive=entranceReplay||immersiveIds.includes(target.id);
     if(immersive){top.remove();full.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0";}
-    const packetFrame=mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onComplete:()=>{
+    const packetFrame=mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onEvent:data=>packetAnalyticsEvent(analytics,data,target.id),onComplete:()=>{
+     if(!puzzleAnalytics?.[target.id]?.outcomes?.some(rule=>rule[2]==="correct"))analytics?.submission("correct");
+     analytics?.finish(false);
      let completedChain=null;
      if(!puzzleReplay){const before=store.read().characters.revealed.slice();completedChain=completeWithStory(store,target,content.storyChains||[]).chain;if(target.id!==finaleId&&allPlates()&&before.length&&store.read().puzzles.completed.filter(id=>prerequisites.includes(id)).length===prerequisites.length)dawnActivationPending=true;if(completedChain?.archiveAssignment)pendingArchiveReveal={id:completedChain.archiveAssignment,puzzleId:target.id,newPortrait:!before.includes(completedChain.archiveAssignment)};ensureTutorialShelf();if(target.id===finaleId)persist(s=>{s.finale.completed=true;});}
      if(immersive){const finish=()=>{if(target.id===finaleId&&!replaying)endingStage=1;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;pendingInventoryReveal=completedChain&&target.id!==finaleId?(target.rewards||[]).find(id=>store.read().inventory.collected.includes(id)):null;screen=pendingInventoryReveal?"inventory":"archive";tab="characters";detail=null;remember();render();};if(completedChain&&target.id!==finaleId)showStoryJournals(completedChain.closingEntries||[],finish);else if(entranceReplay){replayAudio.play().catch(()=>{});packetFrame.style.pointerEvents="none";setTimeout(()=>{if(packetFrame.isConnected){packetFrame.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"}).finished.then(()=>{if(packetFrame.isConnected)finish();});}},1800);}else finish();return;}
@@ -450,13 +464,13 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     if(immersive){packetFrame.style.cssText="width:100%;height:100dvh;border:0;display:block";if(storyPuzzleFade){storyPuzzleFade=false;packetFrame.style.opacity="0";if(outgoingJournal)outgoingJournal.style.zIndex="99999";packetFrame.addEventListener("load",async()=>{packetFrame.style.opacity="1";if(outgoingJournal){outgoingJournal.style.pointerEvents="none";await outgoingJournal.animate([{opacity:1},{opacity:0}],{duration:450,fill:"forwards"}).finished;outgoingJournal.remove();}else await fadeIn(packetFrame);},{once:true});}packetFrame.addEventListener("load",()=>{const d=packetFrame.contentDocument;presentation?.installPuzzleEffects?.(packetFrame,target,audio);if(activationTest&&target.id==="circuit-chamber"&&!replaying){activationTest=false;packetFrame.contentWindow.eval("page(\"game\");stage=2;paths={0:[5,4,3,2,1,0,9,10,11,12,13,14,15,6,7,8,17,26,35,44,43],1:[19,18,27,36,45,46,47,38,39,40,49,48,57,56,55,54,63,72,73,74,75,76,77,78,79,80,71,62,53,52,51,42,33,24,23],2:[20,21,22,31,32,41,50,59,58,67,66,65,64],3:[37,28,29,30],4:[16,25,34]};solved=false;$(\"action\").textContent=\"CLEAR BOARD\";render();");}presentation?.installPuzzleInstructions?.(packetFrame,target.id);if(entranceReplay){const style=d.createElement("style");style.textContent="body{background-color:#090e10;background-position:center;background-size:cover;background-repeat:no-repeat}#letter{position:fixed;inset:auto;left:0;top:calc((100% - 100dvh)/2);width:100%;height:100dvh;overflow-y:auto}#success{visibility:hidden!important}";d.head.append(style);const stage=d.querySelector("#stage");if(stage)d.body.style.backgroundImage="none";const exit=d.createElement("button");exit.textContent="✕";exit.setAttribute("aria-label","Exit puzzle");exit.style.cssText="position:fixed;top:8px;left:8px;z-index:2147483000;width:36px;height:36px;border:1px solid #cda65e;border-radius:5px;background:#17251fe8;color:#ffe1a0;font-size:22px";d.body.append(exit);}for(const button of d.querySelectorAll("button")){if(button.classList.contains("exit")||/exit/i.test(button.textContent+" "+button.id+" "+button.getAttribute("aria-label"))){button.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();confirmPuzzleExit();};}}});}
    }else if(activePuzzle?.mechanic==="compass-rotation"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
-    mountCompass(inner,{puzzle:activePuzzle,onSubmit:()=>{const result=puzzleController.submit();if(result.status==="completed"){ensureTutorialShelf();render();}}});
+    mountCompass(inner,{puzzle:activePuzzle,onSubmit:()=>{const result=puzzleController.submit();if(result.status==="completed"){analytics?.submission("correct");analytics?.finish(false);ensureTutorialShelf();render();}}});
    }else if(activePuzzle?.mechanic==="answer-entry"){
     for(const instruction of activePuzzle.instructions||[])if(instruction.type==="text")inner.append(el("p","muted",instruction.text));
     const input=el("input","puzzle-answer");input.type="text";input.autocomplete="off";input.autocapitalize="characters";input.spellcheck=false;input.placeholder="Your answer";input.setAttribute("aria-label","Puzzle answer");
     const status=el("p","puzzle-feedback");status.setAttribute("role","status");
     const form=el("form","puzzle-form");form.append(input);
-    const submit=btn("Submit answer",()=>{puzzleController.setAnswer(input.value);const result=puzzleController.submit();if(result.status==="completed")render();else status.textContent=result.message||"";},"primary-button");
+    const submit=btn("Submit answer",()=>{puzzleController.setAnswer(input.value);const result=puzzleController.submit();if(result.status==="completed"){analytics?.submission("correct");analytics?.finish(false);render();}else{if(result.status==="incorrect")analytics?.submission("incorrect");status.textContent=result.message||"";}},"primary-button");
     form.append(submit);form.addEventListener("submit",event=>{event.preventDefault();submit.click();});
     inner.append(form,status,el("p","fine-print","Exit discards your unfinished answer."));
    }else inner.append(el("p","muted","This mechanic is not installed yet. Exit without recording a completion."));
@@ -532,6 +546,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
        (async()=>{await sleep(500);audio?.effect("21");await new Promise(r=>setTimeout(r,600));await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
        const [x,y,X,Y]=a.nav[0],navBounds=n=>[x+(X-x)*n/5,y,x+(X-x)*(n+1)/5,Y];
        let notificationAudio;stage.addEventListener("click",()=>{try{notificationAudio=new (window.AudioContext||window.webkitAudioContext)();notificationAudio.resume().catch(()=>{});}catch{}},{capture:true,once:true});
+       analytics?.event("tutorial_help","interface-tour");
        runInterfaceTour({stage,width:887,height:1774,steps:[
         {bounds:a.portraits[i][0],text:"Select a character’s portrait to explore their archive. Select it again to read their biography."},
         {bounds:a.boxes[0],text:"Completed puzzles appear in the character archives. Select a badge to replay its puzzle."},
@@ -565,7 +580,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
      if(e.data?.type==="journal:navigate"){const id=e.data.screen==="messages"?"transmissions":e.data.screen;if(["archive","scan","inventory","transmissions"].includes(id))switchScreen(id);}
-     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(i===17){prepareClosing();closingBack=()=>{disposeClosing();};closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();return;}const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=i===0?adventureAsset("asset8"):j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){if(i===0){reader.src=new URL(src,location.href).href;modal.classList.add("open");return;}
+     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(j)analytics?.event("journal_open",j.id);if(i===0)analytics?.event("cinematic_open","opening");if(i===17){prepareClosing();closingBack=()=>{disposeClosing();};closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();return;}const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=i===0?adventureAsset("asset8"):j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){if(i===0){reader.src=new URL(src,location.href).href;modal.classList.add("open");return;}
       const overlay=d.createElement("iframe");overlay.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#201008";overlay.src=new URL(adventureAsset("asset9"),location.href).href;
       fetch(new URL(src,location.href)).then(r=>{if(!r.ok)throw Error("journal");return r.text()}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const paper=doc.querySelector(".paper,.document,.letter,.journal-paper,article");if(!paper)throw Error("document body");const metadata=journalMetadata[journalNumber(j)];if(!metadata)throw Error("missing journal metadata");const body=paper.querySelector(".script");if(!body)throw Error("missing original journal body");const text=[...body.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");if(!text.trim())throw Error("empty document");overlay.onload=()=>{overlay.contentWindow.setJournalReader({...metadata,text,mode:"replay"});};d.body.append(overlay);const close=e=>{if(e.source===overlay.contentWindow&&e.origin===location.origin&&e.data?.type==="journal-reader:return"){overlay.remove();w.removeEventListener("message",close);}};w.addEventListener("message",close);}).catch(()=>{reader.src=new URL(src,location.href).href;modal.classList.add("open");});}}
     };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
@@ -621,7 +636,7 @@ export function mountShell(root,{game,content,store,initialArchiveRevealPending=
     const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".60em";n.style.whiteSpace="nowrap";n.style.textAlign="center";n.style.letterSpacing="0";n.style.boxSizing="border-box";n.style.paddingInline="5%";}}};
     const captionObserver=new w.MutationObserver(fitCaptions);captionObserver.observe(d.body,{childList:true,subtree:true});fitCaptions();
 
-    d.addEventListener("click",e=>{const target=e.target;const item=items.find(m=>m.unread&&[...function*(n){while(n&&n!==d.body){yield n;n=n.parentElement;}}(target)].some(n=>n.textContent.includes(m.title)&&n.textContent.includes(m.preview.slice(0,25))));if(!item)return;readMessages.add(item.id);item.unread=false;requestAnimationFrame(()=>{for(const n of d.querySelectorAll("span,div,small"))if(n.childElementCount===0&&n.textContent.trim()==="NEW")n.style.display="none";});},{capture:true});
+    d.addEventListener("click",e=>{const target=e.target;const item=items.find(m=>[...function*(n){while(n&&n!==d.body){yield n;n=n.parentElement;}}(target)].some(n=>n.textContent.includes(m.title)&&n.textContent.includes(m.preview.slice(0,25))));if(!item)return;analytics?.event("transmission_open",item.id);if(!item.unread)return;readMessages.add(item.id);item.unread=false;requestAnimationFrame(()=>{for(const n of d.querySelectorAll("span,div,small"))if(n.childElementCount===0&&n.textContent.trim()==="NEW")n.style.display="none";});},{capture:true});
     nav.querySelectorAll("button").forEach((button,i)=>{const id=["archive","journal","scan","inventory","transmissions"][i];button.onclick=()=>{if(id==="transmissions"){w.closeMessage();return;}switchScreen(id);};if(i===4){button.style.outline="2px solid #ffdc77";button.style.boxShadow="0 0 12px 4px #eab43e";button.style.borderRadius="5%";button.setAttribute("aria-current","page");}});
     revealSkin(frame);
    });return;

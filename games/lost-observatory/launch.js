@@ -1,16 +1,18 @@
+import {puzzleAnalytics} from './analytics-config.js';
 import {presentation} from "./presentation.js";
 import {createAudioController} from "../../engine/audio/controller.js";
 import {completeWithStory} from "../../engine/core/story-controller.js";
 import {mountShell} from "../../engine/ui/shell.js";
-export function launchAdventure(root,{game,content,store,resume=false}){
+export function launchAdventure(root,{game,content,store,analytics,resume=false}){
  if(resume&&store.read().onboarding.completed){
   const launch=document.createElement("main");launch.className="loading";
   const button=document.createElement("button");button.className="primary-button";button.textContent="Resume Adventure";
   launch.append(button);root.replaceChildren(launch);
   button.addEventListener("click",()=>{
+   analytics?.start();
    const sharedAudio=createAudioController(new URL('./audio/',import.meta.url));
    sharedAudio.unlock();sharedAudio.setRoom("archive");
-   mountShell(root,{game,content,store,sharedAudio,presentation});
+   mountShell(root,{game,content,store,analytics,puzzleAnalytics,sharedAudio,presentation});
   },{once:true});
   return;
  }
@@ -33,13 +35,14 @@ export function launchAdventure(root,{game,content,store,resume=false}){
  function enterArchive(){
   if(archiveEntered)return;archiveEntered=true;sharedAudio.setRoom("archive");
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
+  analytics?.finish(false);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
   store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
   const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 2200ms ease;pointer-events:auto";
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
-   root.replaceChildren();mountShell(root,{game,content,store,initialArchiveRevealPending:true,sharedAudio,presentation});
+   root.replaceChildren();mountShell(root,{game,content,store,analytics,puzzleAnalytics,initialArchiveRevealPending:true,sharedAudio,presentation});
    const wait=setInterval(()=>{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
@@ -92,10 +95,12 @@ export function launchAdventure(root,{game,content,store,resume=false}){
    d.body.style.minHeight="100dvh";
   }
   const dial=d.querySelector("#dial");if(dial){const original=dial.onpointermove;dial.onpointerdown&&dial.addEventListener("pointerdown",()=>sharedAudio.unlock());dial.onpointermove=function(e){const before=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");const result=original?.call(this,e);const after=tutorial.contentWindow.eval("Math.round(-unwrapped/9)");for(let i=0;i<Math.abs(after-before);i++)sharedAudio.effect("dialTick");return result;};}
+  d.addEventListener("click",event=>{if(event.target.closest("button")&&/instructions|help/i.test(label(event.target.closest("button"))))analytics?.event("tutorial_help","observatory-entrance");},true);
   const unlock=d.querySelector("#unlock");
   if(unlock){const original=unlock.onclick;unlock.onclick=function(event){
    const before=d.querySelector("#success")?.className;
    const result=original?.call(this,event);
+   analytics?.submission(tutorial.contentWindow.eval("completed")?"correct":"incorrect");
    if(tutorial.contentWindow.eval("completed")&&!entranceStarted&&entranceAudio.paused){
     entranceAudio.currentTime=0;entranceAudio.volume=.8;entranceAudio.play().catch(console.warn);
    }
@@ -120,9 +125,13 @@ export function launchAdventure(root,{game,content,store,resume=false}){
  frame.addEventListener("load",()=>{
   const d=frame.contentDocument;
   if(!d||d.URL==="about:blank")return;
+  analytics?.observe(d);
   d.addEventListener("click",event=>{
    const target=event.target.closest("button,input,[role=button],a");
+   if(target&&/skip/i.test(label(target)))analytics?.event("cinematic_skip","opening");
    if(target&&/^begin adventure$/i.test((target.textContent||target.value||"").trim())){
+    analytics?.event("cinematic_complete","opening");
+    analytics?.open("observatory-entrance");
     openTutorial(); // Allow the original title action to prepare the hidden entrance preview.
    }
   },true);
@@ -138,6 +147,8 @@ export function launchAdventure(root,{game,content,store,resume=false}){
  root.append(frame);
  button.onclick=()=>{
   if(!play)return;
+  analytics?.start();
+  analytics?.event("cinematic_open","opening");
   play.click();
   frame.style.visibility="visible";frame.style.pointerEvents="auto";launch.remove();
  };

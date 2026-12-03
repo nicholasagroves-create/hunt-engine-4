@@ -9,11 +9,11 @@ function hasStagingSession(){
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
- const store=staging
-  ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game.id)
-  : createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}});
+ const {store,analytics}=staging
+  ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game)
+  : {store:createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}})};
  const {launchAdventure}=await import(new URL("../games/"+game.id+"/launch.js",import.meta.url));
- launchAdventure(root,{game,content,store,resume:staging});
+ launchAdventure(root,{game,content,store,analytics,resume:staging});
 }catch(error){
  root.replaceChildren();
  const main=document.createElement("main");main.className="loading";

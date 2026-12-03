@@ -4,10 +4,10 @@ import {Readable} from 'node:stream';
 import {createAdventurePassApi} from './api.mjs';
 
 // Direct listener by default. Optional identity adapter requires a verified ingress boundary.
-export function createHttpHost({passService,progressService,identitySecret,allowedOrigins=[],health=null,maxBodyBytes=262144,identityAdapter=null}){
+export function createHttpHost({passService,progressService,ingestAnalytics,identitySecret,allowedOrigins=[],health=null,maxBodyBytes=262144,identityAdapter=null}){
  if(typeof identitySecret!=='string'||Buffer.byteLength(identitySecret)<32)throw new Error('Identity secret required');
  if(identityAdapter!==null&&typeof identityAdapter!=='function')throw new Error('Invalid identity adapter');
- const api=createAdventurePassApi({passService,progressService,allowedOrigins,maxBodyBytes,
+ const api=createAdventurePassApi({passService,progressService,ingestAnalytics,allowedOrigins,maxBodyBytes,
  requesterIdentity:(_req,context)=>context.address?createHmac('sha256',identitySecret).update(context.address.replace(/^::ffff:/,'')).digest('hex'):null});
  const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:8192},async(req,res)=>{
   const fail=status=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','connection':'close'});res.end('{"ok":false}');};

@@ -1,0 +1,14 @@
+{
+  "transmissions": true,
+  "tutorial": true,
+  "hints": false,
+  "puzzles": [
+    {"id":"observatory-entrance"},
+    {"id":"records-room"},
+    {"id":"observation-dome"},
+    {"id":"private-laboratory"},
+    {"id":"radio-room"},
+    {"id":"circuit-chamber","incorrect":false},
+    {"id":"dawn-protocol"}
+  ]
+}
