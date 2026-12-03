@@ -1,4 +1,4 @@
-const CACHE="hunt-engine-4-finalization-v82-asset-extraction";
+const CACHE="hunt-engine-4-staging-pass-v1";
 const ROOT=new URL("./",self.location.href);
 importScripts("./games/cache-assets.js");
 const SHELL=[
@@ -16,6 +16,12 @@ const SHELL=[
   "./engine/core/puzzle-controller.js",
   "./engine/core/story-controller.js",
   "./engine/core/state.js",
+  "./engine/core/staging-pass.js",
+  "./engine/core/pass-storage.js",
+  "./engine/core/cloud-sync.js",
+  "./engine/core/sync-recovery.js",
+  "./engine/core/sync-triggers.js",
+  "./engine/ui/staging-pass.js",
   "./engine/core/content.js",
   "./engine/core/validate.js",
   "./engine/styles/base.css",

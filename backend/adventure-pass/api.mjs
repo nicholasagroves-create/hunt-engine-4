@@ -47,7 +47,7 @@ export function createAdventurePassApi({passService,progressService,requesterIde
    const token=match[1];
    if(req.method==='GET'){
     const result=await progressService.load(token);
-    return result?reply(200,{ok:true,state:result.state,revision:Number(result.revision)}):reply(401,{ok:false});
+    return result?reply(200,{ok:true,state:result.state,revision:Number(result.revision),adventureId:result.adventure_id}):reply(401,{ok:false});
    }
    const input=await body(req);
    if(!exact(input,['revision','state'])||!Number.isSafeInteger(input.revision)||input.revision<0||!object(input.state))return reply(400,{ok:false});

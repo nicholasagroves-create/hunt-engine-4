@@ -2,7 +2,18 @@ import {presentation} from "./presentation.js";
 import {createAudioController} from "../../engine/audio/controller.js";
 import {completeWithStory} from "../../engine/core/story-controller.js";
 import {mountShell} from "../../engine/ui/shell.js";
-export function launchAdventure(root,{game,content,store}){
+export function launchAdventure(root,{game,content,store,resume=false}){
+ if(resume&&store.read().onboarding.completed){
+  const launch=document.createElement("main");launch.className="loading";
+  const button=document.createElement("button");button.className="primary-button";button.textContent="Resume Adventure";
+  launch.append(button);root.replaceChildren(launch);
+  button.addEventListener("click",()=>{
+   const sharedAudio=createAudioController(new URL('./audio/',import.meta.url));
+   sharedAudio.unlock();sharedAudio.setRoom("archive");
+   mountShell(root,{game,content,store,sharedAudio,presentation});
+  },{once:true});
+  return;
+ }
  const launch=document.createElement("main");
  launch.style.cssText="height:100dvh;display:grid;place-items:center;background:#10242d";
  const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";launch.append(button);root.replaceChildren(launch);

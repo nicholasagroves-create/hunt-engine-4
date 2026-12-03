@@ -1,12 +1,19 @@
 import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
 import {createSaveStore} from "./core/state.js";
+const params=new URLSearchParams(location.search);
+const staging=params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession());
+function hasStagingSession(){
+ try{return localStorage.getItem("hunt4:staging:session:"+activeGame)!==null;}catch{return false;}
+}
 const root=document.querySelector("#app");
 try{
  const {game,content}=await loadAdventure(activeGame);
- const store=createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}});
+ const store=staging
+  ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game.id)
+  : createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}});
  const {launchAdventure}=await import(new URL("../games/"+game.id+"/launch.js",import.meta.url));
- launchAdventure(root,{game,content,store});
+ launchAdventure(root,{game,content,store,resume:staging});
 }catch(error){
  root.replaceChildren();
  const main=document.createElement("main");main.className="loading";

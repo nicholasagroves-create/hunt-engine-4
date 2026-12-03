@@ -12,7 +12,7 @@ try {
  });
  await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',{}, {timeout:180000});
  const cacheAudit=await page.evaluate(async()=>{
-   const cache=await caches.open('hunt-engine-4-finalization-v82-asset-extraction');
+   const cache=await caches.open('hunt-engine-4-staging-pass-v1');
    const manifest=await fetch('/games/cache-assets.js').then(r=>r.text());
    const paths=JSON.parse(manifest.slice(manifest.indexOf('['),manifest.lastIndexOf(']')+1));
    const missing=[];
