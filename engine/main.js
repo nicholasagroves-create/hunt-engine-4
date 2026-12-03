@@ -3,7 +3,7 @@ import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
 import {createSaveStore} from "./core/state.js";
 const params=new URLSearchParams(location.search);
-const staging=params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession());
+const staging=document.documentElement.hasAttribute("data-hunt-beta")||params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession());
 function hasStagingSession(){
  try{return localStorage.getItem("hunt4:staging:session:"+activeGame)!==null;}catch{return false;}
 }
