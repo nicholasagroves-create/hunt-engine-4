@@ -44,10 +44,10 @@ jobs:
             assert.equal((await get('/readyz')).status,200);
           }finally{await host.shutdown();assert.equal(host.listening,false);}
           await assert.rejects(startStaging({env:{...env,HUNT_RENDER_INGRESS:'verified-free-staging'},db}),/Render ingress requires Render runtime/);
-          const hosted=await startStaging({env:{...env,RENDER:'true',HUNT_RENDER_INGRESS:'verified-free-staging'},db});
+          const hosted=await startStaging({env:{...env,PORT:'18081',RENDER:'true',HUNT_RENDER_INGRESS:'verified-free-staging'},db});
           try{
             assert.equal(hosted.address().address,'0.0.0.0');
-            const get=headers=>fetch('http://127.0.0.1:18080/v1/progress',{headers});
+            const get=headers=>fetch('http://127.0.0.1:18081/v1/progress',{headers:{...headers,connection:'close'}});
             assert.equal((await get({})).status,403);
             assert.equal((await get({'cf-connecting-ip':'192.0.2.1','true-client-ip':'192.0.2.2'})).status,403);
             assert.equal((await get({'cf-connecting-ip':'192.0.2.1','true-client-ip':'192.0.2.1'})).status,401);
