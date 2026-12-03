@@ -3,11 +3,28 @@ import http from 'node:http';
 import {stagingPoolConfig} from './staging-pool-config.mjs';
 import {startRuntime} from './staging-runtime.mjs';
 
+import {deploymentConfig} from './deployment-config.mjs';
+import {stagingDatabase} from './staging-db.mjs';
+import {hostedE2eEnabled, runHostedE2e} from './staging-hosted-e2e.mjs';
+
 const renderPort=process.env.PORT;
 async function main(){
  const config=stagingPoolConfig(process.env);
+ const hostedE2e=hostedE2eEnabled(process.env);
+ if(hostedE2e && process.argv.includes('--smoke')) throw new Error('Hosted E2E is incompatible with smoke mode');
  if(process.argv.includes('--smoke')&&process.env.RENDER==='true') process.env.PORT='18080';
- const runtime=await startRuntime({createPool:async()=>new pg.Pool(config),onError:()=>{process.exitCode=1;}});
+ let pool;
+ const runtime=await startRuntime({createPool:async()=>{pool=new pg.Pool(config);return pool;},onError:()=>{process.exitCode=1;}});
+ if(hostedE2e){
+  let stage='configuration';
+  try{
+   const {pepper,allowedOrigins}=deploymentConfig(process.env);
+   await runHostedE2e({db:stagingDatabase(pool),pepper,origin:allowedOrigins[0],onStep:step=>{stage=step;}});
+   console.log('Hosted staging E2E passed');
+  }catch{
+   console.error('Hosted staging E2E failed at '+stage);
+  }
+ }
  if(process.argv.includes('--smoke')){
   try{
    const base='http://127.0.0.1:'+runtime.host.address().port;
