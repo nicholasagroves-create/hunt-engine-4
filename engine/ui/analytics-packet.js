@@ -9,16 +9,24 @@ export function observeAnalyticsPacket(frame, analytics, rules) {
    analytics.event(rules.tutorial ? 'tutorial_help' : 'hint_open', frame.title);
   }
  }, true);
- if (!rules.outcomes) return;
+ if (!rules.outcomes && !rules.solved) return;
+ let solved = false;
  const observe = new MutationObserver(records => {
   if (!frame.isConnected) { observe.disconnect(); return; }
-  for (const [selector, pattern, outcome] of rules.outcomes) {
+  if (!solved && rules.solved && document.querySelector(rules.solved)) {
+   solved = true;
+   analytics.submission('correct',frame.title);
+  }
+  for (const [selector, pattern, outcome] of rules.outcomes || []) {
    const target = document.querySelector(selector);
    if (target && records.some(record => target === record.target || target.contains(record.target)) &&
        pattern.test(target.textContent)) analytics.submission(outcome,frame.title);
   }
  });
- observe.observe(document.body, {subtree:true,childList:true,characterData:true});
+ observe.observe(document.body, {
+  subtree:true,childList:true,characterData:true,
+  ...(rules.solved && {attributes:true,attributeFilter:['disabled','class']}),
+ });
 }
 
 export function packetAnalyticsEvent(analytics, data, contentId) {

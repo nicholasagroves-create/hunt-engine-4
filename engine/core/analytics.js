@@ -100,6 +100,13 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
  events.setInterval(() => { sample(true); void flush(); }, checkpoint);
  void flush();
 
+ const submission = safe((outcome, content) => {
+  if (!attempt || content && content !== attempt.content) return;
+  interact();
+  record('puzzle_attempt', identify());
+  if (outcome === 'correct' || outcome === 'incorrect') record('puzzle_' + outcome, identify());
+  attempt.outcome = outcome;
+ });
  return {
   observe,
   event: safe((kind, content, detail) => record(kind, {...(content && {content}), ...(detail && {detail})})),
@@ -116,14 +123,10 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
    attempt = {id: uuid(), content, replay};
    record(replay ? 'puzzle_replay' : 'puzzle_open', identify());
   }),
-  submission: safe((outcome, content) => {
-   if (!attempt || content && content !== attempt.content) return;
-   interact();
-   record('puzzle_attempt', identify());
-   if (outcome === 'correct' || outcome === 'incorrect') record('puzzle_' + outcome, identify());
-  }),
-  finish: safe(exit => {
+  submission,
+  finish: safe((exit, requireCorrect = false) => {
    if (!attempt) return;
+   if (!exit && requireCorrect && attempt.outcome !== 'correct') submission('correct');
    sample(true);
    record(exit ? 'puzzle_exit' : 'puzzle_complete', {...identify(), ...(attempt.replay && {detail:'replay'})});
    attempt = undefined;
