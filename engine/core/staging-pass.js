@@ -8,7 +8,7 @@ const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
 export function warmStaging() {
   void fetch(endpoint + '/readyz', {
-    cache:'no-store', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(75000),
+    cache:'no-store', credentials:'omit', mode:'no-cors', redirect:'error', signal:AbortSignal.timeout(75000),
   }).catch(() => {});
 }
 
