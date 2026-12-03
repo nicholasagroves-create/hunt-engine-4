@@ -25,6 +25,18 @@ export async function passRequest(path, {method = 'GET', token, body} = {}) {
   return response.json();
 }
 
+export async function redeemBetaPass(code, requestId, request = passRequest) {
+  const normalized = code.trim().toUpperCase();
+  if (!/^[A-Z0-9_-]{3,64}$/.test(normalized)) throw new Error('Enter your access code.');
+  const result = await request('/v1/pass/redeem-beta', {
+    method: 'POST', body: {code: normalized, requestId},
+  });
+  if (!result?.ok || !passPattern.test(result.publicId) || !/^\d{4}$/.test(result.pin)) {
+    throw new Error('That access code is unavailable. Check the code and try again.');
+  }
+  return {publicId: result.publicId, pin: result.pin};
+}
+
 export async function recoverPass(publicId, pin, request = passRequest) {
   const passId = publicId.trim().toUpperCase().replace(/^([A-Z]{2,8})-?(\d{6})$/, '$1-$2');
   if (!passPattern.test(passId) || !/^\d{4}$/.test(pin)) {

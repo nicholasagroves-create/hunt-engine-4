@@ -19,3 +19,29 @@ export async function redeemCampaign({adventureId,prefix,code,requestId,requeste
  }
  return {ok:false};
 }
+
+// A browser keeps its private request UUID until activation is complete.
+export async function redeemBetaPass({code,requestId,requesterKey},{db,pepper,consumeAttempt}){
+ if(typeof requesterKey!=='string'||!requesterKey||
+    typeof requestId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId))return {ok:false};
+ const hmac=value=>createHmac('sha256',pepper).update(value).digest('hex');
+ if(!await consumeAttempt(hmac('beta-requester:'+requesterKey),30,900))return {ok:false};
+ let digest;
+ try{digest=campaignDigest(code,pepper);}catch{return {ok:false};}
+ const attempt=digest+':'+requestId.toLowerCase();
+ const pin=String(Number.parseInt(hmac('beta-pin:'+attempt).slice(0,12),16)%10000).padStart(4,'0');
+ const pinHash=hashPin(pin,pepper,hmac('beta-salt:'+attempt).slice(0,32));
+ for(let i=0;i<8;i++){
+  const {publicId}=generateCredentials('LO');
+  try{
+   const result=await db.query('select hunt_private.redeem_beta_pass($1,$2,$3,$4) as "publicId"', [digest,publicId,pinHash,requestId]);
+   const issued=result.rows[0]?.publicId;
+   return issued?{ok:true,publicId:issued,pin}:{ok:false};
+  }catch(error){
+   if(error?.code==='23505'&&error.constraint==='passes_public_id_key')continue;
+   if(error?.code==='23505'&&error.constraint==='redemptions_request_id_key')return {ok:false};
+   throw error;
+  }
+ }
+ return {ok:false};
+}

@@ -1,4 +1,4 @@
-import {activePass, openStagingPass, recoverPass} from '../core/staging-pass.js';
+import {activePass, openStagingPass, recoverPass, redeemBetaPass} from '../core/staging-pass.js';
 
 export async function connectStagingPass(root, gameId) {
   const key = 'hunt4:staging:session:' + gameId;
@@ -77,23 +77,99 @@ export async function connectStagingPass(root, gameId) {
     status.setAttribute('role', 'status');
     status.textContent = previousError ?? '';
     form.append(submit, status);
-    main.append(heading, form);
+    let activating = false;
+    const activate = async (publicId, passPin) => {
+      if (activating) throw new Error('An Adventure Pass is already being activated.');
+      activating = true;
+      try {
+        const session = await recoverPass(publicId, passPin);
+        runtime = await open(session);
+        storage.setItem(key, JSON.stringify(session));
+        return runtime.store;
+      } catch (error) {
+        runtime?.stop();
+        activating = false;
+        throw error;
+      }
+    };
+    main.append(heading, form, betaAccess({storage, key, activate, resolve}));
     root.replaceChildren(main);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       submit.disabled = true;
       status.textContent = 'Recovering pass…';
       try {
-        const session = await recoverPass(id.value, pin.value);
-        runtime = await open(session);
-        storage.setItem(key, JSON.stringify(session));
+        const store = await activate(id.value, pin.value);
         pin.value = '';
-        resolve(runtime.store);
+        resolve(store);
       } catch (error) {
-        runtime?.stop();
         status.textContent = error.message;
         submit.disabled = false;
       }
     });
   });
+}
+
+
+function betaAccess({storage, key, activate, resolve}) {
+  const pendingKey = key + ':beta-request';
+  const section = document.createElement('details');
+  const toggle = document.createElement('summary');
+  toggle.textContent = 'Redeem an Access Code';
+  const form = document.createElement('form');
+  const label = document.createElement('label');
+  label.textContent = 'Access Code';
+  const input = document.createElement('input');
+  input.required = true;
+  input.maxLength = 64;
+  input.autocomplete = 'off';
+  label.append(document.createElement('br'), input);
+  const submit = document.createElement('button');
+  submit.className = 'primary-button';
+  submit.textContent = 'Redeem code';
+  const message = document.createElement('p');
+  message.setAttribute('role', 'status');
+  form.append(label, document.createElement('br'), submit, message);
+  section.append(toggle, form);
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    message.textContent = 'Redeeming access code…';
+    try {
+      let pending = storage.getItem(pendingKey);
+      if (!pending) {
+        pending = crypto.randomUUID();
+        storage.setItem(pendingKey, pending);
+      }
+      const {publicId, pin} = await redeemBetaPass(input.value, pending);
+      const pass = document.createElement('p');
+      pass.textContent = 'Adventure Pass ID ' + publicId + ' · PIN ' + pin;
+      const guidance = document.createElement('p');
+      guidance.textContent = 'Save your Pass ID and PIN to recover your adventure later.';
+      const begin = document.createElement('button');
+      begin.type = 'button';
+      begin.className = 'primary-button';
+      begin.textContent = 'Activate Adventure Pass';
+      form.replaceChildren(pass, guidance, begin, message);
+      message.textContent = '';
+      begin.addEventListener('click', async () => {
+        begin.disabled = true;
+        message.textContent = 'Activating pass…';
+        try {
+          const store = await activate(publicId, pin);
+          try { storage.removeItem(pendingKey); } catch {}
+          pass.textContent = '';
+          resolve(store);
+        } catch (error) {
+          message.textContent = error.message;
+          begin.disabled = false;
+        }
+      });
+    } catch (error) {
+      message.textContent = error.message;
+      submit.disabled = false;
+    }
+  });
+  return section;
 }

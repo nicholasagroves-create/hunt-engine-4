@@ -10,8 +10,9 @@ begin
   if has_table_privilege(current_user,t.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or has_any_column_privilege(current_user,t.oid,'SELECT,INSERT,UPDATE,REFERENCES') then raise exception 'Direct table access: %',t.relname; end if;
  end loop;
  select count(*) into n from pg_proc where pronamespace='hunt_private'::regnamespace and has_function_privilege(current_user,oid,'EXECUTE');
- if n<>9 then raise exception 'Unexpected executable function count: %',n; end if;
+ if n<>10 then raise exception 'Unexpected executable function count: %',n; end if;
  perform * from hunt_private.lookup_recovery_pass('ZZ-000000');
+ perform hunt_private.redeem_beta_pass(repeat('0',64),'LO-000000','v1:'||repeat('0',32)||':'||repeat('0',64),gen_random_uuid());
  perform * from hunt_private.validate_session(repeat('0',64));
  begin
   perform 1 from hunt_private.passes;

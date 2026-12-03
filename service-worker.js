@@ -1,4 +1,4 @@
-const CACHE="hunt-engine-4-staging-pass-v1";
+const CACHE="hunt-engine-4-staging-pass-v2";
 const ROOT=new URL("./",self.location.href);
 importScripts("./games/cache-assets.js");
 const SHELL=[

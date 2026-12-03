@@ -4,9 +4,9 @@ export function generateCredentials(prefix='LO'){
  if(!/^[A-Z]{2,8}$/.test(prefix))throw new Error('Invalid prefix');
  return {publicId:prefix+'-'+String(randomInt(1000000)).padStart(6,'0'),pin:String(randomInt(10000)).padStart(4,'0')};
 }
-export function hashPin(pin,pepper){
+export function hashPin(pin,pepper,salt=randomBytes(16).toString('hex')){
  if(!/^\d{4}$/.test(pin))throw new Error('Invalid PIN');
- const salt=randomBytes(16).toString('hex');
+ if(!/^[a-f0-9]{32}$/.test(salt))throw new Error('Invalid salt');
  const input=createHmac('sha256',key(pepper)).update('pin:'+pin).digest();
  return 'v1:'+salt+':'+scryptSync(input,salt,32).toString('hex');
 }

@@ -23,20 +23,27 @@ export function createAdventurePassApi({passService,progressService,requesterIde
   if(origin)headers['access-control-allow-origin']=origin;
   try{
    const path=new URL(req.url).pathname;
-   const recovery=path==='/v1/pass/recover',progress=path==='/v1/progress';
-   if(!recovery&&!progress)return reply(404,{ok:false});
-   const methods=recovery?['POST']:['GET','PUT'];
+   const recovery=path==='/v1/pass/recover',progress=path==='/v1/progress',beta=path==='/v1/pass/redeem-beta';
+   if(!recovery&&!progress&&!beta)return reply(404,{ok:false});
+   const methods=recovery||beta?['POST']:['GET','PUT'];
    if(req.method==='OPTIONS'){
     if(!origin||!methods.includes(req.headers.get('access-control-request-method')))return reply(405,{ok:false});
     return new Response(null,{status:204,headers:{...headers,'access-control-allow-methods':methods.join(', '),'access-control-allow-headers':'Authorization, Content-Type'}});
    }
    if(!methods.includes(req.method)){headers.allow=methods.join(', ');return reply(405,{ok:false});}
-   if(recovery){
+   if(recovery||beta){
     const input=await body(req);
-    if(!exact(input,['publicId','pin'])||typeof input.publicId!=='string'||input.publicId.length>32||typeof input.pin!=='string'||input.pin.length>16)return reply(400,{ok:false});
+    if(beta&&(!exact(input,['code','requestId'])||typeof input.code!=='string'||input.code.length>64||
+      typeof input.requestId!=='string'||input.requestId.length!==36))return reply(400,{ok:false});
+    if(recovery&&(!exact(input,['publicId','pin'])||typeof input.publicId!=='string'||input.publicId.length>32||typeof input.pin!=='string'||input.pin.length>16))return reply(400,{ok:false});
     // Identity comes exclusively from the trusted host adapter, never request JSON.
     const requesterKey=await requesterIdentity(req,context);
     if(typeof requesterKey!=='string'||!requesterKey||requesterKey.length>256)return reply(503,{ok:false});
+    if(beta){
+     const result=await passService.redeemBeta({...input,requesterKey});
+     if(!result?.ok)return reply(401,{ok:false});
+     return reply(200,{ok:true,publicId:result.publicId,pin:result.pin});
+    }
     const result=await passService.recover({...input,requesterKey});
     if(!result?.ok)return reply(401,{ok:false});
     if(!tokenPattern.test(result.token))return reply(500,{ok:false});
