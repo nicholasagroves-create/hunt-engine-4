@@ -43,6 +43,15 @@ jobs:
             healthy=true;
             assert.equal((await get('/readyz')).status,200);
           }finally{await host.shutdown();assert.equal(host.listening,false);}
+          await assert.rejects(startStaging({env:{...env,HUNT_RENDER_INGRESS:'verified-free-staging'},db}),/Render ingress requires Render runtime/);
+          const hosted=await startStaging({env:{...env,RENDER:'true',HUNT_RENDER_INGRESS:'verified-free-staging'},db});
+          try{
+            assert.equal(hosted.address().address,'0.0.0.0');
+            const get=headers=>fetch('http://127.0.0.1:18080/v1/progress',{headers});
+            assert.equal((await get({})).status,403);
+            assert.equal((await get({'cf-connecting-ip':'192.0.2.1','true-client-ip':'192.0.2.2'})).status,403);
+            assert.equal((await get({'cf-connecting-ip':'192.0.2.1','true-client-ip':'192.0.2.1'})).status,401);
+          }finally{await hosted.shutdown();}
           JS
 
       - run: node --test backend/adventure-pass/staging-db.test.mjs
