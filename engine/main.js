@@ -10,6 +10,12 @@ function hasStagingSession(){
 const root=document.querySelector("#app");
 const installation=staging?captureInstallation(window):null;
 if(staging){
+ document.title="Lost Observatory";
+ document.querySelector('link[rel="apple-touch-icon"]').href=new URL("../games/lost-observatory/branding/apple-touch-icon.png",import.meta.url);
+ const appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]')??document.createElement("meta");
+ appleTitle.name="apple-mobile-web-app-title";
+ appleTitle.content="Lost Observatory";
+ document.head.append(appleTitle);
  document.querySelector('link[rel="manifest"]').href=new URL("../manifest.staging.webmanifest",import.meta.url);
  const style=document.createElement("link");
  style.rel="stylesheet";
@@ -23,7 +29,7 @@ try{
   ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game,installation)
   : {store:createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}})};
  const {launchAdventure}=await import(new URL("../games/"+game.id+"/launch.js",import.meta.url));
- launchAdventure(root,{game,content,store,analytics,resume:staging});
+ launchAdventure(root,{game,content,store,analytics,installation,resume:staging});
 }catch(error){
  root.replaceChildren();
  const main=document.createElement("main");main.className="loading";

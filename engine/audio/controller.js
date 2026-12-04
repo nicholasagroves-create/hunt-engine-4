@@ -1,12 +1,36 @@
-export function createAudioController(base){
- let ctx,master,amb,fx,cin,manifest,room=null,ambient=null,epoch=0,whir,creakTimer;const buffers=new Map(),playing=new Set();let uiSource=null,uiEpoch=0;
+export function createAudioController(base,analytics){
+ let ctx,master,amb,fx,cin,manifest,room=null,ambient=null,epoch=0,whir,creakTimer;const buffers=new Map(),playing=new Set();let uiSource=null,uiEpoch=0,resuming,interrupted=false;
  const settings={ambience:1,effects:1,cinematic:1,muted:false};try{Object.assign(settings,JSON.parse(localStorage.getItem('hunt-audio-settings')||'{}'))}catch{}
  const ready=fetch(new URL('manifest.json',base)).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>manifest=m);ready.catch(console.warn);
- function init(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);amb=ctx.createGain();fx=ctx.createGain();cin=ctx.createGain();for(const g of [amb,fx,cin])g.connect(master);apply();}return ctx.resume()}
+ function init(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.addEventListener('statechange',()=>{if(ctx.state==='interrupted'){markInterrupted();recover();}});master=ctx.createGain();master.connect(ctx.destination);amb=ctx.createGain();fx=ctx.createGain();cin=ctx.createGain();for(const g of [amb,fx,cin])g.connect(master);apply();}return resumeAudio()}
  function apply(){if(!ctx)return;master.gain.value=settings.muted?0:1;amb.gain.value=settings.ambience;fx.gain.value=settings.effects;cin.gain.value=settings.cinematic;}
  async function buffer(file){if(!buffers.has(file))buffers.set(file,fetch(new URL(file,base)).then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(e=>{buffers.delete(file);throw e}));return buffers.get(file)}
  async function unlock(){try{await init();await ready;await Promise.allSettled([...Object.values(manifest.cinematic),...Object.values(manifest.interactive).map(e=>e.file),...Object.values(manifest.ambienceReferences).map(e=>e.loopFile)].map(buffer));if(room&&!ambient)await setRoom(room,true)}catch(e){console.warn('Hunt audio',e)}}
- document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend();else ctx.resume().catch(()=>{})}});
+ function markInterrupted() {
+  if(!interrupted){interrupted=true;analytics?.event("audio_interrupt");}
+ }
+ function resumeAudio() {
+  if(document.hidden||!ctx)return Promise.resolve();
+  if(ctx.state==='running'){
+   if(interrupted){interrupted=false;analytics?.event("audio_recover");}
+   return Promise.resolve();
+  }
+  return resuming??=ctx.resume().then(()=>{
+   if(ctx.state==='running'&&interrupted){interrupted=false;analytics?.event("audio_recover");}
+  }).finally(()=>{resuming=undefined;});
+ }
+ function recover(){if(ctx&&!document.hidden)void resumeAudio().catch(()=>{});}
+ document.addEventListener('pointerdown',unlock,{passive:true});
+ document.addEventListener('keydown',recover);
+ document.addEventListener('visibilitychange',()=>{
+  if(!ctx)return;
+  if(document.hidden){
+   markInterrupted();
+   void ctx.suspend().then(recover).catch(()=>{});
+  }else recover();
+ });
+ window.addEventListener('pageshow',recover);
+ window.addEventListener('focus',recover);
  async function setRoom(next,force=false){if(next===room&&!force)return;room=next;clearTimeout(creakTimer);const token=++epoch; if(!ctx)return;const old=ambient;ambient=null;if(old){old.g.gain.setTargetAtTime(0,ctx.currentTime,.15);old.s.stop(ctx.currentTime+.8)}if(!next)return;try{await ready;const b=await buffer(manifest.ambienceReferences[next].loopFile);if(token!==epoch)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.connect(g);g.connect(amb);g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(1,ctx.currentTime+.8);s.start();ambient={s,g};if(next==='archive')scheduleCreak(token)}catch(e){console.warn(e)}}
  function scheduleCreak(token){creakTimer=setTimeout(async()=>{if(token!==epoch||room!=='archive')return;try{if(!document.hidden&&ctx.state==='running'){const e=manifest.archiveCreak,b=await buffer(e.file);if(token!==epoch)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=e.gain;s.connect(g);g.connect(amb);s.start();}}catch(e){console.warn(e)}if(token===epoch)scheduleCreak(token)},30000+Math.random()*60000)}
  function stopInterface(){++uiEpoch;if(uiSource){try{uiSource.stop()}catch{}uiSource=null;}}

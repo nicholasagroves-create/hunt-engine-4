@@ -18,6 +18,7 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
  let started = Boolean(previous?.started);
  let playing = false;
  let attempt;
+ let journal;
  let last = now();
  let activity = last;
  let accumulated = 0;
@@ -31,8 +32,21 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
   if (queue.length < 12000) write(queueKey, [...queue, entry]);
  });
  const identify = () => attempt ? {content: attempt.content, attempt: attempt.id} : {};
+ const journalSample=(current,force=false)=>{
+  if(!journal)return;
+  if(!hidden){
+   journal.ms+=Math.max(0,Math.min(current,activity+idleLimit,journal.last+checkpoint)-journal.last);
+  }
+  journal.last=current;
+  if((force||!journal.frame.isConnected)&&journal.ms>0){
+   record('journal_active_time',{content:journal.content,ms:Math.min(journal.ms,idleLimit)});
+   journal.ms=0;
+  }
+  if(!journal.frame.isConnected)journal=undefined;
+ };
  const sample = safe((force = false) => {
   const current = now();
+  journalSample(current,force);
   const ms = Math.max(0, Math.min(current, activity + idleLimit, last + checkpoint) - last);
   if (playing && !hidden) accumulated += ms;
   if (force && accumulated > 0) {
@@ -69,6 +83,7 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
   if (paused && playing) record('session_resume', {...identify(), detail: 'visible'});
   hidden = paused = false;
   last = activity = now();
+  if(journal)journal.last=last;
  };
  if (previous?.started) {
   if (!previous.paused) {
@@ -103,12 +118,24 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
  const submission = safe((outcome, content) => {
   if (!attempt || content && content !== attempt.content) return;
   interact();
-  record('puzzle_attempt', identify());
-  if (outcome === 'correct' || outcome === 'incorrect') record('puzzle_' + outcome, identify());
+  const fields={...identify(),...(attempt.replay&&{detail:'replay'})};
+  record('puzzle_attempt',fields);
+  if (outcome === 'correct' || outcome === 'incorrect') record('puzzle_' + outcome, fields);
   attempt.outcome = outcome;
  });
  return {
   observe,
+  watchJournal: safe((frame,content)=>{
+   journalSample(now(),true);
+   observe(frame.contentDocument);
+   activity=now();
+   journal={frame,content,last:activity,ms:0};
+   const current=journal;
+   return safe(()=>{if(journal===current){journalSample(now(),true);journal=undefined;}});
+  }),
+  circuitRound: safe((detail,content)=>{
+   if(attempt?.content===content)record('circuit_subround',{...identify(),detail});
+  }),
   event: safe((kind, content, detail) => record(kind, {...(content && {content}), ...(detail && {detail})})),
   start: safe(() => {
    if (playing) return;
@@ -128,6 +155,7 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
    if (!attempt) return;
    if (!exit && requireCorrect && attempt.outcome !== 'correct') submission('correct');
    sample(true);
+   if(exit)record('puzzle_abandoned',{...identify(),...(attempt.replay&&{detail:'replay'})});
    record(exit ? 'puzzle_exit' : 'puzzle_complete', {...identify(), ...(attempt.replay && {detail:'replay'})});
    attempt = undefined;
   }),

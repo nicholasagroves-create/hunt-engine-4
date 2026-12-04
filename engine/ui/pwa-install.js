@@ -4,7 +4,8 @@ export function installContext(browser, standalone) {
   browser.platform === 'MacIntel' && browser.maxTouchPoints > 1;
  const platform = ios ? 'ios' : /Android/i.test(agent) ? 'android' : 'other';
  const embedded = /FBAN|FBAV|FB_IAB|FB4A|FBMD|Messenger|Instagram|Threads|TikTok|MicroMessenger|\bwv\b/i.test(agent);
- return {platform, embedded, installed:Boolean(standalone || browser.standalone)};
+ const browserFamily=embedded?'embedded':/Edg/i.test(agent)?'edge':/Firefox|FxiOS/i.test(agent)?'firefox':/Chrome|CriOS/i.test(agent)?'chrome':/Safari/i.test(agent)?'safari':'other_browser';
+ return {platform, embedded, browserFamily, installed:Boolean(standalone || browser.standalone)};
 }
 
 export function captureInstallation(window) {
@@ -12,7 +13,7 @@ export function captureInstallation(window) {
  let installed = false;
  const listeners = new Set();
  const current = () => installContext(window.navigator,
-  installed || window.matchMedia('(display-mode: standalone)').matches);
+  window.matchMedia('(display-mode: standalone)').matches);
  const update = () => listeners.forEach(listener => listener());
  window.addEventListener('beforeinstallprompt', event => {
   if (current().embedded || current().installed) return;
@@ -28,6 +29,7 @@ export function captureInstallation(window) {
  return {
   current,
   canPrompt: () => Boolean(prompt),
+  confirmed: () => installed,
   listen(listener) { listeners.add(listener); return () => listeners.delete(listener); },
   async install() {
    const event = prompt;
@@ -35,8 +37,8 @@ export function captureInstallation(window) {
    if (!event) return;
    try {
     const result = await event.prompt();
-    const choice = result ?? await event.userChoice;
-    if (choice?.outcome === 'accepted') installed = true;
+    const choice = result?.outcome ? result : await event.userChoice;
+    return choice?.outcome;
    } finally { update(); }
   },
  };
@@ -90,6 +92,7 @@ function manualSteps(context) {
   add('↑', 'In Safari, tap Share.');
   add('＋', 'Choose Add to Home Screen.');
   add('✓', 'Turn on Open as Web App if shown, then tap Add.');
+  add('⌂', 'Return to your home screen and tap Lost Observatory.');
  } else {
   add('⋮', 'Open the browser menu.');
   add('＋', 'Choose Install app or Add to Home screen, if available.');
@@ -97,43 +100,86 @@ function manualSteps(context) {
  return steps;
 }
 
-export function recommendInstallation(root, installation) {
+export function recommendInstallation(root, installation, {analytics, later=false}={}) {
  if (installation.current().installed) return Promise.resolve();
+ const record=kind=>analytics?.event(kind,undefined,installation.current().browserFamily);
+ record(later?'install_later_pressed':'install_screen_viewed');
  return new Promise(resolve => {
-  const guide = element('main', '', 'hunt-install-guide hunt-install-panel');
+  const guide = element(later?'dialog':'main', '', 'hunt-install-guide hunt-install-panel');
   const inner = element('div');
-  const icon = element('img');
-  icon.alt = '';
-  icon.width = icon.height = 56;
-  icon.src = new URL('../../icon-192.png', import.meta.url).href;
-  const actions = element('div');
+  const artwork = '../../games/lost-observatory/branding/';
+  const logo = element('img', '', 'hunt-install-logo');
+  logo.alt = 'The Lost Observatory';
+  logo.src = new URL(artwork+'logo-install.png', import.meta.url).href;
+  const icon = element('img', '', 'hunt-install-app-icon');
+  icon.alt = 'Lost Observatory app icon';
+  icon.width = icon.height = 64;
+  icon.src = new URL(artwork+'icon-192.png', import.meta.url).href;
+  const install = element('button','Install App','hunt-install-primary');
+  const next = element('button',later?'Return to gameplay':'Continue in browser','hunt-install-secondary');
+  install.type=next.type='button';
   const details = element('div');
-  inner.append(icon, element('h1', 'Install Hunt'), element('p', 'Recommended for easy access and offline play.'),
-   actions, details, element('p', 'Keep your Adventure Pass ID and PIN. If Hunt asks for them after installation, choose I have an adventure pass.'));
+  const feedback=element('p');
+  feedback.setAttribute('role','status');
+  inner.append(logo,element('h1','Your adventure awaits'),
+   element('p','Install The Lost Observatory for the best gameplay experience.'),
+   install,element('p','Free to install · No app store required','hunt-install-support'),
+   feedback,details,next);
   guide.append(inner);
-  root.replaceChildren(guide);
+  if(later){document.body.append(guide);guide.showModal();}
+  else root.replaceChildren(guide);
 
-  const show = () => {
-   const {installed, embedded} = installation.current();
-   actions.replaceChildren();
+  let instructions=false, confirmed=false;
+  function showInstructions() {
+   if(instructions)return;
+   instructions=true;
+   record('install_instructions_viewed');
+   const context=installation.current();
+   details.append(icon,context.embedded?externalBrowserGuide(context):manualSteps(context));
+   if(!context.embedded && context.platform!=='ios'){
+    details.append(element('p','If the option is missing, try opening this adventure in a supported browser.'));
+   }
+  }
+  function refresh() {
+   if(confirmed||!installation.confirmed?.())return;
+   confirmed=true;
+   record('install_confirmed');
+   install.disabled=true;
+   feedback.textContent='Installation confirmed. Open Lost Observatory to begin.';
    details.replaceChildren();
-   if (embedded) details.append(externalBrowserGuide(installation.current()));
-   else if (installed) details.append(element('p', 'Open Hunt from your Home Screen, or continue here.'));
-   else if (installation.canPrompt()) {
-    const install = element('button', 'Install Hunt', 'primary-button');
-    install.type = 'button';
-    install.addEventListener('click', async () => {
-     install.disabled = true;
-     try { await installation.install(); } catch {}
-    });
-    actions.append(install);
-   } else details.append(manualSteps(installation.current()));
-   const next = element('button', 'Continue in browser', 'primary-button');
-   next.type = 'button';
-   next.addEventListener('click', () => { unsubscribe(); resolve(); }, {once:true});
-   actions.append(next);
+   const steps=element('ol','','hunt-install-steps');
+   for(const instruction of [
+    'Return to your home screen.','Swipe up to open your list of apps.',
+    'Find Lost Observatory.','Press and hold the icon, then select Add to Home or drag it onto your home screen.',
+    'Tap the Lost Observatory icon to begin your adventure.'
+   ]) steps.append(element('li',instruction));
+   details.append(icon,steps,element('p','If the icon is already on your home screen, simply tap it. App menus vary by phone.'));
+  }
+  const unsubscribe=installation.listen(refresh);
+  const finish=()=>{
+   if(!later)record('install_continue_browser');
+   unsubscribe();
+   if(later)guide.remove();
+   resolve();
   };
-  const unsubscribe = installation.listen(show);
-  show();
+  next.addEventListener('click',finish,{once:true});
+  guide.addEventListener('cancel',event=>{event.preventDefault();finish();},{once:true});
+  install.addEventListener('click',async()=>{
+   record('install_pressed');
+   if(!installation.canPrompt()){showInstructions();return;}
+   install.disabled=true;
+   feedback.textContent='Waiting for your browser’s installation prompt…';
+   try {
+    const result=await installation.install();
+    if(result==='dismissed'){
+     record('install_prompt_dismissed');
+     feedback.textContent='Installation was dismissed. You can continue in your browser.';
+    } else if(!confirmed)feedback.textContent='Check your browser for installation status.';
+   } catch {
+    feedback.textContent='The installation prompt is unavailable.';
+    showInstructions();
+   } finally {install.disabled=confirmed;}
+  });
+  refresh();
  });
 }

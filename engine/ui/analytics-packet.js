@@ -32,6 +32,9 @@ export function observeAnalyticsPacket(frame, analytics, rules) {
 export function packetAnalyticsEvent(analytics, data, contentId) {
  if (!analytics || data.puzzleId && data.puzzleId !== contentId) return;
  switch (data.type) {
+  case 'hunt:circuit-round':
+   if(contentId==='circuit-chamber'&&['subround_correct','subround_reset','subround_incomplete','subround_abandoned'].includes(data.detail))analytics.circuitRound?.(data.detail,contentId);
+   break;
   case 'hunt:puzzle-attempt': analytics.submission(data.outcome,contentId); break;
   case 'hunt:puzzle-exit':
   case 'hunt:puzzle-abandoned': analytics.finish(true); break;

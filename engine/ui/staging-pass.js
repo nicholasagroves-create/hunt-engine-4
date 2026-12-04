@@ -45,6 +45,15 @@ export async function connectStagingPass(root, game, installation) {
   const withAnalytics = (session, recovered = false) => {
     const analytics = startPassAnalytics({game, passId:session.passId, token:session.token, storage,
       send:(batch, token) => passRequest('/v1/analytics', {method:'POST', body:batch, token})});
+    const context=installation.current(), modeKey=key+':browser-install-intent:'+session.passId;
+    analytics.event(context.installed?'installed_app_launched':'browser_gameplay',undefined,context.browserFamily);
+    try {
+      const previousIntent=Number(storage.getItem(modeKey));
+      if(context.installed&&previousIntent&&Date.now()-previousIntent<86400000){
+        storage.removeItem(modeKey);
+        analytics.event('install_transition',undefined,context.browserFamily);
+      }
+    } catch {}
     if (recovered) analytics.event('session_recover');
     return {store:observeProgress(runtime.store, analytics), analytics};
   };
@@ -105,11 +114,18 @@ export async function connectStagingPass(root, game, installation) {
           return;
         }
         // Save the session and yield the tab lock before another app window opens.
+        const {analytics}=withAnalytics(session);
         runtime.stop();
         runtime = undefined;
         release();
         await lock;
-        await recommendInstallation(root, installation);
+        await recommendInstallation(root, installation,{analytics:{
+          event(kind,content,detail){
+            if(kind==='install_pressed')try { storage.setItem(key+':browser-install-intent:'+session.passId,String(Date.now())); } catch {}
+            analytics.event(kind,content,detail);
+          }
+        }});
+        void analytics.flush();
         location.reload();
       },
     });

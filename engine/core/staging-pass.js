@@ -2,7 +2,8 @@ import {createCloudSync} from './cloud-sync.js';
 import {createPassSaveStore} from './pass-storage.js';
 import {attachSyncTriggers} from './sync-triggers.js';
 
-const endpoint = 'https://hunt-staging.onrender.com';
+const endpoint = /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname ?? '')
+  ? 'http://127.0.0.1:3016' : 'https://hunt-staging.onrender.com';
 const passPattern = /^[A-Z]{2,8}-\d{6}$/;
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 

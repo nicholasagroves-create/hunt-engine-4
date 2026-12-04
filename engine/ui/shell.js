@@ -1,3 +1,4 @@
+import {recommendInstallation} from "./pwa-install.js";
 import {mountAudioControls,bindAudioFrame} from "../audio/controls.js";
 import {createAudioController} from "../audio/controller.js";
 import {runInterfaceTour} from "./interface-tour.js";
@@ -38,7 +39,7 @@ function listPanel(title,description,entries,open){
  for(const item of entries)section.append(btn(item.title,()=>open(item),"collection-item"));
  return section;
 }
-export function mountShell(root,{game,content,store,analytics,puzzleAnalytics,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null,presentation=null,developerControls=false}){
+export function mountShell(root,{game,content,store,analytics,installation,puzzleAnalytics,initialArchiveRevealPending=false,activationTest=false,sharedAudio=null,presentation=null,developerControls=false}){
  const nav=resolveTabs(game.navigation,DEFAULT_NAV,game.modules||{});
  const archive=resolveTabs(game.archiveTabs,DEFAULT_ARCHIVE,game.modules||{});
  if(!nav.length)throw Error("Adventure needs at least one navigation destination");
@@ -52,13 +53,13 @@ export function mountShell(root,{game,content,store,analytics,puzzleAnalytics,in
  const scrolls={...(save.navigation.archiveScroll||{})};
  let screenScroll=0;
  const wrapper=el("div","app-shell");
- const audio=presentation?.useAdventureAudio?(sharedAudio||createAudioController(new URL('../../games/'+game.id+'/audio/',import.meta.url))):null;
+ const audio=presentation?.useAdventureAudio?(sharedAudio||createAudioController(new URL('../../games/'+game.id+'/audio/',import.meta.url),analytics)):null;
  const adventureAsset=key=>presentation?.assets?.[key]?presentation.assetRoot+presentation.assets[key]:null;
  const finaleId=presentation?.finalePuzzleId;
  const prerequisites=presentation?.finalePrerequisitePuzzles||[];
  const immersiveIds=presentation?.immersivePuzzleIds||[];
  const roomMap=presentation?.roomMap||{};
- const audioControls=audio?mountAudioControls(audio):null;
+ const audioControls=audio?mountAudioControls(audio,installation&&!installation.current().installed?()=>recommendInstallation(root,installation,{analytics,later:true}):null):null;
  if(audio){document.addEventListener("load",e=>{if(e.target instanceof HTMLIFrameElement)bindAudioFrame(e.target,audio)},true);}
  let audioRoom;
 
@@ -104,9 +105,9 @@ export function mountShell(root,{game,content,store,analytics,puzzleAnalytics,in
    if(!text.trim())throw Error("Empty journal");
    const frame=document.createElement("iframe");frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:99999;background:#201008";
    frame.style.opacity="0";frame.style.pointerEvents="none";
-   frame.onload=async()=>{analytics?.observe(frame.contentDocument);analytics?.event("journal_open",id);frame.contentWindow.setJournalReader({...storyJournalMetadata[id.slice(-3)],text,mode:queue.length?"next":"continue"});await Promise.allSettled([...frame.contentDocument.images].map(i=>i.decode()));const old=storyJournalFrame;storyJournalFrame=frame;frame.style.opacity="1";await fadeIn(frame);if(old&&old!==frame)old.remove();frame.style.pointerEvents="auto";};
+   frame.onload=async()=>{analytics?.observe(frame.contentDocument);analytics?.event("journal_open",id);frame.contentWindow.setJournalReader({...storyJournalMetadata[id.slice(-3)],text,mode:queue.length?"next":"continue"});await Promise.allSettled([...frame.contentDocument.images].map(i=>i.decode()));const old=storyJournalFrame;storyJournalFrame=frame;frame.style.opacity="1";await fadeIn(frame);if(old&&old!==frame)old.remove();frame.style.pointerEvents="auto";stopViewing=analytics?.watchJournal?.(frame,id);};
    const listener=e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||!["journal-reader:next","journal-reader:continue"].includes(e.data?.type))return;
-    window.removeEventListener("message",listener);analytics?.event("journal_read",id);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.style.pointerEvents="none";showStoryJournals(queue,done);
+    window.removeEventListener("message",listener);stopViewing?.();analytics?.event("journal_read",id);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.style.pointerEvents="none";showStoryJournals(queue,done);
    };
    window.addEventListener("message",listener);frame.src=presentation.storyJournalReader;wrapper.append(frame);
   }catch(e){console.error(e);window.alert("Unable to open journal. Please try again.");}
@@ -579,9 +580,30 @@ export function mountShell(root,{game,content,store,analytics,puzzleAnalytics,in
     
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
      if(e.data?.type==="journal:navigate"){const id=e.data.screen==="messages"?"transmissions":e.data.screen;if(["archive","scan","inventory","transmissions"].includes(id))switchScreen(id);}
-     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(j)analytics?.event("journal_open",j.id);if(i===0)analytics?.event("cinematic_open","opening");if(i===17){prepareClosing();closingBack=()=>{disposeClosing();};closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();return;}const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=i===0?adventureAsset("asset8"):j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){if(i===0){reader.src=new URL(src,location.href).href;modal.classList.add("open");return;}
+     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(j)analytics?.event("journal_open",j.id);if(i===0){
+      const cinematic=d.createElement("iframe");
+      cinematic.title="Opening cinematic";
+      cinematic.allow="autoplay; fullscreen";
+      cinematic.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#080c0d";
+      const src=new URL(adventureAsset("asset8"),location.href);
+      src.searchParams.set("journal-replay","1");
+      cinematic.src=src.href;
+      const close=event=>{
+       if(event.source!==cinematic.contentWindow||event.origin!==location.origin||event.data?.type!=="observatory:journal-replay-ended")return;
+       w.removeEventListener("message",close);
+       cinematic.remove();
+       analytics?.event(event.data.skipped?"cinematic_skip":"cinematic_complete","opening","replay");
+      };
+      w.addEventListener("message",close);
+      analytics?.event("cinematic_open","opening","replay");
+      d.body.append(cinematic);
+      return;
+     }
+     if(i===17){prepareClosing();closingBack=()=>{disposeClosing();};closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();return;}const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){
       const overlay=d.createElement("iframe");overlay.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#201008";overlay.src=new URL(adventureAsset("asset9"),location.href).href;
-      fetch(new URL(src,location.href)).then(r=>{if(!r.ok)throw Error("journal");return r.text()}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const paper=doc.querySelector(".paper,.document,.letter,.journal-paper,article");if(!paper)throw Error("document body");const metadata=journalMetadata[journalNumber(j)];if(!metadata)throw Error("missing journal metadata");const body=paper.querySelector(".script");if(!body)throw Error("missing original journal body");const text=[...body.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");if(!text.trim())throw Error("empty document");overlay.onload=()=>{overlay.contentWindow.setJournalReader({...metadata,text,mode:"replay"});};d.body.append(overlay);const close=e=>{if(e.source===overlay.contentWindow&&e.origin===location.origin&&e.data?.type==="journal-reader:return"){overlay.remove();w.removeEventListener("message",close);}};w.addEventListener("message",close);}).catch(()=>{reader.src=new URL(src,location.href).href;modal.classList.add("open");});}}
+      fetch(new URL(src,location.href)).then(r=>{if(!r.ok)throw Error("journal");return r.text()}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const paper=doc.querySelector(".paper,.document,.letter,.journal-paper,article");if(!paper)throw Error("document body");const metadata=journalMetadata[journalNumber(j)];if(!metadata)throw Error("missing journal metadata");const body=paper.querySelector(".script");if(!body)throw Error("missing original journal body");const text=[...body.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");
+       const combination=i===1&&(completed||s.puzzles.completed.includes("observatory-entrance"))?"\n\n4-26-14":"";
+       if(!text.trim())throw Error("empty document");let stopViewing;overlay.onload=()=>{overlay.contentWindow.setJournalReader({...metadata,text:text+combination,mode:"replay"});stopViewing=analytics?.watchJournal?.(overlay,j.id);};d.body.append(overlay);const close=e=>{if(e.source===overlay.contentWindow&&e.origin===location.origin&&e.data?.type==="journal-reader:return"){stopViewing?.();overlay.remove();w.removeEventListener("message",close);}};w.addEventListener("message",close);}).catch(()=>{reader.src=new URL(src,location.href).href;modal.classList.add("open");});}}
     };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
    });return;
   }

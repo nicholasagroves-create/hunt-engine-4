@@ -3,22 +3,32 @@ import {presentation} from "./presentation.js";
 import {createAudioController} from "../../engine/audio/controller.js";
 import {completeWithStory} from "../../engine/core/story-controller.js";
 import {mountShell} from "../../engine/ui/shell.js";
-export function launchAdventure(root,{game,content,store,analytics,resume=false}){
+function launchMark(){
+ const logo=document.createElement("img");logo.alt="The Lost Observatory";
+ logo.src=new URL("./branding/logo-transparent.png",import.meta.url).href;
+ logo.style.cssText="display:block;width:min(48vw,12rem);height:auto;margin:0 auto .8rem";
+ return logo;
+}
+export function launchAdventure(root,{game,content,store,analytics,installation,resume=false}){
+ if(resume) document.documentElement.dataset.huntGameplay="";
  if(resume&&store.read().onboarding.completed){
   const launch=document.createElement("main");launch.className="loading";
   const button=document.createElement("button");button.className="primary-button";button.textContent="Resume Adventure";
-  launch.append(button);root.replaceChildren(launch);
+  launch.append(launchMark(),button);root.replaceChildren(launch);
   button.addEventListener("click",()=>{
    analytics?.start();
-   const sharedAudio=createAudioController(new URL('./audio/',import.meta.url));
+   const sharedAudio=createAudioController(new URL('./audio/',import.meta.url),analytics);
    sharedAudio.unlock();sharedAudio.setRoom("archive");
-   mountShell(root,{game,content,store,analytics,puzzleAnalytics,sharedAudio,presentation});
+   mountShell(root,{game,content,store,analytics,installation,puzzleAnalytics,sharedAudio,presentation});
   },{once:true});
   return;
  }
  const launch=document.createElement("main");
  launch.style.cssText="height:100dvh;display:grid;place-items:center;background:#10242d";
- const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";launch.append(button);root.replaceChildren(launch);
+ const button=document.createElement("button");button.className="primary-button";button.textContent="Begin Adventure";
+ const advance=document.createElement("div");advance.style.textAlign="center";
+ if(resume)advance.append(launchMark());
+ advance.append(button);launch.append(advance);root.replaceChildren(launch);
  button.disabled=true;
  const frame=document.createElement("iframe");frame.title="Opening cinematic";frame.allow="autoplay; fullscreen";frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#000;visibility:hidden;pointer-events:none";
  const tutorial=document.createElement("iframe");tutorial.title="Observatory Entrance";tutorial.style.cssText=frame.style.cssText;tutorial.allow="autoplay";
@@ -26,7 +36,7 @@ export function launchAdventure(root,{game,content,store,analytics,resume=false}
  let tutorialReady=false;
  tutorial.addEventListener("load",()=>{if(tutorial.contentDocument?.URL!=="about:blank")tutorialReady=true;});
  root.append(tutorial);
- const sharedAudio=createAudioController(new URL('./audio/',import.meta.url));button.addEventListener("click",()=>sharedAudio.unlock(),{once:true});
+ const sharedAudio=createAudioController(new URL('./audio/',import.meta.url),analytics);button.addEventListener("click",()=>sharedAudio.unlock(),{once:true});
  const entranceAudio=new Audio("./games/lost-observatory/packets/puzzles/00_observatory_entrance_UNLOCK_AND_OPEN_AUDIO_FINAL.mp3");entranceAudio.preload="auto";
  let play=null, entranceStarted=false, archiveEntered=false;
  const controls=d=>[...d.querySelectorAll("button,input,[role=button],a")];
@@ -42,7 +52,7 @@ export function launchAdventure(root,{game,content,store,analytics,resume=false}
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
-   root.replaceChildren();mountShell(root,{game,content,store,analytics,puzzleAnalytics,initialArchiveRevealPending:true,sharedAudio,presentation});
+   root.replaceChildren();mountShell(root,{game,content,store,analytics,installation,puzzleAnalytics,initialArchiveRevealPending:true,sharedAudio,presentation});
    const wait=setInterval(()=>{
     const f=root.querySelector("iframe");const d=f?.contentDocument;
     if(!d?.querySelector("#stage")||f.style.opacity==="0")return;

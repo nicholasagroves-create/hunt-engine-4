@@ -1,4 +1,4 @@
-const CACHE="hunt-engine-4-staging-pass-v4";
+const CACHE="hunt-engine-4-staging-pass-rc1";
 const ROOT=new URL("./",self.location.href);
 importScripts("./games/cache-assets.js");
 const SHELL=[
@@ -6,6 +6,13 @@ const SHELL=[
   "./index.html",
   "./manifest.webmanifest",
   "./manifest.staging.webmanifest",
+  "./games/lost-observatory/branding/apple-touch-icon.png",
+  "./games/lost-observatory/branding/icon-192.png",
+  "./games/lost-observatory/branding/icon-512.png",
+  "./games/lost-observatory/branding/icon-maskable-192.png",
+  "./games/lost-observatory/branding/icon-maskable-512.png",
+  "./games/lost-observatory/branding/logo-install.png",
+  "./games/lost-observatory/branding/logo-transparent.png",
   "./icon-192.png",
   "./icon-512.png",
   "./engine/main.js",

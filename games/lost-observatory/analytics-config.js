@@ -10,6 +10,5 @@ export const puzzleAnalytics = {
   ['#status',/signal mismatch/i,'incorrect'],
   ['#status',/transmission verified/i,'correct'],
  ]},
- 'circuit-chamber': {outcomes:[['#status',/system restored/i,'correct']]},
  'dawn-protocol': {solved:'.running',outcomes:[['.feedback',/sequence rejected/i,'incorrect']]},
 };

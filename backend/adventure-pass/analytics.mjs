@@ -15,7 +15,7 @@ export function validAnalyticsBatch(value) {
   Number.isSafeInteger(event.at) && event.at >= 0 && event.at <= 4102444800000 &&
   (event.content === undefined || typeof event.content === 'string' && content.test(event.content)) &&
   (event.detail === undefined || details.has(event.detail)) &&
-  (event.kind === 'active_time'
+  (['active_time','journal_active_time'].includes(event.kind)
    ? Number.isInteger(event.ms) && event.ms > 0 && event.ms <= 60000
    : event.ms === undefined));
 }
