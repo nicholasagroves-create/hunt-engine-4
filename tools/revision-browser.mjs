@@ -23,6 +23,85 @@ try {
   assert.deepEqual(await page.evaluate(()=>window.events),['install_screen_viewed','install_pressed','install_instructions_viewed','install_continue_browser']);
   await page.close();
  }
+ if(process.env.HUNT_PGLITE_MODULE){
+  const {createRevisionTestApi}=await import('./revision-local-api.mjs');
+  const fixture=await createRevisionTestApi();
+  try {
+   const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
+   const first=await context.newPage();
+   await first.goto(origin+'/?backend=staging');
+   const access=first.frameLocator('iframe[title="Adventure Access"]');
+   await access.getByRole('button',{name:'Redeem an access code'}).click();
+   await access.getByLabel('Enter Access Code').fill(fixture.code);
+   await access.getByRole('button',{name:'Redeem code'}).click();
+   await access.getByRole('button',{name:'View pass'}).click();
+   const [id,pin]=await access.locator('.cred').allTextContents();
+   await access.getByRole('button',{name:'Continue',exact:true}).click();
+   await access.getByRole('button',{name:'Start',exact:true}).click();
+   await first.getByRole('heading',{name:'Your adventure awaits'}).waitFor();
+   await first.getByRole('button',{name:'Install App',exact:true}).click();
+   await first.getByText('In Safari, tap Share.').waitFor();
+   const handoff=await context.newPage();
+   await handoff.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
+   await handoff.goto(origin+'/?backend=staging');
+   await handoff.getByRole('button',{name:'Begin Adventure',exact:true}).waitFor();
+   assert.equal(await handoff.locator('iframe[title="Adventure Access"]').count(),0);
+   await handoff.close();
+   await first.getByRole('button',{name:'Continue in browser'}).click();
+   await first.getByRole('button',{name:'Begin Adventure',exact:true}).click();
+   await first.frameLocator('iframe[title="Opening cinematic"]').locator('#skip').click();
+   await first.frameLocator('iframe[title="Opening cinematic"]').getByText('Best experienced with sound on.').waitFor();
+   await first.frameLocator('iframe[title="Opening cinematic"]').locator('#begin').click();
+   const lock=first.frameLocator('iframe[title="Observatory Entrance"]');
+   await lock.locator('#unlock').evaluate(button=>{
+    button.ownerDocument.defaultView.eval('stage=2;stageDirection=-1;unwrapped=-126;angle=-126;draw()');
+    button.click();
+   });
+   await first.waitForFunction(id=>JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id))?.save?.onboarding.completed,id,{timeout:30000});
+   await first.waitForFunction(id=>!JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id))?.sync?.pending,id,{timeout:30000});
+   await first.getByRole('button',{name:'Audio settings'}).click();
+   await first.getByRole('button',{name:/^Install App/}).click();
+   await first.getByRole('heading',{name:'Your adventure awaits'}).waitFor();
+   await first.getByRole('button',{name:'Return to gameplay'}).click();
+   await first.locator('iframe[src*="ARCHIVE_SKIN_FINAL.html"]').waitFor();
+   const second=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
+   await first.close();
+   await second.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
+   const reopened=await second.newPage();
+   await reopened.goto(origin+'/?backend=staging');
+   const recovery=reopened.frameLocator('iframe[title="Adventure Access"]');
+   await recovery.getByLabel('Enter Pass ID').fill(id);
+   await recovery.getByLabel('Enter PIN').fill(pin);
+   await recovery.getByRole('button',{name:'Continue',exact:true}).click();
+   await reopened.getByRole('button',{name:'Resume Adventure',exact:true}).waitFor();
+   assert.equal(await reopened.getByRole('heading',{name:'Your adventure awaits'}).count(),0);
+   await reopened.getByRole('button',{name:'Resume Adventure',exact:true}).click();
+   await reopened.getByRole('button',{name:'Audio settings'}).click();
+   assert.equal(await reopened.getByRole('button',{name:/^Install App/}).count(),0);
+   await reopened.getByRole('button',{name:'Done',exact:true}).click();
+   const archive=reopened.frameLocator('iframe[src*="ARCHIVE_SKIN_FINAL.html"]');
+   await archive.getByRole('button',{name:'journal',exact:true}).click();
+   const journal=reopened.frameLocator('iframe[src*="JOURNAL_SKIN_FINAL.html"]');
+   const before=await reopened.evaluate(id=>{
+    const {puzzles,story,inventory}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
+    return {puzzles,story,inventory};
+   },id);
+   await journal.locator('body').evaluate(()=>parent.postMessage({type:'journal:replay',index:0},location.origin));
+   const replay=journal.frameLocator('iframe[title="Opening cinematic"]');
+   await replay.locator('#skip').click();
+   await journal.locator('iframe[title="Opening cinematic"]').waitFor({state:'detached'});
+   const after=await reopened.evaluate(id=>{
+    const {puzzles,story,inventory}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
+    return {puzzles,story,inventory};
+   },id);
+   assert.deepEqual(after,before);
+
+   const passRows=(await fixture.db.query("SELECT count(*)::int AS n FROM hunt_private.passes WHERE adventure_id='lost-observatory'")).rows;
+   assert.equal(passRows[0].n,1);
+   await second.close();
+   await context.close();
+  } finally {await fixture.close();}
+ }
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const root='/games/lost-observatory/packets/';
  await page.goto(origin+root+'puzzles/05_circuit_chamber_PUZZLE_PACKET_FINAL.html');
@@ -54,5 +133,18 @@ try {
  await page.evaluate(()=>document.getElementById('skip').click());
  await page.waitForFunction(()=>window.result?.type==='observatory:journal-replay-ended');
  assert.equal(await page.locator('#begin').isVisible(),false);
- console.log('Android and iPhone install guidance, Circuit continuation, lock latch, and cinematic replay skip passed.');
+ assert.equal(await page.locator('#sound-note').isVisible(),false);
+ await page.reload();
+ await page.evaluate(()=>window.addEventListener('message',e=>{window.result=e.data;}));
+ await page.waitForFunction(()=>globalThis.eval('mode==="opening"'));
+ await page.evaluate(()=>globalThis.eval('finish()'));
+ await page.waitForFunction(()=>window.result?.type==='observatory:journal-replay-ended'&&!window.result.skipped);
+ assert.equal(await page.locator('#begin').isVisible(),false);
+ await page.goto(origin+root+'cinematics/00_opening_cinematic_CINEMATIC_PACKET_FINAL.html');
+ await page.locator('#play').click();
+ await page.evaluate(()=>document.getElementById('skip').click());
+ assert.equal(await page.locator('#begin').isVisible(),true);
+ assert.equal(await page.locator('#sound-note').isVisible(),true);
+ console.log('Android/iPhone guidance, Circuit continuation, lock latch, cinematic replay finish/skip and first-time sound note passed.');
+ if(process.env.HUNT_PGLITE_MODULE)console.log('Isolated redemption, title/tutorial, install-later UI, separate-storage recovery and installed menu passed.');
 } finally {await browser.close();}

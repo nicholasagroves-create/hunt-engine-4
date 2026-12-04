@@ -11,6 +11,7 @@ export function installContext(browser, standalone) {
 export function captureInstallation(window) {
  let prompt;
  let installed = false;
+ let confirmationReported=false;
  const listeners = new Set();
  const current = () => installContext(window.navigator,
   window.matchMedia('(display-mode: standalone)').matches);
@@ -30,6 +31,11 @@ export function captureInstallation(window) {
   current,
   canPrompt: () => Boolean(prompt),
   confirmed: () => installed,
+  consumeConfirmation() {
+   if(!installed||confirmationReported)return false;
+   confirmationReported=true;
+   return true;
+  },
   listen(listener) { listeners.add(listener); return () => listeners.delete(listener); },
   async install() {
    const event = prompt;
@@ -124,7 +130,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
   inner.append(logo,element('h1','Your adventure awaits'),
    element('p','Install The Lost Observatory for the best gameplay experience.'),
    install,element('p','Free to install · No app store required','hunt-install-support'),
-   feedback,details,next);
+   feedback,details,element('p','If asked after installation, choose I have an adventure pass and use your saved Adventure Pass ID and PIN.','hunt-install-support'),next);
   guide.append(inner);
   if(later){document.body.append(guide);guide.showModal();}
   else root.replaceChildren(guide);
@@ -143,7 +149,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
   function refresh() {
    if(confirmed||!installation.confirmed?.())return;
    confirmed=true;
-   record('install_confirmed');
+   if(installation.consumeConfirmation?.()??true)record('install_confirmed');
    install.disabled=true;
    feedback.textContent='Installation confirmed. Open Lost Observatory to begin.';
    details.replaceChildren();

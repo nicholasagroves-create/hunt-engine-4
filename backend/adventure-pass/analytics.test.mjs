@@ -92,3 +92,25 @@ test('report handles non-linear discovery, replay, inactive versus incomplete an
  assert.equal(report.puzzles[1].exhibit,'museum-exhibit');
  assert.equal(report.engagement.hints,null);
 });
+
+test('revision journal visibility, install analytics and Circuit outcomes keep the approved envelope',()=>{
+ const data=storage(),events=clockEvents(),document=Object.assign(new EventTarget(),{hidden:false});
+ let now=10000;
+ const analytics=createAnalytics({storage:data,key:'revision',events,document,now:()=>now,send:async()=>({ok:false}),uuid:randomUUID,version:2});
+ const frame={isConnected:true,contentDocument:new EventTarget()};
+ const done=analytics.watchJournal(frame,'journal-001');
+ now+=5000;
+ document.hidden=true;document.dispatchEvent(new Event('visibilitychange'));
+ now+=100000;
+ document.hidden=false;document.dispatchEvent(new Event('visibilitychange'));
+ now+=3000;done();
+ analytics.event('install_pressed',undefined,'safari');
+ analytics.open('circuit-chamber',true);
+ analytics.circuitRound('subround_incomplete','circuit-chamber');
+ analytics.finish(true,false,true);
+ const queued=JSON.parse(data.getItem('revision:events'));
+ assert.equal(queued.filter(e=>e.kind==='journal_active_time').reduce((n,e)=>n+e.ms,0),8000);
+ assert.ok(queued.some(e=>e.kind==='circuit_subround'&&e.detail==='subround_incomplete'));
+ assert.ok(queued.some(e=>e.kind==='puzzle_abandoned'&&e.detail==='replay'));
+ assert.equal(validAnalyticsBatch(queued),true);
+});

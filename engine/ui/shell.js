@@ -129,7 +129,7 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
   const shade=el("div");shade.dataset.exitConfirm="true";shade.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000a;display:grid;place-items:center;padding:24px";
   const panel=el("section");panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.style.cssText="width:min(100%,420px);padding:24px;color:#40250e;background:#e6c18b;border:4px double #9d6a2d;border-radius:10px;box-shadow:0 8px 35px #000;font-family:Georgia,serif;text-align:center";
   panel.append(el("h2","","Leave this puzzle?"),el("p","","Your unfinished attempt will reset. You may return to this puzzle later."));
-  const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();analytics?.finish(true);puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
+  const keep=btn("CONTINUE PLAYING",()=>shade.remove()),leave=btn("RETURN TO ARCHIVE",()=>{shade.remove();analytics?.finish(true,false,true);puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;tutorialStep=null;screen="archive";tab="characters";detail=null;remember();render();});
   for(const b of [keep,leave]){b.style.cssText="display:block;width:100%;margin-top:12px;padding:14px 8px;border:3px double #cda65e;border-radius:7px;background:#173c30;color:#ffe1a0;font:bold 15px Georgia,serif";panel.append(b);}leave.style.background="#674326";shade.append(panel);wrapper.append(shade);keep.focus();
   if(presentation?.usePacketScreens){
    panel.style.visibility="hidden";
@@ -589,7 +589,13 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
       src.searchParams.set("journal-replay","1");
       cinematic.src=src.href;
       const close=event=>{
-       if(event.source!==cinematic.contentWindow||event.origin!==location.origin||event.data?.type!=="observatory:journal-replay-ended")return;
+       if(event.source!==cinematic.contentWindow||event.origin!==location.origin)return;
+       if(event.data?.type==="observatory:opening-audio"){
+        if(event.data.action==="interrupt")analytics?.event("audio_interrupt","opening","replay");
+        if(event.data.action==="recover")analytics?.event("audio_recover","opening","replay");
+        return;
+       }
+       if(event.data?.type!=="observatory:journal-replay-ended")return;
        w.removeEventListener("message",close);
        cinematic.remove();
        analytics?.event(event.data.skipped?"cinematic_skip":"cinematic_complete","opening","replay");

@@ -154,7 +154,17 @@ export function launchAdventure(root,{game,content,store,analytics,installation,
   };
   find();
  });
+ const openingAudio=event=>{
+  if(event.source!==frame.contentWindow||event.origin!==location.origin||event.data?.type!=="observatory:opening-audio")return;
+  if(event.data.action==="interrupt")analytics?.event("audio_interrupt","opening");
+  if(event.data.action==="recover")analytics?.event("audio_recover","opening");
+ };
+ window.addEventListener("message",openingAudio);
+ const trackFrame=new MutationObserver(()=>{
+  if(!frame.isConnected){window.removeEventListener("message",openingAudio);trackFrame.disconnect();}
+ });
  root.append(frame);
+ trackFrame.observe(root,{childList:true});
  button.onclick=()=>{
   if(!play)return;
   analytics?.start();

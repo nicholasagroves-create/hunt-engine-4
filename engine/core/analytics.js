@@ -74,7 +74,8 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
  };
  const interact = () => { sample(); activity = now(); };
  const interrupt = detail => {
-  if (!paused && playing) { sample(true); record('session_interrupt', {...identify(), detail}); }
+  sample(true);
+  if (!paused && playing) record('session_interrupt', {...identify(), detail});
   hidden = paused = true;
   sample(true);
   void flush();
@@ -131,7 +132,14 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
    activity=now();
    journal={frame,content,last:activity,ms:0};
    const current=journal;
-   return safe(()=>{if(journal===current){journalSample(now(),true);journal=undefined;}});
+   const finish=safe(()=>{
+    observer?.disconnect();
+    if(journal===current){journalSample(now(),true);journal=undefined;}
+   });
+   const Observer=frame.ownerDocument?.defaultView?.MutationObserver;
+   const observer=Observer?new Observer(()=>{if(!frame.isConnected)finish();}):null;
+   if(observer)observer.observe(frame.ownerDocument.documentElement,{childList:true,subtree:true});
+   return finish;
   }),
   circuitRound: safe((detail,content)=>{
    if(attempt?.content===content)record('circuit_subround',{...identify(),detail});
@@ -151,11 +159,11 @@ export function createAnalytics({storage, key, send, version = 1, platform = 'ot
    record(replay ? 'puzzle_replay' : 'puzzle_open', identify());
   }),
   submission,
-  finish: safe((exit, requireCorrect = false) => {
+  finish: safe((exit, requireCorrect = false, abandoned = false) => {
    if (!attempt) return;
    if (!exit && requireCorrect && attempt.outcome !== 'correct') submission('correct');
    sample(true);
-   if(exit)record('puzzle_abandoned',{...identify(),...(attempt.replay&&{detail:'replay'})});
+   if(exit&&abandoned)record('puzzle_abandoned',{...identify(),...(attempt.replay&&{detail:'replay'})});
    record(exit ? 'puzzle_exit' : 'puzzle_complete', {...identify(), ...(attempt.replay && {detail:'replay'})});
    attempt = undefined;
   }),

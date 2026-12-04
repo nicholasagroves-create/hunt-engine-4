@@ -36,8 +36,8 @@ export function packetAnalyticsEvent(analytics, data, contentId) {
    if(contentId==='circuit-chamber'&&['subround_correct','subround_reset','subround_incomplete','subround_abandoned'].includes(data.detail))analytics.circuitRound?.(data.detail,contentId);
    break;
   case 'hunt:puzzle-attempt': analytics.submission(data.outcome,contentId); break;
-  case 'hunt:puzzle-exit':
-  case 'hunt:puzzle-abandoned': analytics.finish(true); break;
+  case 'hunt:puzzle-exit': analytics.finish(true); break;
+  case 'hunt:puzzle-abandoned': analytics.finish(true,false,true); break;
   case 'hunt:hint-opened': analytics.event('hint_open', contentId); break;
   case 'hunt:tutorial-help': analytics.event('tutorial_help', contentId); break;
  }
