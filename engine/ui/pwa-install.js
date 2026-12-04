@@ -130,7 +130,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
   inner.append(logo,element('h1','Your adventure awaits'),
    element('p','Install The Lost Observatory for the best gameplay experience.'),
    install,element('p','Free to install · No app store required','hunt-install-support'),
-   feedback,details,element('p','If asked after installation, choose I have an adventure pass and use your saved Adventure Pass ID and PIN.','hunt-install-support'),next);
+   feedback,details,element('p',installation.localOnly?'RC1 saves progress on this device. For the full test, install first and start from the RC1 home-screen icon.':'If asked after installation, choose I have an adventure pass and use your saved Adventure Pass ID and PIN.','hunt-install-support'),next);
   guide.append(inner);
   if(later){document.body.append(guide);guide.showModal();}
   else root.replaceChildren(guide);

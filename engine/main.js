@@ -3,18 +3,20 @@ import {activeGame} from "../game-selection.js";
 import {loadAdventure} from "./core/content.js";
 import {createSaveStore} from "./core/state.js";
 const params=new URLSearchParams(location.search);
-const staging=document.documentElement.hasAttribute("data-hunt-beta")||params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession());
+const ownerAcceptance=document.documentElement.hasAttribute("data-hunt-owner-acceptance");
+const staging=!ownerAcceptance&&(document.documentElement.hasAttribute("data-hunt-beta")||params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession()));
 function hasStagingSession(){
  try{return localStorage.getItem("hunt4:staging:session:"+activeGame)!==null;}catch{return false;}
 }
 const root=document.querySelector("#app");
-const installation=staging?captureInstallation(window):null;
-if(staging){
- document.title="Lost Observatory";
+const installation=staging||ownerAcceptance?captureInstallation(window):null;
+if(ownerAcceptance)installation.localOnly=true;
+if(staging||ownerAcceptance){
+ document.title=ownerAcceptance?"Lost Observatory RC1":"Lost Observatory";
  document.querySelector('link[rel="apple-touch-icon"]').href=new URL("../games/lost-observatory/branding/apple-touch-icon.png",import.meta.url);
  const appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]')??document.createElement("meta");
  appleTitle.name="apple-mobile-web-app-title";
- appleTitle.content="Lost Observatory";
+ appleTitle.content=document.title;
  document.head.append(appleTitle);
  document.querySelector('link[rel="manifest"]').href=new URL("../manifest.staging.webmanifest",import.meta.url);
  const style=document.createElement("link");
@@ -25,11 +27,20 @@ if(staging){
 if("serviceWorker" in navigator && params.get("review")!=="completed")navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url)).catch(console.error);
 try{
  const {game,content}=await loadAdventure(activeGame);
+ if(ownerAcceptance&&!installation.current().installed&&!localStorage.getItem("hunt:owner-rc1:install-dismissed")){
+  const {recommendInstallation}=await import("./ui/pwa-install.js");
+  await recommendInstallation(root,installation);
+  localStorage.setItem("hunt:owner-rc1:install-dismissed","1");
+ }
+ const localSave=ownerAcceptance ? {
+  getItem:key=>localStorage.getItem("owner-rc1:"+key),
+  setItem:(key,value)=>localStorage.setItem("owner-rc1:"+key,value),
+ } : {getItem:()=>null,setItem:()=>{}};
  const {store,analytics}=staging
   ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game,installation)
-  : {store:createSaveStore(game.id,{getItem:()=>null,setItem:()=>{}})};
+  : {store:createSaveStore(game.id,localSave)};
  const {launchAdventure}=await import(new URL("../games/"+game.id+"/launch.js",import.meta.url));
- launchAdventure(root,{game,content,store,analytics,installation,resume:staging});
+ launchAdventure(root,{game,content,store,analytics,installation,resume:staging||ownerAcceptance});
 }catch(error){
  root.replaceChildren();
  const main=document.createElement("main");main.className="loading";
