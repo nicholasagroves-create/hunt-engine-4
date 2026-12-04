@@ -19,9 +19,9 @@ if(ownerAcceptance){
  await writeFile(manifestUrl,JSON.stringify(manifest,null,2)+'\n');
  const worker=new URL('service-worker.js',target);
  const code=await readFile(worker,'utf8');
- await writeFile(worker,code.replace('hunt-engine-4-staging-pass-rc1','hunt-lost-observatory-owner-rc1'));
+ await writeFile(worker,code.replace('hunt-engine-4-staging-pass-rc1','hunt-lost-observatory-owner-rc2').replace('hunt-engine-4-dev-shell-','hunt-lost-observatory-owner-rc'));
  const policy=`<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'self'; object-src 'none'">`;
- await writeFile(new URL('index.html',target),html.replaceAll('Lost Observatory','Lost Observatory RC1').replace('</head>',policy+'<meta name="robots" content="noindex,nofollow"></head>'));
+ await writeFile(new URL('index.html',target),html.replaceAll('Lost Observatory','Lost Observatory RC1').replace('</head>','<meta name="hunt-acceptance-build" content="RC2">'+policy+'<meta name="robots" content="noindex,nofollow"></head>'));
 }else{
  await writeFile(new URL('index.html',target),html);
 }

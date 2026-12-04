@@ -105,6 +105,7 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
    if(!text.trim())throw Error("Empty journal");
    const frame=document.createElement("iframe");frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:99999;background:#201008";
    frame.style.opacity="0";frame.style.pointerEvents="none";
+   let stopViewing;
    frame.onload=async()=>{analytics?.observe(frame.contentDocument);analytics?.event("journal_open",id);frame.contentWindow.setJournalReader({...storyJournalMetadata[id.slice(-3)],text,mode:queue.length?"next":"continue"});await Promise.allSettled([...frame.contentDocument.images].map(i=>i.decode()));const old=storyJournalFrame;storyJournalFrame=frame;frame.style.opacity="1";await fadeIn(frame);if(old&&old!==frame)old.remove();frame.style.pointerEvents="auto";stopViewing=analytics?.watchJournal?.(frame,id);};
    const listener=e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||!["journal-reader:next","journal-reader:continue"].includes(e.data?.type))return;
     window.removeEventListener("message",listener);stopViewing?.();analytics?.event("journal_read",id);persist(s=>{if(!s.journals.read.includes(id))s.journals.read.push(id);});frame.style.pointerEvents="none";showStoryJournals(queue,done);
@@ -581,15 +582,22 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
      if(e.data?.type==="journal:navigate"){const id=e.data.screen==="messages"?"transmissions":e.data.screen;if(["archive","scan","inventory","transmissions"].includes(id))switchScreen(id);}
      if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(j)analytics?.event("journal_open",j.id);if(i===0){
+      if(d.querySelector("iframe[data-journal-replay]"))return;
       const cinematic=d.createElement("iframe");
+      cinematic.dataset.journalReplay="";
       cinematic.title="Opening cinematic";
       cinematic.allow="autoplay; fullscreen";
-      cinematic.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#080c0d";
+      cinematic.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#080c0d;visibility:hidden;pointer-events:none";
       const src=new URL(adventureAsset("asset8"),location.href);
       src.searchParams.set("journal-replay","1");
       cinematic.src=src.href;
       const close=event=>{
        if(event.source!==cinematic.contentWindow||event.origin!==location.origin)return;
+       if(event.data?.type==="observatory:journal-replay-ready"){
+        cinematic.style.visibility="visible";
+        cinematic.style.pointerEvents="auto";
+        return;
+       }
        if(event.data?.type==="observatory:opening-audio"){
         if(event.data.action==="interrupt")analytics?.event("audio_interrupt","opening","replay");
         if(event.data.action==="recover")analytics?.event("audio_recover","opening","replay");
