@@ -9,6 +9,12 @@ export function runInterfaceTour({stage,steps,width,height,onComplete}){
  const copy=d.createElement("div");
  copy.style.cssText="position:absolute;left:8%;width:84%;text-align:center;text-shadow:0 2px 4px #000;font-size:clamp(17px,4.8vw,25px);line-height:1.4;pointer-events:none";
  const message=d.createElement("div"),hint=d.createElement("div");hint.textContent="Tap anywhere to continue";hint.style.cssText="font-size:.65em;opacity:.8;margin-top:1em;font-style:italic";
+ hint.dataset.huntContinuePrompt='';
+ const style=d.createElement('style');
+ style.textContent=`[data-hunt-continue-prompt]{animation:hunt-continue-pulse 2s ease-in-out infinite alternate}
+ @keyframes hunt-continue-pulse{from{opacity:.72}to{opacity:1}}
+ @media(prefers-reduced-motion:reduce){[data-hunt-continue-prompt]{animation:none}}`;
+ overlay.append(style);
  copy.append(message,hint);overlay.append(ring,copy);stage.append(overlay);
  let index=0,busy=false;
  function show(){
