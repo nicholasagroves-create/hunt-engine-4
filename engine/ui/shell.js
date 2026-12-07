@@ -1,3 +1,4 @@
+import {mountFloorplanHint} from './floorplan-hint.js';
 import {recommendInstallation} from "./pwa-install.js";
 import {mountAudioControls,bindAudioFrame} from "../audio/controls.js";
 import {createAudioController} from "../audio/controller.js";
@@ -667,6 +668,7 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
     w.closeMessage?.();
     d.addEventListener("click",e=>{const b=e.target.closest("button,[role=button]");if(b&&!b.closest("nav,.nav")&&!/close|exit|dismiss|back|cancel|messages|script|print|readable|letter/i.test((b.getAttribute("aria-label")||"")+" "+b.textContent))audio?.uiEffect("17");},true);
     w.renderMessages(items);
+    mountFloorplanHint(d);
     // Fit the longer undiscovered caption within the existing photo mount.
     const fitCaptions=()=>{for(const n of d.querySelectorAll("div,span,figcaption,p")){if(n.childElementCount===0&&n.textContent.trim()==="Undiscovered"&&n.getBoundingClientRect().width<220){n.style.fontSize=".60em";n.style.whiteSpace="nowrap";n.style.textAlign="center";n.style.letterSpacing="0";n.style.boxSizing="border-box";n.style.paddingInline="5%";}}};
     const captionObserver=new w.MutationObserver(fitCaptions);captionObserver.observe(d.body,{childList:true,subtree:true});fitCaptions();

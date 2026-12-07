@@ -18,6 +18,7 @@ const SHELL=[
   "./engine/main.js",
   "./engine/ui/shell.js",
   "./engine/ui/interface-tour.js",
+  "./engine/ui/floorplan-hint.js",
   "./engine/ui/html-packet.js",
   "./engine/ui/scanner.js",
   "./engine/ui/puzzle-surface.js",
