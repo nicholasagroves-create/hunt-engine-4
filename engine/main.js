@@ -4,15 +4,16 @@ import {loadAdventure} from "./core/content.js";
 import {createSaveStore} from "./core/state.js";
 const params=new URLSearchParams(location.search);
 const ownerAcceptance=document.documentElement.hasAttribute("data-hunt-owner-acceptance");
+const ownerBuild=document.documentElement.dataset.huntOwnerAcceptance==="rc3"?"rc3":"rc1";
 const staging=!ownerAcceptance&&(document.documentElement.hasAttribute("data-hunt-beta")||params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession()));
 function hasStagingSession(){
  try{return localStorage.getItem("hunt4:staging:session:"+activeGame)!==null;}catch{return false;}
 }
 const root=document.querySelector("#app");
 const installation=staging||ownerAcceptance?captureInstallation(window):null;
-if(ownerAcceptance)installation.localOnly=true;
+if(ownerAcceptance)installation.localOnly=ownerBuild.toUpperCase();
 if(staging||ownerAcceptance){
- document.title=ownerAcceptance?"Lost Observatory RC1":"Lost Observatory";
+ document.title=ownerAcceptance?`Lost Observatory ${ownerBuild.toUpperCase()}`:"Lost Observatory";
  document.querySelector('link[rel="apple-touch-icon"]').href=new URL("../games/lost-observatory/branding/apple-touch-icon.png",import.meta.url);
  const appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]')??document.createElement("meta");
  appleTitle.name="apple-mobile-web-app-title";
@@ -27,14 +28,14 @@ if(staging||ownerAcceptance){
 if("serviceWorker" in navigator && params.get("review")!=="completed")navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url)).catch(console.error);
 try{
  const {game,content}=await loadAdventure(activeGame);
- if(ownerAcceptance&&!installation.current().installed&&!localStorage.getItem("hunt:owner-rc1:install-dismissed")){
+ if(ownerAcceptance&&!installation.current().installed&&!localStorage.getItem(`hunt:owner-${ownerBuild}:install-dismissed`)){
   const {recommendInstallation}=await import("./ui/pwa-install.js");
   await recommendInstallation(root,installation);
-  localStorage.setItem("hunt:owner-rc1:install-dismissed","1");
+  localStorage.setItem(`hunt:owner-${ownerBuild}:install-dismissed`,"1");
  }
  const localSave=ownerAcceptance ? {
-  getItem:key=>localStorage.getItem("owner-rc1:"+key),
-  setItem:(key,value)=>localStorage.setItem("owner-rc1:"+key,value),
+  getItem:key=>localStorage.getItem(`owner-${ownerBuild}:`+key),
+  setItem:(key,value)=>localStorage.setItem(`owner-${ownerBuild}:`+key,value),
  } : {getItem:()=>null,setItem:()=>{}};
  const {store,analytics}=staging
   ? await (await import("./ui/staging-pass.js")).connectStagingPass(root,game,installation)
