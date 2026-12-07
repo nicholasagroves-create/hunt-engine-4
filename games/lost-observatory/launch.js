@@ -1,3 +1,4 @@
+import {protectPuzzleSurface} from '../../engine/ui/puzzle-surface.js';
 import {puzzleAnalytics} from './analytics-config.js';
 import {presentation} from "./presentation.js";
 import {createAudioController} from "../../engine/audio/controller.js";
@@ -95,6 +96,7 @@ export function launchAdventure(root,{game,content,store,analytics,installation,
  }
  tutorial.addEventListener("load",()=>{
   const d=tutorial.contentDocument;if(!d||d.URL==="about:blank")return;
+  protectPuzzleSurface(d);
   // Keep the approved dial geometry; extend the backdrop and letter viewport.
   const stage=d.querySelector("#stage");
   if(stage){

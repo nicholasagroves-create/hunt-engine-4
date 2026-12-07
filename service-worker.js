@@ -20,6 +20,7 @@ const SHELL=[
   "./engine/ui/interface-tour.js",
   "./engine/ui/html-packet.js",
   "./engine/ui/scanner.js",
+  "./engine/ui/puzzle-surface.js",
   "./engine/vendor/jsQR.js",
   "./engine/ui/compass.js",
   "./engine/core/discovery.js",
