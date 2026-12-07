@@ -70,6 +70,7 @@ try {
    await second.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
    const reopened=await second.newPage();
    await reopened.goto(origin+'/?backend=staging');
+   await reopened.getByText(/Enter your existing Adventure Pass ID and PIN/).waitFor();
    const recovery=reopened.frameLocator('iframe[title="Adventure Access"]');
    await recovery.getByLabel('Enter Pass ID').fill(id);
    await recovery.getByLabel('Enter PIN').fill(pin);

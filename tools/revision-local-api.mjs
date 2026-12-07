@@ -25,7 +25,7 @@ export async function createRevisionTestApi() {
    progressService:createProgressService({db,pepper}),
    ingestAnalytics:createAnalyticsService({db,pepper}),
    identitySecret:'synthetic-local-candidate-identity-only',
-   allowedOrigins:['http://127.0.0.1:3015','http://localhost:3015']
+   allowedOrigins:[process.env.HUNT_RC_ORIGIN??'http://127.0.0.1:3015','http://localhost:3015']
   });
   host.listen(3016,'127.0.0.1');
   await once(host,'listening');

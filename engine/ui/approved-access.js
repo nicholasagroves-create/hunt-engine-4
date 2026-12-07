@@ -9,6 +9,10 @@ export function mountApprovedAccess(root, {storage, pendingKey, installation, re
  message.setAttribute('role', 'status');
  const notify = text => { message.textContent = text; message.hidden = !text; };
  notify(error);
+ const installed=installation.current().installed;
+ const recoveryHelp=document.createElement('p');
+ recoveryHelp.className='hunt-access-message';
+ recoveryHelp.textContent='Already started in Safari or on another device? Enter your existing Adventure Pass ID and PIN to continue. If you played in Safari, connect to the internet there and let progress sync before recovering here.';
  const frame = document.createElement('iframe');
  frame.title = 'Adventure Access';
  frame.hidden = true;
@@ -63,11 +67,13 @@ export function mountApprovedAccess(root, {storage, pendingKey, installation, re
     else notify(error.message);
    } finally { busy = false; }
   };
-  if (error || installation.current().installed) access.show('recover');
+  if (error || installed) access.show('recover');
   frame.hidden = false;
   frame.style.visibility = '';
  }, {once:true});
  frame.src = new URL('../../games/lost-observatory/access/LO_ADVENTURE_ACCESS_PROTOTYPE_V8.html', import.meta.url).href;
- shell.append(frame, message);
+ shell.append(frame);
+ if(installed)shell.append(recoveryHelp);
+ shell.append(message);
  root.replaceChildren(shell);
 }
