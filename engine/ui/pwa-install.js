@@ -111,6 +111,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
  const record=kind=>analytics?.event(kind,undefined,installation.current().browserFamily);
  record(later?'install_later_pressed':'install_screen_viewed');
  return new Promise(resolve => {
+  const iPhoneGuide=installation.current().platform==='ios';
   const guide = element(later?'dialog':'main', '', 'hunt-install-guide hunt-install-panel');
   const inner = element('div');
   const artwork = '../../games/lost-observatory/branding/';
@@ -129,7 +130,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
   feedback.setAttribute('role','status');
   inner.append(logo,element('h1','Your adventure awaits'),
    element('p','Install The Lost Observatory for the best gameplay experience.'),
-   install,element('p','Free to install · No app store required','hunt-install-support'),
+   ...(iPhoneGuide?[]:[install]),element('p','Free to install · No app store required','hunt-install-support'),
    feedback,details,element('p',installation.localOnly?'RC1 saves progress on this device. For the full test, install first and start from the RC1 home-screen icon.':'If asked after installation, choose I have an adventure pass and use your saved Adventure Pass ID and PIN.','hunt-install-support'),next);
   guide.append(inner);
   if(later){document.body.append(guide);guide.showModal();}
@@ -141,7 +142,10 @@ export function recommendInstallation(root, installation, {analytics, later=fals
    instructions=true;
    record('install_instructions_viewed');
    const context=installation.current();
-   details.append(icon,context.embedded?externalBrowserGuide(context):manualSteps(context));
+   if(iPhoneGuide)details.append(element('h2','Add to Home Screen in Safari'));
+   details.append(icon);
+   if(context.embedded)details.append(externalBrowserGuide(context));
+   if(!context.embedded||iPhoneGuide)details.append(manualSteps(context));
    if(!context.embedded && context.platform!=='ios'){
     details.append(element('p','If the option is missing, try opening this adventure in a supported browser.'));
    }
@@ -186,6 +190,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
     showInstructions();
    } finally {install.disabled=confirmed;}
   });
+  if(iPhoneGuide)showInstructions();
   refresh();
  });
 }

@@ -16,11 +16,12 @@ try {
     {analytics:{event:name=>window.events.push(name)}});
   });
   await page.getByRole('heading',{name:'Your adventure awaits'}).waitFor();
-  await page.getByRole('button',{name:'Install App',exact:true}).click();
+  if(name.startsWith('iPhone'))assert.equal(await page.getByRole('button',{name:'Install App',exact:true}).count(),0);
+  else await page.getByRole('button',{name:'Install App',exact:true}).click();
   await page.getByRole('img',{name:'Lost Observatory app icon'}).waitFor();
   await page.getByText(name.startsWith('iPhone')?'In Safari, tap Share.':'Open the browser menu.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Continue in browser'}).click();
-  assert.deepEqual(await page.evaluate(()=>window.events),['install_screen_viewed','install_pressed','install_instructions_viewed','install_continue_browser']);
+  assert.deepEqual(await page.evaluate(()=>window.events),['install_screen_viewed',...(!name.startsWith('iPhone')?['install_pressed']:[]),'install_instructions_viewed','install_continue_browser']);
   await page.close();
  }
  if(process.env.HUNT_PGLITE_MODULE){
@@ -39,7 +40,7 @@ try {
    await access.getByRole('button',{name:'Continue',exact:true}).click();
    await access.getByRole('button',{name:'Start',exact:true}).click();
    await first.getByRole('heading',{name:'Your adventure awaits'}).waitFor();
-   await first.getByRole('button',{name:'Install App',exact:true}).click();
+   assert.equal(await first.getByRole('button',{name:'Install App',exact:true}).count(),0);
    await first.getByText('In Safari, tap Share.').waitFor();
    const handoff=await context.newPage();
    await handoff.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
