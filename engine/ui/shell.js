@@ -456,7 +456,10 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
     if(replayAudio)replayAudio.preload="auto";
     const immersive=entranceReplay||immersiveIds.includes(target.id);
     if(immersive){top.remove();full.style.cssText="display:flex;flex-direction:column;height:100dvh;padding:0";}
-    const packetFrame=mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onEvent:data=>packetAnalyticsEvent(analytics,data,target.id),onComplete:()=>{
+    const packetFrame=mountHtmlPacket(inner,{src:target.mechanicConfig.src,puzzleId:target.id,inventory:()=>store.read().inventory.collected,onEvent:data=>{
+      if(target.id==="circuit-chamber"&&data.puzzleId===target.id&&data.type==="hunt:circuit-connected")audio?.effect("12");
+      packetAnalyticsEvent(analytics,data,target.id);
+     },onComplete:()=>{
      analytics?.finish(false,true);
      let completedChain=null;
      if(!puzzleReplay){const before=store.read().characters.revealed.slice();completedChain=completeWithStory(store,target,content.storyChains||[]).chain;if(target.id!==finaleId&&allPlates()&&before.length&&store.read().puzzles.completed.filter(id=>prerequisites.includes(id)).length===prerequisites.length)dawnActivationPending=true;if(completedChain?.archiveAssignment)pendingArchiveReveal={id:completedChain.archiveAssignment,puzzleId:target.id,newPortrait:!before.includes(completedChain.archiveAssignment)};ensureTutorialShelf();if(target.id===finaleId)persist(s=>{s.finale.completed=true;});}

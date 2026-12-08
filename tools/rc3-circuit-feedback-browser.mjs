@@ -10,12 +10,18 @@ try{
    document.querySelector('#begin').click();
    // Replace the first board in this test page alone with a two-path fixture.
    stages[0]={title:'fixture',n:2,pairs:[[[0,0],[1,0]],[[0,1],[1,1]]],colors:['#ff0','#0ff']};
-   paths={0:[0]};render();
+   window.connections=0;addEventListener('message',e=>{if(e.data?.type==='hunt:circuit-connected')window.connections++;});
+   paths={0:[0]};drag=0;render();
   });
   assert.equal(await board.getAttribute('data-stage-restored'),null);
-  await p.evaluate(()=>{paths={0:[0,1]};render();});
+  await p.evaluate(()=>{extend(2);drag=null;extend(1);});
+  await p.evaluate(()=>new Promise(r=>setTimeout(r,30)));
+  assert.equal(await p.evaluate(()=>window.connections),0);
+  await p.evaluate(()=>{drag=0;extend(1);render();});
+  await p.waitForFunction(()=>window.connections===1);
   assert.equal(await board.getAttribute('data-stage-restored'),null);
-  await p.evaluate(()=>{paths[1]=[2,3];render();});
+  await p.evaluate(()=>{paths[1]=[2];drag=1;extend(3);});
+  await p.waitForFunction(()=>window.connections===2);
   assert.equal(await board.getAttribute('data-stage-restored'),'');
   assert.equal(await board.evaluate(e=>getComputedStyle(e).animationName),reducedMotion==='reduce'?'none':'restore-feedback');
   assert.equal(await board.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
