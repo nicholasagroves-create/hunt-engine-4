@@ -30,15 +30,32 @@ function cameraMessage(error) {
  return "Camera could not start. Close other apps using it and try again, or enter the printed discovery code.";
 }
 
-export function openCameraScanner(video,{onCode,onError}){
+const CAMERA_ENABLED='hunt:scanner-camera-enabled';
+
+export function rememberScannerCamera(){
+ try{localStorage.setItem(CAMERA_ENABLED,'1');}catch{}
+}
+
+export async function canAutoStartCamera(){
+ try{
+  return localStorage.getItem(CAMERA_ENABLED)==='1'&&
+   (await navigator.permissions?.query({name:"camera"}))?.state==='granted';
+ }catch{return false;}
+}
+
+export function openCameraScanner(video,{onCode,onError,onInactive,onGranted}){
  let stream=null,reader,stopped=false,frame=0,started=false;
  function stop(){
   stopped=true;
   cancelAnimationFrame(frame);
   if(stream)for(const track of stream.getTracks())track.stop();
   stream=null;video.srcObject=null;
-  window.removeEventListener("pagehide",stop);
+  window.removeEventListener("pagehide",inactive);
+  document.removeEventListener("visibilitychange",onVisibility);
+  document.removeEventListener("freeze",inactive);
  }
+ function inactive(){if(!stopped){stop();onInactive?.();}}
+ function onVisibility(){if(document.hidden)inactive();}
  async function scan(now){
   if(stopped)return;
   try{
@@ -54,16 +71,19 @@ export function openCameraScanner(video,{onCode,onError}){
  }
 
  async function start(){
-  if(started||stopped)return false;
+  if(started||stopped||document.hidden)return false;
   started=true;
   if(!navigator.mediaDevices?.getUserMedia)throw Error("Camera access is unavailable. Enter the printed discovery code.");
-  window.addEventListener("pagehide",stop,{once:true});
+  window.addEventListener("pagehide",inactive,{once:true});
+  document.addEventListener("visibilitychange",onVisibility);
+  document.addEventListener("freeze",inactive,{once:true});
   video.playsInline=true;
   video.muted=true;
   try{
    const acquired=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}});
    if(stopped){for(const track of acquired.getTracks())track.stop();return false;}
    stream=acquired;
+   onGranted?.();
    for(const track of acquired.getVideoTracks())track.addEventListener("ended",()=>{
     if(!stopped){stop();onError("Camera access ended. Reopen the camera or enter the printed discovery code.");}
    },{once:true});

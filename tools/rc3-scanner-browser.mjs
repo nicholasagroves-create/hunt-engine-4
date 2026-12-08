@@ -6,7 +6,10 @@ try {
  const page=await browser.newPage();
  await page.goto((process.env.HUNT_RC_ORIGIN??'http://127.0.0.1:3719')+'/manifest.webmanifest');
  await page.evaluate(async qr=>{
-  const {openCameraScanner}=await import('/engine/ui/scanner.js');
+  const {openCameraScanner,canAutoStartCamera,rememberScannerCamera}=await import('/engine/ui/scanner.js');
+  window.autoAllowed=canAutoStartCamera;
+  window.permission='granted';
+  Object.defineProperty(navigator,'permissions',{configurable:true,value:{query:async()=>({state:permission})}});
   const video=document.createElement('video'),launch=document.createElement('button');
   const canvas=document.createElement('canvas');canvas.width=canvas.height=290;
   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,290,290);ctx.fillStyle='black';
@@ -22,11 +25,12 @@ try {
   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined,writable:true});
   launch.textContent='Camera';launch.onclick=()=>{
    window.result=null;
-   openCameraScanner(video,{onCode:code=>window.result=code,onError:message=>window.result=message})
+   openCameraScanner(video,{onGranted:rememberScannerCamera,onInactive:()=>window.result="inactive",onCode:code=>window.result=code,onError:message=>window.result=message})
     .start().catch(e=>window.result=e.message);
   };
   document.body.replaceChildren(launch,video);
  },qr);
+ assert.equal(await page.evaluate(()=>autoAllowed()),false);
  for(const [behavior,expected] of [['denied','denied or restricted'],['unavailable','No camera'],['fallback','ABCDE'],['native','NATIVE']]){
   await page.evaluate(behavior=>{
    window.behavior=behavior;
@@ -37,5 +41,13 @@ try {
   assert.ok(await page.evaluate(()=>window.gesture));
   if(behavior==='fallback'||behavior==='native')assert.equal(await page.evaluate(()=>window.track.readyState),'ended');
  }
+ assert.equal(await page.evaluate(()=>autoAllowed()),true);
+ await page.evaluate(()=>{window.permission='prompt';window.BarcodeDetector=class{async detect(){return []}};});
+ assert.equal(await page.evaluate(()=>autoAllowed()),false);
+ await page.getByRole('button',{name:'Camera'}).click();
+ await page.waitForFunction(()=>document.querySelector('video').readyState>=2);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
+ assert.equal(await page.evaluate(()=>window.track.readyState),'ended');
+ assert.equal(await page.evaluate(()=>window.result),'inactive');
  console.log('Gesture, denied/unavailable, offline QR decoder, camera reopening, native detector and track release passed.');
 } finally {await browser.close();}

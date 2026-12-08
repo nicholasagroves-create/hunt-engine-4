@@ -11,7 +11,7 @@ import {openCurrentChain,currentChain} from "../core/story-controller.js";
 import {createPuzzleController} from "../core/puzzle-controller.js";
 import {openingSteps,nextOpeningStep,canSkipOpeningStep} from "../core/onboarding.js";
 import {resolveDiscovery,parseDiscoveryInput} from "../core/discovery.js";
-import {openCameraScanner} from "./scanner.js";
+import {canAutoStartCamera,openCameraScanner,rememberScannerCamera} from "./scanner.js";
 // Task 7: configurable application shell. Mechanics and scanner arrive in Phase 2.
 const DEFAULT_NAV=[
  {id:"archive",label:"Archive",icon:"▦"},
@@ -638,7 +638,30 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
     input.inputMode="text";input.pattern="[A-Za-z0-9]{5}";input.placeholder="00000";const cleanInput=input.cloneNode(true);input.replaceWith(cleanInput);cleanInput.addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);});
     status.style.cssText="position:absolute;left:8%;right:8%;top:39%;text-align:center;font-size:clamp(11px,3.2vw,17px);background:#24150d;color:#f8dfa0;padding:4px;z-index:3";const setStatus=message=>{status.textContent=message;status.style.display=message?"block":"none";if(message){status.style.top="32%";status.style.minHeight="24%";} };setStatus(scanMessage||"");
     form.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>audio?.uiEffect("12")));form.onsubmit=e=>{e.preventDefault();if(cleanInput.reportValidity()){stopScanner();handleDiscovery(cleanInput.value);}};
-    camera.onclick=async()=>{audio?.uiEffect("12");stopScanner();camera.disabled=true;setStatus("Starting camera…");const session=openCameraScanner(video,{onCode:raw=>{camera.hidden=false;handleDiscovery(raw);},onError:message=>{camera.hidden=false;setStatus(message);}});scannerSession=session;try{if(await session.start()&&scannerSession===session){camera.hidden=true;setStatus("");}}catch(e){setStatus(e.message);camera.hidden=false;}finally{camera.disabled=false;}};
+    const startCamera=async explicit=>{
+     if(!frame.isConnected||generation!==skinTransition||document.hidden||camera.disabled)return;
+     if(explicit)audio?.uiEffect("12");
+     stopScanner();
+     camera.disabled=true;
+     setStatus("Starting camera…");
+     const reset=message=>{camera.hidden=false;camera.disabled=false;setStatus(message);};
+     const session=openCameraScanner(video,{
+      onGranted:explicit?rememberScannerCamera:undefined,
+      onCode:raw=>{reset(""); handleDiscovery(raw);},
+      onError:reset,
+      onInactive:()=>reset("")
+     });
+     scannerSession=session;
+     try{
+      if(await session.start()&&scannerSession===session){camera.hidden=true;setStatus("");}
+     }catch(e){
+      reset(explicit?e.message:"Tap the camera button to resume scanning, or enter the printed code.");
+     }finally{camera.disabled=false;}
+    };
+    camera.onclick=()=>startCamera(true);
+    void canAutoStartCamera().then(allowed=>{
+     if(allowed&&!scannerSession&&d.activeElement!==cleanInput)void startCamera(false);
+    });
     revealSkin(frame);
    });return;
   }
