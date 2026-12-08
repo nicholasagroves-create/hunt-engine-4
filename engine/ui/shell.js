@@ -121,9 +121,14 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
   persist(s=>{if(!s.story.openedChains.includes(chain.id))s.story.openedChains.push(chain.id);s.story.activeChainId=chain.id;for(const id of chain.openingEntries||[])if(!s.journals.unlocked.includes(id))s.journals.unlocked.push(id);});
   scanFlash().then(()=>showStoryJournals(chain.openingEntries||[],()=>{storyPuzzleFade=true;render();}));
  }
+ // The first-run tour controls the presentation of an already-saved guide.
+ let guideRevealPending=initialArchiveRevealPending;
  const readMessages=new Set();
  let notificationSeen=new Set();
- const unreadCount=s=>s.transmissions.active.filter(x=>!notificationSeen.has(typeof x==="string"?x:x.id||x.transmissionId)).length;
+ const unreadCount=s=>s.transmissions.active.filter(x=>{
+  const id=typeof x==="string"?x:x.id||x.transmissionId;
+  return !notificationSeen.has(id)&&!(guideRevealPending&&id===presentation?.guideTransmissionId);
+ }).length;
  const exitParchmentArt=new Image();
  if(presentation?.usePacketScreens)exitParchmentArt.src=adventureAsset("asset3");
  function confirmPuzzleExit(){
@@ -155,7 +160,9 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
   audio?.uiEffect(({archive:"01",journal:"17",scan:"12",inventory:"20",transmissions:"messageNav"})[id]||"01");
   if(puzzle||onboarding)return;
   stopScanner();manual=false;scanMessage="";
-  if(screen==="archive")captureScroll();
+  if(screen==="archive"){
+   initialArchiveRevealPending=false;guideRevealPending=false;captureScroll();
+  }
   screen=id;detail=null;remember();render();if(id==="scan"&&!presentation?.usePacketScreens)startScanner();
  }
  function captureScroll(){
@@ -537,6 +544,7 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
       await glow.animate([{opacity:peak},{opacity:0}],{duration:ms/2,fill:"forwards"}).finished;glow.remove();
      };
      const run=async()=>{
+      if(!frame.isConnected)return;
       const a=w.eval("A"),id=store.read().navigation.latestTileCharacterId||store.read().characters.revealed[0],i=ids.indexOf(id);
       if(i<0)return;
       const stage=d.querySelector("#stage");stage.style.pointerEvents="none";
@@ -546,6 +554,7 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
       w.popup('<img alt="Character biography" src="'+a.bios[i]+'">');
       stage.style.pointerEvents="";
       const waitClose=()=>{
+       if(!frame.isConnected)return;
        const img=[...d.querySelectorAll('img[alt="Character biography"]')].find(n=>n.getClientRects().length&&w.getComputedStyle(n).visibility!=="hidden");
        if(img){setTimeout(waitClose,100);return;}
        (async()=>{await sleep(500);audio?.effect("21");await new Promise(r=>setTimeout(r,600));await flash(a.boxes[0],1500,.9,()=>{revealPhase=3;initialArchiveRevealPending=false;draw();});window.dispatchEvent(new CustomEvent("hunt:archive-reveal-complete"));
@@ -559,11 +568,17 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
         {bounds:navBounds(3),text:"Items and clues you acquire during your adventure are stored here."},
         {bounds:navBounds(4),text:"Characters may send you messages to help guide your adventure. Check here when you receive one."},
         {bounds:navBounds(2),text:"Discover new puzzles by scanning their QR codes or manually entering their discovery codes."}
-       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{const guide=content.transmissions.find(t=>t.id===presentation?.guideTransmissionId);if(!guide)return;if(store.read().transmissions.active.some(x=>(typeof x==="string"?x:x.id||x.transmissionId)===guide.id))return;if(!persist(s=>s.transmissions.active.push(guide.id)))return;try{if(notificationAudio){const ctx=notificationAudio,t=ctx.currentTime;[659.25,880].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.13;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.13,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.32);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.34);});}}catch{}if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=unreadCount(store.read());badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.append(badge);const navHit=[...stage.querySelectorAll("button,[role=button],.hit")].find(n=>/transmissions|messages/i.test((n.getAttribute("aria-label")||"")+" "+n.textContent));if(navHit){const glow=d.createElement("div");glow.style.cssText="position:absolute;pointer-events:none;z-index:998;left:81%;top:"+a.nav[0][1]/1774*100+"%;width:17%;height:"+((a.nav[0][3]-a.nav[0][1])/1774*100)+"%;background:radial-gradient(ellipse,#ffd66a99,transparent 72%);mix-blend-mode:screen";stage.append(glow);glow.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100}).finished.then(()=>glow.remove());}badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})();
+       ],onComplete:()=>{window.dispatchEvent(new CustomEvent("hunt:interface-tour-complete"));setTimeout(()=>{if(!guideRevealPending||!frame.isConnected)return;guideRevealPending=false;if(!unreadCount(store.read()))return;try{if(notificationAudio){const ctx=notificationAudio,t=ctx.currentTime;[659.25,880].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=t+i*.13;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.13,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.32);o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+.34);});}}catch{}if(screen==="archive"&&frame.isConnected&&!puzzle){const badge=d.createElement("span");badge.id="count";badge.textContent=unreadCount(store.read());badge.style.left="91%";badge.style.top=a.nav[0][1]/1774*100+"%";stage.querySelector("#count")?.remove();stage.append(badge);const navHit=[...stage.querySelectorAll("button,[role=button],.hit")].find(n=>/transmissions|messages/i.test((n.getAttribute("aria-label")||"")+" "+n.textContent));if(navHit){const glow=d.createElement("div");glow.style.cssText="position:absolute;pointer-events:none;z-index:998;left:81%;top:"+a.nav[0][1]/1774*100+"%;width:17%;height:"+((a.nav[0][3]-a.nav[0][1])/1774*100)+"%;background:radial-gradient(ellipse,#ffd66a99,transparent 72%);mix-blend-mode:screen";stage.append(glow);glow.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100}).finished.then(()=>glow.remove());}badge.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:350});}else if(!puzzle)render();},2000);}});})().catch(showGuideAfterIntroFailure);
       };
       setTimeout(waitClose,300);
      };
-     window.addEventListener("hunt:archive-visible",()=>run().catch(console.error),{once:true});
+     const showGuideAfterIntroFailure=error=>{
+      console.error(error);
+      if(!frame.isConnected)return;
+      initialArchiveRevealPending=false;guideRevealPending=false;revealPhase=3;
+      d.querySelector("#stage").style.pointerEvents="";draw();
+     };
+     window.addEventListener("hunt:archive-visible",()=>run().catch(showGuideAfterIntroFailure),{once:true});
     }
    });return;
   }

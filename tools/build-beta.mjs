@@ -1,9 +1,10 @@
 import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
 
 const rc3Preview=process.argv.includes('--rc3-preview');
-const ownerAcceptance=rc3Preview||process.argv.includes('--owner-acceptance');
-const preview=rc3Preview?'rc3':'rc1';
-const marker=rc3Preview?'RC3':'RC2';
+const beta001Preview=process.argv.includes('--beta-001-preview');
+const ownerAcceptance=beta001Preview||rc3Preview||process.argv.includes('--owner-acceptance');
+const preview=beta001Preview?'beta-001':rc3Preview?'rc3':'rc1';
+const marker=beta001Preview?'BETA-001':rc3Preview?'RC3':'RC2';
 const target=new URL(ownerAcceptance?'../acceptance-public/':'../beta-public/',import.meta.url);
 const source=new URL('../',import.meta.url);
 await mkdir(target,{recursive:true});

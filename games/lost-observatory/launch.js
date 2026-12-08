@@ -1,5 +1,6 @@
 import {protectPuzzleSurface} from '../../engine/ui/puzzle-surface.js';
 import {puzzleAnalytics} from './analytics-config.js';
+import {finishEntranceCheckpoint} from "./entrance-checkpoint.js";
 import {presentation} from "./presentation.js";
 import {createAudioController} from "../../engine/audio/controller.js";
 import {completeWithStory} from "../../engine/core/story-controller.js";
@@ -11,7 +12,10 @@ function launchMark(){
  return logo;
 }
 export function launchAdventure(root,{game,content,store,analytics,installation,resume=false}){
- if(resume) document.documentElement.dataset.huntGameplay="";
+ if(resume){
+  document.documentElement.dataset.huntGameplay="";
+  finishEntranceCheckpoint(store,content,presentation);
+ }
  if(resume&&store.read().onboarding.completed){
   const launch=document.createElement("main");launch.className="loading";
   const button=document.createElement("button");button.className="primary-button";button.textContent="Resume Adventure";
@@ -46,18 +50,17 @@ export function launchAdventure(root,{game,content,store,analytics,installation,
  function enterArchive(){
   if(archiveEntered)return;archiveEntered=true;sharedAudio.setRoom("archive");
   const fadeAudio=setInterval(()=>{entranceAudio.volume=Math.max(0,entranceAudio.volume-.1);if(entranceAudio.volume===0){clearInterval(fadeAudio);entranceAudio.pause();}},45);
-  analytics?.finish(false);
   completeWithStory(store,content.puzzles.find(p=>p.id==="observatory-entrance"),content.storyChains);
-  store.transact(s=>{s.onboarding.completed=true;s.onboarding.tutorialCompleted=true;s.navigation.lastMeaningfulScreen="archive";s.navigation.archiveTab="characters";});
+  finishEntranceCheckpoint(store,content,presentation);
+  analytics?.finish(false);
   const curtain=document.createElement("div");curtain.style.cssText="position:fixed;inset:0;background:#000;z-index:2147483647;opacity:0;transition:opacity 2200ms ease;pointer-events:auto";
   document.body.append(curtain);requestAnimationFrame(()=>requestAnimationFrame(()=>curtain.style.opacity="1"));
   const fadeStarted=performance.now();
   setTimeout(()=>{
    root.replaceChildren();mountShell(root,{game,content,store,analytics,installation,puzzleAnalytics,initialArchiveRevealPending:true,sharedAudio,presentation});
    const wait=setInterval(()=>{
-    const f=root.querySelector("iframe");const d=f?.contentDocument;
-    if(!d?.querySelector("#stage")||f.style.opacity==="0")return;
-    const imgs=[...d.querySelectorAll("#stage img")];if(!imgs.length||imgs.some(i=>!i.complete||!i.naturalWidth))return;
+    const f=root.querySelector("iframe");
+    if(!f?.dataset.readySkin&&performance.now()-fadeStarted<8000)return;
     clearInterval(wait);setTimeout(()=>{curtain.style.transition="opacity 2400ms ease";curtain.style.opacity="0";setTimeout(()=>{curtain.remove();window.dispatchEvent(new CustomEvent("hunt:archive-visible"));},2450);},Math.max(0,2220-(performance.now()-fadeStarted)));
    },80);
   },1220);

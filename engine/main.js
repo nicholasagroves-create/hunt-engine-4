@@ -4,7 +4,8 @@ import {loadAdventure} from "./core/content.js";
 import {createSaveStore} from "./core/state.js";
 const params=new URLSearchParams(location.search);
 const ownerAcceptance=document.documentElement.hasAttribute("data-hunt-owner-acceptance");
-const ownerBuild=document.documentElement.dataset.huntOwnerAcceptance==="rc3"?"rc3":"rc1";
+const previewId=document.documentElement.dataset.huntOwnerAcceptance;
+const ownerBuild=["rc3","beta-001"].includes(previewId)?previewId:"rc1";
 const staging=!ownerAcceptance&&(document.documentElement.hasAttribute("data-hunt-beta")||params.get("backend")==="staging"||(!params.has("review")&&hasStagingSession()));
 function hasStagingSession(){
  try{return localStorage.getItem("hunt4:staging:session:"+activeGame)!==null;}catch{return false;}

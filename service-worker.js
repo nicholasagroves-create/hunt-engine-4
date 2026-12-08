@@ -34,6 +34,7 @@ const SHELL=[
   "./engine/core/analytics-protocol.js",
   "./engine/ui/analytics-packet.js",
   "./games/lost-observatory/analytics-config.js",
+  "./games/lost-observatory/entrance-checkpoint.js",
   "./engine/core/pass-storage.js",
   "./engine/core/cloud-sync.js",
   "./engine/core/sync-recovery.js",
