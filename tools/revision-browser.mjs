@@ -65,6 +65,10 @@ try {
    await first.getByRole('heading',{name:'Your adventure awaits'}).waitFor();
    await first.getByRole('button',{name:'Return to gameplay'}).click();
    await first.locator('iframe[src*="ARCHIVE_SKIN_FINAL.html"]').waitFor();
+   const synced=await first.evaluate(id=>{
+    const {puzzles,story,inventory,journals}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
+    return {puzzles,story,inventory,journals};
+   },id);
    const second=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
    await first.close();
    await second.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
@@ -85,21 +89,26 @@ try {
    await archive.getByRole('button',{name:'journal',exact:true}).click();
    const journal=reopened.frameLocator('iframe[src*="JOURNAL_SKIN_FINAL.html"]');
    const before=await reopened.evaluate(id=>{
-    const {puzzles,story,inventory}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
-    return {puzzles,story,inventory};
+    const {puzzles,story,inventory,journals}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
+    return {puzzles,story,inventory,journals};
    },id);
+   assert.deepEqual(before,synced);
    await journal.locator('body').evaluate(()=>parent.postMessage({type:'journal:replay',index:0},location.origin));
    const replay=journal.frameLocator('iframe[title="Opening cinematic"]');
    await replay.locator('#skip').click();
    await journal.locator('iframe[title="Opening cinematic"]').waitFor({state:'detached'});
    const after=await reopened.evaluate(id=>{
-    const {puzzles,story,inventory}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
-    return {puzzles,story,inventory};
+    const {puzzles,story,inventory,journals}=JSON.parse(localStorage.getItem('hunt4:staging:progress:lost-observatory:'+id)).save;
+    return {puzzles,story,inventory,journals};
    },id);
    assert.deepEqual(after,before);
 
    const passRows=(await fixture.db.query("SELECT count(*)::int AS n FROM hunt_private.passes WHERE adventure_id='lost-observatory'")).rows;
    assert.equal(passRows[0].n,1);
+   for(const table of ['redemptions','adventures','progress']){
+    const {rows}=await fixture.db.query(`SELECT count(*)::int AS n FROM hunt_private.${table}`);
+    assert.equal(rows[0].n,1,table);
+   }
    await second.close();
    await context.close();
   } finally {await fixture.close();}
