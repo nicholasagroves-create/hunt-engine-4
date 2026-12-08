@@ -20,3 +20,14 @@ The isolated `--beta-001-preview` build has its own manifest ID, cache and local
 2. On the installed preview on both phones, background and reopen at the Archive entrance, the biography, or partway through the tour. Also force-close once after the last tour tap. Resume and check Messages, the entrance badge and journal-001. Expect one guide and intact progress without replaying the intro to unlock it.
 3. Reopen twice and replay the entrance badge once. Confirm the guide remains available and the badge, journal and rewards are unchanged. Use a fresh browser profile or the separate installed preview when another fresh run is needed.
 4. After explicit promotion authorization, verify same-pass recovery from separate Safari and installed storage with a designated test pass. Confirm the next normal sync includes the guide, with no duplicate redemption or completion event.
+
+## Preview and verification
+
+The isolated [BETA-001 preview](https://hunt-lost-observatory-beta001.onrender.com/) serves `a8befac92508118ed213f4fa33632f4ca2a76484` from Render deployment `dep-dcc65s6c6qcc73cevb7g`. Its manifest uses `acceptance=beta-001`. Hosted Chromium parsed the manifest and activated the service worker with the repair module cached. The title audio loop passed a 300-second foreground check.
+
+- RC3 reproduced both synthetic affected revisions in Chromium. The hosted preview restored one guide in each fixture under Pixel 7 and iPhone 13 profiles, including simulated standalone. The iPhone cases also passed in local WebKit emulation. No physical device was tested during this investigation.
+- Both synthetic pass IDs recovered across storage contexts against a local API and PGlite. The repair advanced each server revision once, persisted the guide, and kept one pass, redemption and progress row per fixture.
+- The 66 engine and backend tests and 7 dashboard tests passed. All six journal-to-puzzle transitions after the entrance passed. The isolated API and browser checks covered campaign handling, recovery, title/tutorial, Circuit Chamber, audio lifecycle/replay, installation UI, scanner, native selection, and the Clara and Arthur prompts.
+- Production frontend recheck confirmed RC3 remained live on `dep-dcbmp849v7es73brd26g`. No production writes, production services changes or migrations were used.
+
+After owner approval, promote a frontend beta build that uses the existing production manifest and pass services. A Render rollback can redeploy `dep-dcbmp849v7es73brd26g` as the frontend baseline without touching saved records.

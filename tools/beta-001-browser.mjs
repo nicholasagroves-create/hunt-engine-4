@@ -117,7 +117,14 @@ try{
      await next.waitFor();
      if(boundary==="walkthrough")await next.click();
      else{
-      for(let i=0;i<6;i++)await next.click();
+      const prompts=[
+       "Select a character’s portrait","Completed puzzles appear","Revisit discovered journal",
+       "Items and clues you acquire","Characters may send you messages","Discover new puzzles"
+      ];
+      for(const prompt of prompts){
+       await next.getByText(prompt,{exact:false}).waitFor();
+       await next.click();
+      }
       await next.waitFor({state:"detached"});
       if(boundary==="uninterrupted")await archive.locator("#count").waitFor();
      }
