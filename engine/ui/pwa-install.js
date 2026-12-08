@@ -85,7 +85,7 @@ export function externalBrowserGuide(context) {
  return guide;
 }
 
-function manualSteps(context) {
+function manualSteps(context, appName) {
  const steps = element('ol', '', 'hunt-install-steps');
  const add = (symbol, text) => {
   const item = element('li');
@@ -98,7 +98,7 @@ function manualSteps(context) {
   add('↑', 'In Safari, tap Share.');
   add('＋', 'Choose Add to Home Screen.');
   add('✓', 'Turn on Open as Web App if shown, then tap Add.');
-  add('⌂', 'Return to your home screen and tap Lost Observatory.');
+  add('⌂', `Return to your home screen and tap ${appName}.`);
  } else {
   add('⋮', 'Open the browser menu.');
   add('＋', 'Choose Install app or Add to Home screen, if available.');
@@ -111,6 +111,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
  const record=kind=>analytics?.event(kind,undefined,installation.current().browserFamily);
  record(later?'install_later_pressed':'install_screen_viewed');
  return new Promise(resolve => {
+  const appName=installation.appName??'Lost Observatory';
   const iPhoneGuide=installation.current().platform==='ios';
   const guide = element(later?'dialog':'main', '', 'hunt-install-guide hunt-install-panel');
   const inner = element('div');
@@ -119,7 +120,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
   logo.alt = 'The Lost Observatory';
   logo.src = new URL(artwork+'logo-install.png', import.meta.url).href;
   const icon = element('img', '', 'hunt-install-app-icon');
-  icon.alt = 'Lost Observatory app icon';
+  icon.alt = appName+' app icon';
   icon.width = icon.height = 64;
   icon.src = new URL(artwork+'icon-192.png', import.meta.url).href;
   const install = element('button','Install App','hunt-install-primary');
@@ -145,7 +146,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
    if(iPhoneGuide)details.append(element('h2','Add to Home Screen in Safari'));
    details.append(icon);
    if(context.embedded)details.append(externalBrowserGuide(context));
-   if(!context.embedded||iPhoneGuide)details.append(manualSteps(context));
+   if(!context.embedded||iPhoneGuide)details.append(manualSteps(context,appName));
    if(!context.embedded && context.platform!=='ios'){
     details.append(element('p','If the option is missing, try opening this adventure in a supported browser.'));
    }
@@ -154,16 +155,15 @@ export function recommendInstallation(root, installation, {analytics, later=fals
    if(confirmed||!installation.confirmed?.())return;
    confirmed=true;
    if(installation.consumeConfirmation?.()??true)record('install_confirmed');
-   install.disabled=true;
-   feedback.textContent='Installation confirmed. Open Lost Observatory to begin.';
-   details.replaceChildren();
+   const done=element('h1','Installation complete');
+   done.setAttribute('aria-live','polite');
+   feedback.textContent='';
    const steps=element('ol','','hunt-install-steps');
    for(const instruction of [
-    'Return to your home screen.','Swipe up to open your list of apps.',
-    'Find Lost Observatory.','Press and hold the icon, then select Add to Home or drag it onto your home screen.',
-    'Tap the Lost Observatory icon to begin your adventure.'
+    `On your home screen, tap ${appName} to open it.`,
+    `If the icon is missing, open your app launcher and find ${appName}. You can press and hold the icon to add it to your home screen.`
    ]) steps.append(element('li',instruction));
-   details.append(icon,steps,element('p','If the icon is already on your home screen, simply tap it. App menus vary by phone.'));
+   inner.replaceChildren(done,icon,steps,next);
   }
   const unsubscribe=installation.listen(refresh);
   const finish=()=>{
@@ -181,6 +181,7 @@ export function recommendInstallation(root, installation, {analytics, later=fals
    feedback.textContent='Waiting for your browser’s installation prompt…';
    try {
     const result=await installation.install();
+    if(confirmed)return;
     if(result==='dismissed'){
      record('install_prompt_dismissed');
      feedback.textContent='Installation was dismissed. You can continue in your browser.';

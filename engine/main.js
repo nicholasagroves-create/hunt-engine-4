@@ -15,6 +15,7 @@ if(ownerAcceptance)installation.localOnly=ownerBuild.toUpperCase();
 if(staging||ownerAcceptance){
  document.title=ownerAcceptance?`Lost Observatory ${ownerBuild.toUpperCase()}`:"Lost Observatory";
  document.querySelector('link[rel="apple-touch-icon"]').href=new URL("../games/lost-observatory/branding/apple-touch-icon.png",import.meta.url);
+ installation.appName=document.title;
  const appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]')??document.createElement("meta");
  appleTitle.name="apple-mobile-web-app-title";
  appleTitle.content=document.title;

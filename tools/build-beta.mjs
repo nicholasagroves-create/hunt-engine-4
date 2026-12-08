@@ -18,7 +18,7 @@ const html=index.replace('<html lang="en">',ownerAcceptance?`<html lang="en" dat
 if(ownerAcceptance){
  const manifestUrl=new URL('manifest.staging.webmanifest',target);
  const manifest=JSON.parse(await readFile(manifestUrl,'utf8'));
- Object.assign(manifest,{id:`./?acceptance=${preview}`,start_url:`./?acceptance=${preview}`,name:`Lost Observatory ${preview.toUpperCase()}`,short_name:`Observatory ${preview.toUpperCase()}`});
+ Object.assign(manifest,{id:`./?acceptance=${preview}`,start_url:`./?acceptance=${preview}`,name:`Lost Observatory ${preview.toUpperCase()}`,short_name:`Lost Observatory ${preview.toUpperCase()}`});
  await writeFile(manifestUrl,JSON.stringify(manifest,null,2)+'\n');
  const worker=new URL('service-worker.js',target);
  const code=await readFile(worker,'utf8');
