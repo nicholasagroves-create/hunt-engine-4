@@ -580,46 +580,67 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
     d.addEventListener("click",e=>{if(e.target.closest(".page.left,.page.right"))audio?.uiEffect("17");},true);
     w.setJournalState({unlockedCount:completed?18:unlocked.length+1,selectedIndex:0,messageCount:0});
     
+    const cinematic=d.createElement("iframe");
+    cinematic.dataset.replayDeferred="";
+    cinematic.title="Preloaded opening cinematic";
+    cinematic.setAttribute("aria-hidden","true");
+    cinematic.allow="autoplay; fullscreen";
+    cinematic.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#080c0d;visibility:hidden;pointer-events:none";
+    const source=new URL(adventureAsset("asset8"),location.href);
+    source.searchParams.set("journal-replay","1");
+    cinematic.src=source.href;
+    d.body.append(cinematic);
+    let replaying=false;
+    function startReplay(){
+     if(replaying)return;
+     replaying=true;
+     audio?.stopInterface();
+     audio?.stopCinematic();
+     audio?.setRoom(null,false,true);
+     cinematic.title="Opening cinematic";
+     cinematic.dataset.journalReplay="";
+     analytics?.event("cinematic_open","opening","replay");
+     const play=()=>{if(replaying&&frame.isConnected)cinematic.contentWindow.play?.();};
+     if(typeof cinematic.contentWindow.play==="function")play();
+     else cinematic.addEventListener("load",play,{once:true});
+    }
+    function restoreAudio(){
+     if(!replaying)return;
+     replaying=false;
+     audio?.setRoom(audioRoom);
+    }
+    w.huntStartJournalReplay=startReplay;
+    w.addEventListener("message",event=>{
+     if(event.source!==cinematic.contentWindow||event.origin!==location.origin||!replaying)return;
+     if(event.data?.type==="observatory:journal-replay-ready"){
+      cinematic.removeAttribute("aria-hidden");
+      cinematic.style.visibility="visible";
+      cinematic.style.pointerEvents="auto";
+     }
+     if(event.data?.type==="observatory:opening-audio"){
+      if(event.data.action==="interrupt")analytics?.event("audio_interrupt","opening","replay");
+      if(event.data.action==="recover")analytics?.event("audio_recover","opening","replay");
+     }
+     if(event.data?.type==="observatory:journal-replay-ended"){
+      cinematic.style.visibility="hidden";
+      cinematic.style.pointerEvents="none";
+      cinematic.setAttribute("aria-hidden","true");
+      cinematic.title="Preloaded opening cinematic";
+      delete cinematic.dataset.journalReplay;
+      restoreAudio();
+      analytics?.event(event.data.skipped?"cinematic_skip":"cinematic_complete","opening","replay");
+     }
+    });
+
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;
      if(e.data?.type==="journal:navigate"){const id=e.data.screen==="messages"?"transmissions":e.data.screen;if(["archive","scan","inventory","transmissions"].includes(id))switchScreen(id);}
-     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(j)analytics?.event("journal_open",j.id);if(i===0){
-      if(d.querySelector("iframe[data-journal-replay]"))return;
-      const cinematic=d.createElement("iframe");
-      cinematic.dataset.journalReplay="";
-      cinematic.title="Opening cinematic";
-      cinematic.allow="autoplay; fullscreen";
-      cinematic.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#080c0d;visibility:hidden;pointer-events:none";
-      const src=new URL(adventureAsset("asset8"),location.href);
-      src.searchParams.set("journal-replay","1");
-      cinematic.src=src.href;
-      const close=event=>{
-       if(event.source!==cinematic.contentWindow||event.origin!==location.origin)return;
-       if(event.data?.type==="observatory:journal-replay-ready"){
-        cinematic.style.visibility="visible";
-        cinematic.style.pointerEvents="auto";
-        return;
-       }
-       if(event.data?.type==="observatory:opening-audio"){
-        if(event.data.action==="interrupt")analytics?.event("audio_interrupt","opening","replay");
-        if(event.data.action==="recover")analytics?.event("audio_recover","opening","replay");
-        return;
-       }
-       if(event.data?.type!=="observatory:journal-replay-ended")return;
-       w.removeEventListener("message",close);
-       cinematic.remove();
-       analytics?.event(event.data.skipped?"cinematic_skip":"cinematic_complete","opening","replay");
-      };
-      w.addEventListener("message",close);
-      analytics?.event("cinematic_open","opening","replay");
-      d.body.append(cinematic);
-      return;
-     }
+     if(e.data?.type==="journal:replay"){const i=Number(e.data.index);if(!Number.isInteger(i)||i<0)return;const j=ordered.find(entry=>Number(journalNumber(entry))===i&&(completed||s.journals.unlocked.includes(entry.id)));if(i>0&&!j)return;if(j)analytics?.event("journal_open",j.id);if(i===0){startReplay();return;}
      if(i===17){prepareClosing();closingBack=()=>{disposeClosing();};closingActive=true;closingLayer.style.visibility="visible";closingLayer.style.pointerEvents="auto";startClosing();return;}const modal=d.querySelector("#modal"),reader=d.querySelector("#reader");const src=j.contentBlocks?.find(b=>b.type==="document")?.src;if(src){
       const overlay=d.createElement("iframe");overlay.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#201008";overlay.src=new URL(adventureAsset("asset9"),location.href).href;
       fetch(new URL(src,location.href)).then(r=>{if(!r.ok)throw Error("journal");return r.text()}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const paper=doc.querySelector(".paper,.document,.letter,.journal-paper,article");if(!paper)throw Error("document body");const metadata=journalMetadata[journalNumber(j)];if(!metadata)throw Error("missing journal metadata");const body=paper.querySelector(".script");if(!body)throw Error("missing original journal body");const text=[...body.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");
        const combination=i===1&&(completed||s.puzzles.completed.includes("observatory-entrance"))?"\n\n4-26-14":"";
        if(!text.trim())throw Error("empty document");let stopViewing;overlay.onload=()=>{overlay.contentWindow.setJournalReader({...metadata,text:text+combination,mode:"replay"});stopViewing=analytics?.watchJournal?.(overlay,j.id);};d.body.append(overlay);const close=e=>{if(e.source===overlay.contentWindow&&e.origin===location.origin&&e.data?.type==="journal-reader:return"){stopViewing?.();overlay.remove();w.removeEventListener("message",close);}};w.addEventListener("message",close);}).catch(()=>{reader.src=new URL(src,location.href).href;modal.classList.add("open");});}}
-    };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
+    };window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){restoreAudio();window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});revealSkin(frame);
    });return;
   }
   if(presentation?.usePacketScreens&&screen==="scan"){
@@ -773,7 +794,7 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
     }else if(name==="inventory"){d.querySelectorAll("[data-count]").forEach(b=>b.remove());w.show(store.read().inventory.collected);}
     else if(name==="messages"){w.stage(2);d.querySelectorAll(".stage").forEach(b=>b.remove());}
     const listener=e=>{if(e.source!==w||e.origin!==location.origin)return;if(["hunt:navigate","observatory:navigate"].includes(e.data?.type))go(e.data.screen||e.data.tab);if(e.data?.type==="observatory:scan")handleDiscovery(e.data.code)};
-    window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});
+    window.addEventListener("message",listener);const observer=new MutationObserver(()=>{if(!frame.isConnected){restoreAudio();window.removeEventListener("message",listener);observer.disconnect()}});observer.observe(wrapper,{childList:true});
    });return;
   }
   const top=el("header","app-topbar");
