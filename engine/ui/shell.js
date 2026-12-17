@@ -467,7 +467,8 @@ export function mountShell(root,{game,content,store,analytics,installation,puzzl
       if(target.id==="circuit-chamber"&&data.puzzleId===target.id&&data.type==="hunt:circuit-connected")audio?.effect("12");
       packetAnalyticsEvent(analytics,data,target.id);
      },onComplete:()=>{
-     analytics?.finish(false,true);
+     // Analytics must never prevent a solved puzzle from being saved.
+     try{analytics?.finish(false,true);}catch(error){console.warn("Puzzle analytics completion failed",error);}
      let completedChain=null;
      if(!puzzleReplay){const before=store.read().characters.revealed.slice();completedChain=completeWithStory(store,target,content.storyChains||[]).chain;if(target.id!==finaleId&&allPlates()&&before.length&&store.read().puzzles.completed.filter(id=>prerequisites.includes(id)).length===prerequisites.length)dawnActivationPending=true;if(completedChain?.archiveAssignment)pendingArchiveReveal={id:completedChain.archiveAssignment,puzzleId:target.id,newPortrait:!before.includes(completedChain.archiveAssignment)};ensureTutorialShelf();if(target.id===finaleId)persist(s=>{s.finale.completed=true;});}
      if(immersive){const finish=()=>{if(target.id===finaleId&&!replaying)endingStage=1;puzzle=false;activePuzzle=null;puzzleController=null;puzzleReplay=false;pendingInventoryReveal=completedChain&&target.id!==finaleId?(target.rewards||[]).find(id=>store.read().inventory.collected.includes(id)):null;screen=pendingInventoryReveal?"inventory":"archive";tab="characters";detail=null;remember();render();};if(completedChain&&target.id!==finaleId)showStoryJournals(completedChain.closingEntries||[],finish);else if(entranceReplay){replayAudio.play().catch(()=>{});packetFrame.style.pointerEvents="none";setTimeout(()=>{if(packetFrame.isConnected){packetFrame.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"}).finished.then(()=>{if(packetFrame.isConnected)finish();});}},1800);}else finish();return;}
